@@ -1,0 +1,40 @@
+# STT 평가용 녹음 대본 (eval/stt/RECORDING.md). 파일 이름은 id 로 한다 (예: s01.m4a).
+# path: 이 문장이 타야 할 데이터 경로 — STT 오류가 경로 판정을 망가뜨리는지 볼 때 쓴다.
+
+sentences:
+  # P1 규칙 파서 — 장치·동작 이름을 정확히 알아듣는지
+  - {id: s01, path: P1, text: "침실 불 꺼줘"}
+  - {id: s02, path: P1, text: "거실 불 꺼줘"}
+  - {id: s03, path: P1, text: "침실 불 켜줘"}
+  - {id: s04, path: P1, text: "안방 불 좀 꺼 줄래?"}
+  - {id: s05, path: P1, text: "환풍기 켜줘"}
+  - {id: s06, path: P1, text: "에어컨 켜줘"}
+  - {id: s07, path: P1, text: "히터 꺼줘"}
+  - {id: s08, path: P1, text: "침실 불 끄고 환풍기 켜줘"}
+  - {id: s09, path: P1, text: "침실 불 꺼졌어?"}
+  - {id: s10, path: P1, text: "창문 열려 있어?"}
+  # P2 상태 기반
+  - {id: s11, path: P2, text: "켜져 있는 거 다 꺼줘"}
+  - {id: s12, path: P2, text: "켜진 거 전부 꺼줘"}
+  - {id: s13, path: P2, text: "꺼져 있는 불 다 켜줘"}
+  # 상황 표현 (확인 질문 흐름이 생기면 P2)
+  - {id: s14, path: P2, text: "아 추워"}
+  - {id: s15, path: P2, text: "너무 덥다"}
+  # 숫자 — 온도·시각을 숫자로 받아 적는지
+  - {id: s16, path: P1, text: "에어컨 이십사 도로 맞춰줘"}
+  - {id: s17, path: P1, text: "히터 온도 22도로 올려줘"}
+  # P3 로컬 SLM — 긴 평문
+  - {id: s18, path: P3, text: "나 아까 나갈 때 창문 닫고 나갔어?"}
+  - {id: s19, path: P3, text: "환풍기 언제부터 켜져 있었어?"}
+  - {id: s20, path: P3, text: "오늘 아침에 샤워 몇 시에 했어?"}
+  - {id: s21, path: P3, text: "이제 잘게"}
+  # P4 카메라
+  - {id: s22, path: P4, text: "현관에 택배 왔어?"}
+  - {id: s23, path: P4, text: "현관 앞에 누가 왔는지 봐줘"}
+  # P5 외부 정보
+  - {id: s24, path: P5, text: "오늘 미세먼지 어때? 창문 열어놔도 돼?"}
+  - {id: s25, path: P5, text: "내일 비 와?"}
+  - {id: s26, path: P5, text: "삼성전자 주가 올랐어?"}
+  # 없는 장치
+  - {id: s27, path: P3, text: "TV 꺼줘"}
+  - {id: s28, path: P3, text: "로봇청소기 돌려줘"}

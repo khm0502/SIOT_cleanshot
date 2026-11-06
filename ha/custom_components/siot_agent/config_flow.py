@@ -1,6 +1,6 @@
 """siot_agent 설정 화면 — Router 서버 주소를 받고 /health 로 연결을 확인한다.
 
-상태: 미검증 — 2026-11-06 작성 (HA 2026.9.4 안에서 import 확인, 설치 전)
+상태: 검증됨 — 2026-11-06 HA 2026.9.4 설치, conversation/process·음성 파이프라인 end-to-end (Agent.md §6.3)
 한 집에 하나만 둔다(단일 인스턴스).
 """
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Router 서버 클라이언트 — 발화를 POST /conversation 으로 보내고 (speech, continue_conversation) 을 받는다.
 
-상태: 미검증 — 2026-11-06 작성 (HA 2026.9.4 안에서 import 확인, 설치 전)
+상태: 검증됨 — 2026-11-06 HA 2026.9.4 설치, conversation/process·음성 파이프라인 end-to-end (Agent.md §6.3)
 로직을 넣지 않는다(Agent.md §6.3). 연결 실패·시간 초과·잘못된 응답은 모두 고정 오류 문구로 바꾼다.
 """
 from __future__ import annotations

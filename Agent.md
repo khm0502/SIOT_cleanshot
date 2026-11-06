@@ -247,6 +247,18 @@ flowchart TD
 - FastAPI 컨테이너로 만들고, `~/home-iot/compose.yaml`에 서비스로 추가한다.
 - HA 없이도 텍스트 입력으로 전체 캐스케이드를 실행할 수 있어야 한다. 테스트와 평가에 필요하다.
 
+- **음성 end-to-end 실측 (2026-11-06, `python -m eval.e2e.pipeline_run`)** — 김현민 녹음 7개를 HA 음성파이프라인에 실시간 속도로 흘림(마이크 대신). 말 끝 기준(초):
+
+  | 문장 (경로) | 말 끝 감지(VAD 0.7 기본) | STT 끝 | 응답 문장 준비 |
+|---|---|---|---|
+  | 침실 불 꺼줘 / 켜줘 (P1, 실제 전구) | 0.74–0.78 | 1.52–1.57 | **1.78–1.82** |
+  | 창문 열려 있어? / 거실 온도 / 습도 (P1 조회) | 0.47–0.58 | 1.34–1.43 | **1.35–1.46** |
+  | 미세먼지 어때? 창문 열어놔도 돼? (P5 API) | 0.91 | 2.06 | 4.21 |
+  | 내일 출근할 때 비 와? (P5) | 0.57 | 1.37 | 5.59 |
+
+  - HA 의 tts-end 는 음성 URL 만 주고 실제 합성은 재생할 때 하므로, 첫 소리까지는 위 값 + TTS 약 0.4–0.7초(§6.15). → **P1 명령: 말 끝 → 첫 소리 약 1.8–2.5초**, 말 끝 감지를 0.3초로 줄이면(위성 연결 후) 약 0.4초 단축.
+  - P5 는 클라우드 LLM 이 2–4초로 대부분. 7문장 모두 STT 정확, 경로 정답.
+
 ### 6.5 대화 상태 (pending)
 - 질문형 응답(§6.9, §6.14)을 보내면 `conversation_id`별로 **보류 동작**을 저장한다. TTL은 가안으로 30초다.
 - 다음 발화가 오면 먼저 보류 동작이 있는지 확인한다.
@@ -565,7 +577,7 @@ SIOT_cleanshot/
 | P3-b | 규칙 승격 | P1~P5 이후 |
 | 확인 질문 | 보류 동작 저장 + 긍정/부정 판정 (§6.5) — P2 '불 꺼줘' 모호 케이스, 위험 동작 확인 | 대기 |
 | 라우터 | **규칙 캐스케이드** (`router/routing/cascade.py`, 기본) — P1 → P2 → (P3: 등록 시) → 이미지 표현이면 P4, 아니면 P5. 거절되면 다음 경로, 거절 사유는 경로별로 모두 남김. 학습형은 요청 로그로 정답 데이터가 쌓인 뒤 비교 | **검증됨**(2026-11-06) — tests/test_cascade.py, 실제 HA 5개. STT 대본 58문장 점검 `python -m eval.routing.cascade_check`: 41/58 이 정답 경로, 나머지 17개는 전부 MVP 이후 기능(§11.1) 문장이 클라우드(P5)로 가는 것 — 로컬이 잘못 실행하는 경우 0 |
-| HA 연결 | `siot_agent` + FastAPI, 음성 end-to-end | 라우터 이후 |
+| HA 연결 | `siot_agent`(`ha/custom_components/siot_agent`, HA 설치는 `deploy/install_siot_agent.sh`) + Router 서버(FastAPI `router/server`, 127.0.0.1:8300) + HA 설정(`deploy/ha_setup_agent.py`: 음성파이프라인 대화 에이전트 = `conversation.siot_agent`, prefer_local_intents 끔) | **검증됨**(2026-11-06) — 글자 입력(conversation/process)·음성 파이프라인(녹음 → STT → siot_agent → TTS) end-to-end, 실제 전구 제어. ⚠ Router 서버 systemd 등록(`deploy/siot-router.service`) 대기 — 지금은 수동 실행 |
 | 측정 | KWS 오탐/미탐, STT 양자화별 지연·정확도, SLM 평가(§9.2) | 병행 |
 | 더미 장치 | 가상 히터·에어컨(HA Generic Thermostat + 템플릿 스위치 + input_boolean, 영역 거실) → P1 "에어컨 켜줘", P2 상태 조건 검증 | **완료**(2026-11-06, 실제 HA 확인) |
 | 요청 로그 | 모든 요청 JSONL 기록 (§9.1) | **완료** |

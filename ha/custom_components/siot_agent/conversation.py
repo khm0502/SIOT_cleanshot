@@ -1,6 +1,6 @@
 """siot_agent 대화 엔티티 — HA Assist 가 받아 적은 텍스트를 Router 로 넘기고 응답 문장을 돌려준다.
 
-상태: 미검증 — 2026-11-06 작성 (HA 2026.9.4 안에서 import 확인, 설치 전)
+상태: 검증됨 — 2026-11-06 HA 2026.9.4 설치, conversation/process·음성 파이프라인 end-to-end (Agent.md §6.3)
 HA 의 음성 파이프라인에서 '대화 에이전트'로 고른다. 기기(device_id)는 위성 기기 → 방 추정용으로 그대로 전달.
 conversation_id 가 없으면 새로 만들어 돌려준다 (다음 발화와 이어 붙이는 확인 질문 흐름용, Agent.md §6.5).
 """

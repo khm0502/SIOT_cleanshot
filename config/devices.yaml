@@ -1,6 +1,6 @@
 # Router 가 다루는 장치 목록 (router/core/catalog.py)
 # - kind : config/lexicon_ko.yaml 의 kinds 키
-# - area : config/lexicon_ko.yaml 의 areas 키, 모르면 null
+# - area : config/lexicon_ko.yaml 의 areas 키. null = 집 전체 장치 (어느 위치로 물어도 해당 — '집 온도', '거실 온도' 모두)
 # 여기에 없는 엔티티는 어떤 경로에서도 제어·조회하지 않는다.
 
 devices:
@@ -73,9 +73,9 @@ devices:
   - entity_id: sensor.temp_sensor_1_temperature
     name: 실내 온도
     kind: temperature
-    area: 거실
+    area: null
 
   - entity_id: sensor.temp_sensor_1_humidity
     name: 실내 습도
     kind: humidity
-    area: 거실
+    area: null

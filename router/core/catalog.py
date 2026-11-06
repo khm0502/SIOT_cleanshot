@@ -2,7 +2,8 @@
 
 상태: 검증됨 — tests/test_common.py, tests/test_p1_local_direct.py
 카탈로그에 없는 엔티티는 어떤 경로에서도 제어·조회하지 않는다.
-kind/area 값은 config/lexicon_ko.yaml 의 kinds/areas 키와 같아야 한다. area 를 모르면 None.
+kind/area 값은 config/lexicon_ko.yaml 의 kinds/areas 키와 같아야 한다.
+area=None 은 '집 전체' 장치 — 어느 위치로 물어도 해당한다 (2026-11-06: 원룸이라 '집 온도 몇 도야?'처럼 위치 없이 묻는 게 보통).
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ class Catalog:
         return self._by_id.get(entity_id)
 
     def find(self, kind: str, area: str | None = None) -> list[Device]:
-        return [d for d in self._by_id.values() if d.kind == kind and (area is None or d.area == area)]
+        return [d for d in self._by_id.values() if d.kind == kind and (area is None or d.area in (area, None))]
 
     def __iter__(self):
         return iter(self._by_id.values())

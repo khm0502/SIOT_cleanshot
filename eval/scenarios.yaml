@@ -44,6 +44,8 @@ scenarios:
       intent: query
       queries: [{entity_id: light.bedroom_bulb}]
     variants:
+      - text: 집 온도 몇 도야?
+        queries: [{entity_id: sensor.temp_sensor_1_temperature}]
       - text: 지금 거실 온도 몇 도야?
         queries: [{entity_id: sensor.temp_sensor_1_temperature}]
       - text: 집안 습도 몇 퍼센트야?

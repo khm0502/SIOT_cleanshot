@@ -69,3 +69,10 @@ def test_responder_control_and_query(catalog, ha):
 def test_responder_prefers_model_speech(catalog, ha):
     o = out(intent="answer", speech="미세먼지는 보통이에요.")
     assert Responder(catalog).render(o, Executor(ha).execute(o)) == "미세먼지는 보통이에요."
+
+
+def test_whole_home_device_matches_any_area(catalog):
+    temp = "sensor.temp_sensor_1_temperature"
+    assert [d.entity_id for d in catalog.find("temperature")] == [temp]
+    assert [d.entity_id for d in catalog.find("temperature", "침실")] == [temp]
+    assert catalog.find("light", "주방") == []

@@ -1,0 +1,1368 @@
+{
+ "date": "2026-11-05T18:33:09",
+ "n": 30,
+ "build_ms": 12.133523996453732,
+ "scenarios": {
+  "control_bedroom": {
+   "texts": [
+    "침실 불 켜줘",
+    "침실 불 꺼줘"
+   ],
+   "stats": {
+    "normalize": {
+     "p50": 0.095,
+     "p95": 0.65,
+     "mean": 0.17333333333333334,
+     "max": 1.76
+    },
+    "route": {
+     "p50": 0.01,
+     "p95": 0.01,
+     "mean": 0.011666666666666665,
+     "max": 0.06
+    },
+    "p1.split": {
+     "p50": 0.13,
+     "p95": 0.32,
+     "mean": 0.14533333333333334,
+     "max": 0.39
+    },
+    "p1.parse": {
+     "p50": 0.55,
+     "p95": 1.36,
+     "mean": 0.606,
+     "max": 1.52
+    },
+    "p1.plan": {
+     "p50": 0.27,
+     "p95": 1.33,
+     "mean": 0.436,
+     "max": 3.55
+    },
+    "P1.run": {
+     "p50": 1.09,
+     "p95": 2.31,
+     "mean": 1.2843333333333333,
+     "max": 4.89
+    },
+    "validate": {
+     "p50": 0.04,
+     "p95": 0.05,
+     "mean": 0.03766666666666667,
+     "max": 0.06
+    },
+    "execute": {
+     "p50": 136.415,
+     "p95": 329.17,
+     "mean": 156.13533333333334,
+     "max": 342.64
+    },
+    "respond": {
+     "p50": 0.06,
+     "p95": 0.16,
+     "mean": 0.07,
+     "max": 0.25
+    },
+    "total": {
+     "p50": 138.17263950477354,
+     "p95": 330.7923389947973,
+     "mean": 158.09515259946542,
+     "max": 345.0243209954351
+    },
+    "ha_reflect": {
+     "p50": 873.1856669910485,
+     "p95": 974.186709994683,
+     "mean": 848.6894918314647,
+     "max": 986.6269760241266
+    }
+   },
+   "raw": [
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.46,
+     "p1.plan": 0.23,
+     "P1.run": 0.86,
+     "validate": 0.03,
+     "execute": 45.14,
+     "respond": 0.05,
+     "total": 46.495304006384686,
+     "ha_reflect": 960.128873004578
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.65,
+     "p1.plan": 0.77,
+     "P1.run": 1.67,
+     "validate": 0.05,
+     "execute": 342.64,
+     "respond": 0.07,
+     "total": 345.0243209954351,
+     "ha_reflect": 674.2357030161656
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.52,
+     "p1.plan": 0.24,
+     "P1.run": 0.94,
+     "validate": 0.03,
+     "execute": 31.72,
+     "respond": 0.05,
+     "total": 33.14905799925327,
+     "ha_reflect": 967.0299490098841
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.54,
+     "p1.plan": 0.18,
+     "P1.run": 0.95,
+     "validate": 0.02,
+     "execute": 321.82,
+     "respond": 0.06,
+     "total": 323.33505401038565,
+     "ha_reflect": 690.9839700092562
+    },
+    {
+     "normalize": 0.15,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.47,
+     "p1.plan": 0.27,
+     "P1.run": 0.93,
+     "validate": 0.03,
+     "execute": 41.17,
+     "respond": 0.05,
+     "total": 42.659279017243534,
+     "ha_reflect": 953.0138190020807
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.17,
+     "p1.parse": 0.81,
+     "p1.plan": 0.33,
+     "P1.run": 1.52,
+     "validate": 0.05,
+     "execute": 319.83,
+     "respond": 0.25,
+     "total": 322.18279599328525,
+     "ha_reflect": 685.4854919947684
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.53,
+     "p1.plan": 0.24,
+     "P1.run": 0.95,
+     "validate": 0.04,
+     "execute": 38.53,
+     "respond": 0.06,
+     "total": 40.021913999225944,
+     "ha_reflect": 951.7536939820275
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.12,
+     "p1.parse": 0.59,
+     "p1.plan": 0.3,
+     "P1.run": 1.11,
+     "validate": 0.04,
+     "execute": 226.98,
+     "respond": 0.06,
+     "total": 228.75532798934728,
+     "ha_reflect": 803.3055669802707
+    },
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.48,
+     "p1.plan": 0.19,
+     "P1.run": 0.82,
+     "validate": 0.03,
+     "execute": 28.22,
+     "respond": 0.11,
+     "total": 29.597346001537517,
+     "ha_reflect": 967.9111440200359
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.7,
+     "p1.plan": 0.27,
+     "P1.run": 1.22,
+     "validate": 0.04,
+     "execute": 225.76,
+     "respond": 0.13,
+     "total": 227.69848300958984,
+     "ha_reflect": 785.7612179941498
+    },
+    {
+     "normalize": 0.14,
+     "route": 0.01,
+     "p1.split": 0.12,
+     "p1.parse": 0.56,
+     "p1.plan": 0.3,
+     "P1.run": 1.09,
+     "validate": 0.04,
+     "execute": 30.78,
+     "respond": 0.07,
+     "total": 32.558971986873075,
+     "ha_reflect": 962.4915670137852
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.71,
+     "p1.plan": 0.28,
+     "P1.run": 1.25,
+     "validate": 0.04,
+     "execute": 236.31,
+     "respond": 0.04,
+     "total": 238.09924701345153,
+     "ha_reflect": 772.6266249956097
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.14,
+     "p1.parse": 0.32,
+     "p1.plan": 0.36,
+     "P1.run": 0.88,
+     "validate": 0.03,
+     "execute": 47.07,
+     "respond": 0.07,
+     "total": 48.64679599995725,
+     "ha_reflect": 943.0657670018263
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.31,
+     "p1.plan": 0.19,
+     "P1.run": 0.66,
+     "validate": 0.02,
+     "execute": 299.84,
+     "respond": 0.07,
+     "total": 300.9879339952022,
+     "ha_reflect": 724.0213839977514
+    },
+    {
+     "normalize": 1.76,
+     "route": 0.01,
+     "p1.split": 0.18,
+     "p1.parse": 1.36,
+     "p1.plan": 0.45,
+     "P1.run": 2.12,
+     "validate": 0.05,
+     "execute": 35.75,
+     "respond": 0.07,
+     "total": 40.37684798822738,
+     "ha_reflect": 959.2844109865837
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.06,
+     "p1.split": 0.13,
+     "p1.parse": 0.56,
+     "p1.plan": 0.31,
+     "P1.run": 1.09,
+     "validate": 0.04,
+     "execute": 232.28,
+     "respond": 0.07,
+     "total": 234.0337980131153,
+     "ha_reflect": 769.9335200013593
+    },
+    {
+     "normalize": 0.14,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.59,
+     "p1.plan": 0.27,
+     "P1.run": 1.22,
+     "validate": 0.03,
+     "execute": 40.67,
+     "respond": 0.04,
+     "total": 42.42766898823902,
+     "ha_reflect": 986.6269760241266
+    },
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.48,
+     "p1.plan": 0.32,
+     "P1.run": 0.98,
+     "validate": 0.04,
+     "execute": 233.49,
+     "respond": 0.07,
+     "total": 235.08928299997933,
+     "ha_reflect": 770.0927259866148
+    },
+    {
+     "normalize": 0.65,
+     "route": 0.01,
+     "p1.split": 0.17,
+     "p1.parse": 1.52,
+     "p1.plan": 0.19,
+     "P1.run": 1.96,
+     "validate": 0.03,
+     "execute": 38.44,
+     "respond": 0.04,
+     "total": 41.58613202162087,
+     "ha_reflect": 953.447651991155
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.62,
+     "p1.plan": 0.26,
+     "P1.run": 1.1,
+     "validate": 0.04,
+     "execute": 234.82,
+     "respond": 0.07,
+     "total": 236.5839729900472,
+     "ha_reflect": 760.3547989856452
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.07,
+     "p1.parse": 0.34,
+     "p1.plan": 0.19,
+     "P1.run": 0.64,
+     "validate": 0.02,
+     "execute": 45.56,
+     "respond": 0.04,
+     "total": 46.601910988101736,
+     "ha_reflect": 964.3554759968538
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.66,
+     "p1.plan": 1.33,
+     "P1.run": 2.31,
+     "validate": 0.05,
+     "execute": 250.19,
+     "respond": 0.07,
+     "total": 253.1541239877697,
+     "ha_reflect": 760.2167750010267
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.33,
+     "p1.plan": 0.45,
+     "P1.run": 0.94,
+     "validate": 0.05,
+     "execute": 36.38,
+     "respond": 0.05,
+     "total": 37.825156992767006,
+     "ha_reflect": 964.214377978351
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.63,
+     "p1.plan": 0.26,
+     "P1.run": 1.11,
+     "validate": 0.04,
+     "execute": 301.74,
+     "respond": 0.07,
+     "total": 303.45102000865154,
+     "ha_reflect": 708.3172139828093
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.2,
+     "p1.parse": 0.52,
+     "p1.plan": 0.24,
+     "P1.run": 1.08,
+     "validate": 0.03,
+     "execute": 41.54,
+     "respond": 0.05,
+     "total": 43.130927020683885,
+     "ha_reflect": 974.186709994683
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.32,
+     "p1.parse": 0.48,
+     "p1.plan": 0.28,
+     "P1.run": 1.17,
+     "validate": 0.03,
+     "execute": 329.17,
+     "respond": 0.04,
+     "total": 330.7923389947973,
+     "ha_reflect": 667.5813100009691
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.3,
+     "p1.plan": 0.18,
+     "P1.run": 0.6,
+     "validate": 0.05,
+     "execute": 36.1,
+     "respond": 0.04,
+     "total": 37.09882599650882,
+     "ha_reflect": 957.8271670034155
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.39,
+     "p1.parse": 0.8,
+     "p1.plan": 3.55,
+     "P1.run": 4.89,
+     "validate": 0.06,
+     "execute": 244.0,
+     "respond": 0.16,
+     "total": 249.77354798465967,
+     "ha_reflect": 780.6618369941134
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.52,
+     "p1.plan": 0.24,
+     "P1.run": 0.95,
+     "validate": 0.03,
+     "execute": 35.46,
+     "respond": 0.04,
+     "total": 36.92872598185204,
+     "ha_reflect": 948.2465769979171
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.16,
+     "p1.parse": 0.82,
+     "p1.plan": 0.41,
+     "P1.run": 1.52,
+     "validate": 0.05,
+     "execute": 312.66,
+     "respond": 0.04,
+     "total": 314.7884650097694,
+     "ha_reflect": 693.5224549961276
+    }
+   ]
+  },
+  "control_living_group": {
+   "texts": [
+    "거실 불 켜줘",
+    "거실 불 꺼줘"
+   ],
+   "stats": {
+    "normalize": {
+     "p50": 0.09,
+     "p95": 0.16,
+     "mean": 0.115,
+     "max": 0.64
+    },
+    "route": {
+     "p50": 0.01,
+     "p95": 0.01,
+     "mean": 0.01,
+     "max": 0.01
+    },
+    "p1.split": {
+     "p50": 0.13,
+     "p95": 0.22,
+     "mean": 0.13166666666666668,
+     "max": 0.41
+    },
+    "p1.parse": {
+     "p50": 0.575,
+     "p95": 2.17,
+     "mean": 0.7,
+     "max": 2.26
+    },
+    "p1.plan": {
+     "p50": 0.26,
+     "p95": 1.21,
+     "mean": 0.38266666666666665,
+     "max": 2.05
+    },
+    "P1.run": {
+     "p50": 1.085,
+     "p95": 2.82,
+     "mean": 1.3066666666666669,
+     "max": 4.59
+    },
+    "validate": {
+     "p50": 0.04,
+     "p95": 0.05,
+     "mean": 0.17099999999999999,
+     "max": 4.08
+    },
+    "execute": {
+     "p50": 150.375,
+     "p95": 317.75,
+     "mean": 152.89966666666666,
+     "max": 321.78
+    },
+    "respond": {
+     "p50": 0.06,
+     "p95": 0.07,
+     "mean": 0.061000000000000006,
+     "max": 0.13
+    },
+    "total": {
+     "p50": 153.57842200319283,
+     "p95": 319.3320629943628,
+     "mean": 154.99279186672842,
+     "max": 322.88689000415616
+    },
+    "ha_reflect": {
+     "p50": 850.2146849932615,
+     "p95": 984.5068989961874,
+     "mean": 851.6335739327284,
+     "max": 998.482642986346
+    }
+   },
+   "raw": [
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.34,
+     "p1.plan": 0.18,
+     "P1.run": 0.64,
+     "validate": 0.02,
+     "execute": 58.83,
+     "respond": 0.04,
+     "total": 59.84549899585545,
+     "ha_reflect": 934.3384079984389
+    },
+    {
+     "normalize": 0.13,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.48,
+     "p1.plan": 0.28,
+     "P1.run": 0.95,
+     "validate": 0.04,
+     "execute": 239.23,
+     "respond": 0.07,
+     "total": 240.78335700323805,
+     "ha_reflect": 768.3240309997927
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.76,
+     "p1.plan": 0.27,
+     "P1.run": 1.3,
+     "validate": 4.08,
+     "execute": 59.37,
+     "respond": 0.06,
+     "total": 65.38396899122745,
+     "ha_reflect": 957.3225140047725
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.6,
+     "p1.plan": 0.26,
+     "P1.run": 1.08,
+     "validate": 0.04,
+     "execute": 317.75,
+     "respond": 0.04,
+     "total": 319.3320629943628,
+     "ha_reflect": 687.9292819940019
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.67,
+     "p1.plan": 0.26,
+     "P1.run": 1.15,
+     "validate": 0.04,
+     "execute": 68.97,
+     "respond": 0.05,
+     "total": 70.65999900805764,
+     "ha_reflect": 925.0796220148914
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.6,
+     "p1.plan": 0.26,
+     "P1.run": 1.07,
+     "validate": 0.04,
+     "execute": 270.64,
+     "respond": 0.06,
+     "total": 272.2809479746502,
+     "ha_reflect": 750.2296429884154
+    },
+    {
+     "normalize": 0.64,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.35,
+     "p1.plan": 0.19,
+     "P1.run": 0.66,
+     "validate": 0.05,
+     "execute": 39.14,
+     "respond": 0.05,
+     "total": 41.83841301710345,
+     "ha_reflect": 956.4995040127542
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.61,
+     "p1.plan": 0.26,
+     "P1.run": 1.09,
+     "validate": 0.04,
+     "execute": 249.55,
+     "respond": 0.06,
+     "total": 251.24077999498695,
+     "ha_reflect": 733.1801780092064
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.07,
+     "p1.parse": 0.31,
+     "p1.plan": 0.19,
+     "P1.run": 0.62,
+     "validate": 0.03,
+     "execute": 25.45,
+     "respond": 0.04,
+     "total": 26.46369198919274,
+     "ha_reflect": 998.482642986346
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.3,
+     "p1.plan": 0.18,
+     "P1.run": 0.6,
+     "validate": 0.02,
+     "execute": 321.78,
+     "respond": 0.07,
+     "total": 322.88689000415616,
+     "ha_reflect": 687.1338720084168
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.16,
+     "p1.parse": 0.87,
+     "p1.plan": 0.31,
+     "P1.run": 1.47,
+     "validate": 0.05,
+     "execute": 49.82,
+     "respond": 0.05,
+     "total": 52.512291993480176,
+     "ha_reflect": 949.6486629941501
+    },
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.75,
+     "p1.plan": 0.24,
+     "P1.run": 1.16,
+     "validate": 0.03,
+     "execute": 230.31,
+     "respond": 0.07,
+     "total": 232.16002699336968,
+     "ha_reflect": 763.0154689832125
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 0.69,
+     "p1.plan": 0.39,
+     "P1.run": 1.33,
+     "validate": 0.04,
+     "execute": 44.34,
+     "respond": 0.06,
+     "total": 46.36373699759133,
+     "ha_reflect": 971.9947170233354
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.31,
+     "p1.plan": 0.49,
+     "P1.run": 0.94,
+     "validate": 0.04,
+     "execute": 234.27,
+     "respond": 0.07,
+     "total": 235.74110900517553,
+     "ha_reflect": 769.5997840201017
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.16,
+     "p1.parse": 0.57,
+     "p1.plan": 0.31,
+     "P1.run": 1.15,
+     "validate": 0.04,
+     "execute": 39.13,
+     "respond": 0.05,
+     "total": 40.87364999577403,
+     "ha_reflect": 964.5837460120674
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.41,
+     "p1.parse": 0.65,
+     "p1.plan": 0.6,
+     "P1.run": 1.82,
+     "validate": 0.04,
+     "execute": 247.58,
+     "respond": 0.06,
+     "total": 249.96935299714096,
+     "ha_reflect": 758.2666480157059
+    },
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.51,
+     "p1.plan": 0.24,
+     "P1.run": 0.96,
+     "validate": 0.03,
+     "execute": 53.39,
+     "respond": 0.06,
+     "total": 54.85075799515471,
+     "ha_reflect": 949.1618319880217
+    },
+    {
+     "normalize": 0.14,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.56,
+     "p1.plan": 1.21,
+     "P1.run": 2.0,
+     "validate": 0.04,
+     "execute": 239.29,
+     "respond": 0.05,
+     "total": 241.89825399662368,
+     "ha_reflect": 764.1987449896988
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.33,
+     "p1.plan": 0.19,
+     "P1.run": 0.64,
+     "validate": 0.02,
+     "execute": 38.36,
+     "respond": 0.06,
+     "total": 39.45484000723809,
+     "ha_reflect": 984.5068989961874
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.17,
+     "p1.parse": 1.04,
+     "p1.plan": 0.51,
+     "P1.run": 1.89,
+     "validate": 0.05,
+     "execute": 252.41,
+     "respond": 0.13,
+     "total": 255.10152999777347,
+     "ha_reflect": 736.7127370089293
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.07,
+     "p1.parse": 0.3,
+     "p1.plan": 0.18,
+     "P1.run": 0.6,
+     "validate": 0.02,
+     "execute": 23.82,
+     "respond": 0.05,
+     "total": 24.818481993861496,
+     "ha_reflect": 970.4970240127295
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.58,
+     "p1.plan": 0.4,
+     "P1.run": 1.25,
+     "validate": 0.04,
+     "execute": 314.2,
+     "respond": 0.07,
+     "total": 316.2440120067913,
+     "ha_reflect": 692.2932049783412
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.16,
+     "p1.parse": 2.17,
+     "p1.plan": 2.05,
+     "P1.run": 4.59,
+     "validate": 0.05,
+     "execute": 72.61,
+     "respond": 0.06,
+     "total": 77.87674301653169,
+     "ha_reflect": 919.3369229906239
+    },
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.53,
+     "p1.plan": 0.22,
+     "P1.run": 0.91,
+     "validate": 0.03,
+     "execute": 262.88,
+     "respond": 0.06,
+     "total": 264.3263360077981,
+     "ha_reflect": 756.4654299931135
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.18,
+     "p1.parse": 2.26,
+     "p1.plan": 0.27,
+     "P1.run": 2.82,
+     "validate": 0.04,
+     "execute": 27.54,
+     "respond": 0.05,
+     "total": 30.90078799868934,
+     "ha_reflect": 964.161999989301
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.12,
+     "p1.parse": 0.48,
+     "p1.plan": 0.24,
+     "P1.run": 0.94,
+     "validate": 0.03,
+     "execute": 238.0,
+     "respond": 0.07,
+     "total": 239.56623699632473,
+     "ha_reflect": 771.053813979961
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.22,
+     "p1.parse": 0.75,
+     "p1.plan": 0.36,
+     "P1.run": 1.46,
+     "validate": 0.05,
+     "execute": 38.49,
+     "respond": 0.06,
+     "total": 40.6952680204995,
+     "ha_reflect": 961.881283990806
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.31,
+     "p1.plan": 0.22,
+     "P1.run": 0.66,
+     "validate": 0.02,
+     "execute": 250.13,
+     "respond": 0.07,
+     "total": 251.2837790127378,
+     "ha_reflect": 781.0924469958991
+    },
+    {
+     "normalize": 0.16,
+     "route": 0.01,
+     "p1.split": 0.15,
+     "p1.parse": 1.97,
+     "p1.plan": 0.54,
+     "P1.run": 2.79,
+     "validate": 0.05,
+     "execute": 51.57,
+     "respond": 0.07,
+     "total": 55.15085000661202,
+     "ha_reflect": 949.5098979969043
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.35,
+     "p1.plan": 0.18,
+     "P1.run": 0.66,
+     "validate": 0.02,
+     "execute": 228.14,
+     "respond": 0.07,
+     "total": 229.28010098985396,
+     "ha_reflect": 772.5062560057268
+    }
+   ]
+  },
+  "query_bedroom": {
+   "texts": [
+    "침실 불 꺼졌어?"
+   ],
+   "stats": {
+    "normalize": {
+     "p50": 0.06,
+     "p95": 0.11,
+     "mean": 0.068,
+     "max": 0.12
+    },
+    "route": {
+     "p50": 0.01,
+     "p95": 0.01,
+     "mean": 0.009666666666666665,
+     "max": 0.01
+    },
+    "p1.split": {
+     "p50": 0.09,
+     "p95": 0.13,
+     "mean": 0.09266666666666667,
+     "max": 0.14
+    },
+    "p1.parse": {
+     "p50": 0.29,
+     "p95": 0.37,
+     "mean": 0.293,
+     "max": 0.38
+    },
+    "p1.plan": {
+     "p50": 0.13,
+     "p95": 0.16,
+     "mean": 0.13033333333333333,
+     "max": 0.18
+    },
+    "P1.run": {
+     "p50": 0.58,
+     "p95": 0.7,
+     "mean": 0.583,
+     "max": 0.72
+    },
+    "validate": {
+     "p50": 0.01,
+     "p95": 0.02,
+     "mean": 0.010666666666666666,
+     "max": 0.02
+    },
+    "execute": {
+     "p50": 4.19,
+     "p95": 8.38,
+     "mean": 4.641666666666667,
+     "max": 9.6
+    },
+    "respond": {
+     "p50": 0.04,
+     "p95": 0.08,
+     "mean": 0.045000000000000005,
+     "max": 0.08
+    },
+    "total": {
+     "p50": 5.186319496715441,
+     "p95": 9.392097010277212,
+     "mean": 5.574498033577886,
+     "max": 10.599037021165714
+    }
+   },
+   "raw": [
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.37,
+     "p1.plan": 0.16,
+     "P1.run": 0.72,
+     "validate": 0.02,
+     "execute": 4.88,
+     "respond": 0.05,
+     "total": 5.971996986772865
+    },
+    {
+     "normalize": 0.05,
+     "route": 0.01,
+     "p1.split": 0.07,
+     "p1.parse": 0.25,
+     "p1.plan": 0.11,
+     "P1.run": 0.47,
+     "validate": 0.01,
+     "execute": 4.13,
+     "respond": 0.05,
+     "total": 4.906718997517601
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.37,
+     "p1.plan": 0.15,
+     "P1.run": 0.7,
+     "validate": 0.02,
+     "execute": 4.96,
+     "respond": 0.04,
+     "total": 6.02543298737146
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.14,
+     "p1.parse": 0.31,
+     "p1.plan": 0.13,
+     "P1.run": 0.66,
+     "validate": 0.01,
+     "execute": 4.35,
+     "respond": 0.08,
+     "total": 5.396286986069754
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.3,
+     "p1.plan": 0.12,
+     "P1.run": 0.58,
+     "validate": 0.01,
+     "execute": 4.29,
+     "respond": 0.04,
+     "total": 5.2019699942320585
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.38,
+     "p1.plan": 0.12,
+     "P1.run": 0.67,
+     "validate": 0.01,
+     "execute": 4.19,
+     "respond": 0.04,
+     "total": 5.189835006603971
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.13,
+     "p1.parse": 0.3,
+     "p1.plan": 0.12,
+     "P1.run": 0.62,
+     "validate": 0.01,
+     "execute": 9.6,
+     "respond": 0.05,
+     "total": 10.599037021165714
+    },
+    {
+     "normalize": 0.08,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.29,
+     "p1.plan": 0.15,
+     "P1.run": 0.62,
+     "validate": 0.01,
+     "execute": 8.38,
+     "respond": 0.05,
+     "total": 9.392097010277212
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.27,
+     "p1.plan": 0.15,
+     "P1.run": 0.57,
+     "validate": 0.01,
+     "execute": 5.22,
+     "respond": 0.08,
+     "total": 6.225322984391823
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.26,
+     "p1.plan": 0.14,
+     "P1.run": 0.55,
+     "validate": 0.01,
+     "execute": 3.72,
+     "respond": 0.03,
+     "total": 4.564230010146275
+    },
+    {
+     "normalize": 0.05,
+     "route": 0.01,
+     "p1.split": 0.11,
+     "p1.parse": 0.24,
+     "p1.plan": 0.11,
+     "P1.run": 0.52,
+     "validate": 0.01,
+     "execute": 3.24,
+     "respond": 0.03,
+     "total": 4.030028008855879
+    },
+    {
+     "normalize": 0.05,
+     "route": 0.0,
+     "p1.split": 0.08,
+     "p1.parse": 0.24,
+     "p1.plan": 0.11,
+     "P1.run": 0.48,
+     "validate": 0.01,
+     "execute": 4.18,
+     "respond": 0.05,
+     "total": 4.996508010663092
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.29,
+     "p1.plan": 0.14,
+     "P1.run": 0.58,
+     "validate": 0.01,
+     "execute": 4.19,
+     "respond": 0.04,
+     "total": 5.182803986826912
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.27,
+     "p1.plan": 0.12,
+     "P1.run": 0.54,
+     "validate": 0.01,
+     "execute": 4.41,
+     "respond": 0.04,
+     "total": 5.2848839841317385
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.35,
+     "p1.plan": 0.13,
+     "P1.run": 0.64,
+     "validate": 0.01,
+     "execute": 4.07,
+     "respond": 0.04,
+     "total": 5.04353700671345
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.33,
+     "p1.plan": 0.12,
+     "P1.run": 0.6,
+     "validate": 0.01,
+     "execute": 3.86,
+     "respond": 0.04,
+     "total": 4.779170994879678
+    },
+    {
+     "normalize": 0.05,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.32,
+     "p1.plan": 0.11,
+     "P1.run": 0.59,
+     "validate": 0.01,
+     "execute": 3.87,
+     "respond": 0.04,
+     "total": 4.769899998791516
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.29,
+     "p1.plan": 0.18,
+     "P1.run": 0.63,
+     "validate": 0.01,
+     "execute": 3.94,
+     "respond": 0.04,
+     "total": 4.895260994089767
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.31,
+     "p1.plan": 0.14,
+     "P1.run": 0.66,
+     "validate": 0.01,
+     "execute": 6.05,
+     "respond": 0.06,
+     "total": 7.169354998040944
+    },
+    {
+     "normalize": 0.07,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.28,
+     "p1.plan": 0.13,
+     "P1.run": 0.54,
+     "validate": 0.01,
+     "execute": 5.54,
+     "respond": 0.04,
+     "total": 6.441461999202147
+    },
+    {
+     "normalize": 0.09,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.25,
+     "p1.plan": 0.14,
+     "P1.run": 0.52,
+     "validate": 0.01,
+     "execute": 4.93,
+     "respond": 0.05,
+     "total": 5.8206999965477735
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.07,
+     "p1.parse": 0.22,
+     "p1.plan": 0.13,
+     "P1.run": 0.47,
+     "validate": 0.01,
+     "execute": 4.08,
+     "respond": 0.04,
+     "total": 4.841825022595003
+    },
+    {
+     "normalize": 0.12,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.25,
+     "p1.plan": 0.12,
+     "P1.run": 0.5,
+     "validate": 0.01,
+     "execute": 3.84,
+     "respond": 0.04,
+     "total": 4.696778021752834
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.3,
+     "p1.plan": 0.12,
+     "P1.run": 0.57,
+     "validate": 0.01,
+     "execute": 3.67,
+     "respond": 0.04,
+     "total": 4.541939008049667
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.27,
+     "p1.plan": 0.12,
+     "P1.run": 0.56,
+     "validate": 0.01,
+     "execute": 4.63,
+     "respond": 0.05,
+     "total": 5.544458981603384
+    },
+    {
+     "normalize": 0.11,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.29,
+     "p1.plan": 0.15,
+     "P1.run": 0.59,
+     "validate": 0.01,
+     "execute": 4.19,
+     "respond": 0.04,
+     "total": 5.191606003791094
+    },
+    {
+     "normalize": 0.05,
+     "route": 0.01,
+     "p1.split": 0.08,
+     "p1.parse": 0.27,
+     "p1.plan": 0.11,
+     "P1.run": 0.53,
+     "validate": 0.01,
+     "execute": 4.17,
+     "respond": 0.04,
+     "total": 5.01359099871479
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.28,
+     "p1.plan": 0.13,
+     "P1.run": 0.59,
+     "validate": 0.01,
+     "execute": 4.15,
+     "respond": 0.04,
+     "total": 5.065829027444124
+    },
+    {
+     "normalize": 0.06,
+     "route": 0.01,
+     "p1.split": 0.1,
+     "p1.parse": 0.34,
+     "p1.plan": 0.13,
+     "P1.run": 0.64,
+     "validate": 0.01,
+     "execute": 4.43,
+     "respond": 0.04,
+     "total": 5.401963979238644
+    },
+    {
+     "normalize": 0.1,
+     "route": 0.01,
+     "p1.split": 0.09,
+     "p1.parse": 0.3,
+     "p1.plan": 0.12,
+     "P1.run": 0.58,
+     "validate": 0.01,
+     "execute": 4.09,
+     "respond": 0.04,
+     "total": 5.050412000855431
+    }
+   ]
+  }
+ }
+}

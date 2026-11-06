@@ -1,0 +1,15 @@
+# 위치(area)별 카메라 (router/vision/camera_select.py). area 키는 config/lexicon_ko.yaml 의 areas 와 같다.
+# source: file → 이미지 파일을 카메라처럼 사용 (실제 카메라가 없는 지금의 검증용, Agent.md 결정 15)
+# source: ha   → HA 카메라 엔티티 (실제 카메라를 붙이면 이것으로 교체)
+
+default: 현관
+
+cameras:
+  현관:
+    name: 현관 카메라 (검증용 이미지)
+    source: file
+    path: eval/p4/images/entry_parcel_sample.jpg
+  # 현관:
+  #   name: 현관 카메라
+  #   source: ha
+  #   entity_id: camera.entry

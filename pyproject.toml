@@ -1,0 +1,14 @@
+[project]
+name = "siot-router"
+version = "0.0.1"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7", "pyyaml>=6", "opencv-python-headless>=4.10", "numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["live: 실제 Home Assistant 장치를 움직이는 테스트 (pytest -m live)"]
+addopts = "-m 'not live'"

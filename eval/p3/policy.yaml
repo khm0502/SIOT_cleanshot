@@ -1,0 +1,11 @@
+# P3 평가 고정본 — 2026-11-06 기준선 당시 config/policy.yaml.
+# 실행 정책 (router/common/policy.py) — 공통 검증기가 사용
+
+# 장치 종류별로 허용하는 동작. 여기에 없는 동작은 어떤 경로에서 나와도 실행하지 않는다.
+allowed_actions:
+  light: [turn_on, turn_off]
+  fan: [turn_on, turn_off]
+  # window / presence / temperature / humidity : 조회만 가능 (동작 없음)
+
+# 실행 전에 사용자 확인이 필요한 서비스 (예: lock.unlock). 현재 장치에는 없음.
+risky_services: []

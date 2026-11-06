@@ -1,0 +1,14 @@
+# P5 외부 정보 설정 (router/external/, router/paths/p5_cloud_direct/)
+
+# API 로 주기적으로 받는 주제와, 발화에서 그 주제를 알아보는 표현.
+# 여기 없는 질문(주가·뉴스·검색 등)은 웹 검색 가능한 모델로 간다.
+api_topics:
+  weather: [날씨, 비 와, 비와, 비 오, 비오, 눈 와, 눈 오, 우산, 기온, 강수, 바람, 맑, 흐려, 흐리]
+  air_quality: [미세먼지, 초미세먼지, 공기 질, 공기질, 대기질, 황사, 환기해도]
+
+# 캐시 유효 시간(분). 타이머도 이 주기로 갱신한다.
+refresh_minutes: 60
+
+# 클라우드로 보내도 되는 장치 종류 (현재 상태만, 이력은 보내지 않는다).
+# 재실(presence)은 생활 패턴이라 보내지 않는다.
+cloud_shareable_kinds: [light, fan, window, temperature, humidity]

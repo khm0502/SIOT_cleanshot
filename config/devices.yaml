@@ -1,0 +1,55 @@
+# Router 가 다루는 장치 목록 (router/core/catalog.py)
+# - kind : config/lexicon_ko.yaml 의 kinds 키
+# - area : config/lexicon_ko.yaml 의 areas 키, 모르면 null
+# 여기에 없는 엔티티는 어떤 경로에서도 제어·조회하지 않는다.
+
+devices:
+  - entity_id: light.bedroom_bulb
+    name: 침실 불
+    kind: light
+    area: 침실
+
+  # [검증용 가상 장치] HA 조명 그룹 헬퍼 — 멤버는 light.bedroom_bulb 하나.
+  # 원룸이라 조명이 하나뿐이어서, 위치 지정 경로를 검증하려고 만든 것.
+  # 실제 거실 조명이 생기면 이 항목과 HA 의 '거실 테스트 조명' 도우미를 삭제한다.
+  - entity_id: light.living_test_light
+    name: 거실 불
+    kind: light
+    area: 거실
+
+  # [검증용 가상 장치] HA Generic Thermostat — 실제 온도 센서를 읽고 가상 전원 스위치를 켜고 끈다 (Agent.md 결정 15).
+  # 실제 냉난방기가 생기면 이 두 항목과 HA 도우미(가상 히터·에어컨, 스위치, 전원)를 삭제한다.
+  - entity_id: climate.virtual_heater
+    name: 히터
+    kind: heater
+    area: 거실
+
+  - entity_id: climate.virtual_aircon
+    name: 에어컨
+    kind: aircon
+    area: 거실
+
+  - entity_id: switch.bath_fan
+    name: 환풍기
+    kind: fan
+    area: null
+
+  - entity_id: binary_sensor.living_window
+    name: 창문
+    kind: window
+    area: null
+
+  - entity_id: binary_sensor.entry_presence
+    name: 현관 재실 센서
+    kind: presence
+    area: null
+
+  - entity_id: sensor.temp_sensor_1_temperature
+    name: 실내 온도
+    kind: temperature
+    area: null
+
+  - entity_id: sensor.temp_sensor_1_humidity
+    name: 실내 습도
+    kind: humidity
+    area: null

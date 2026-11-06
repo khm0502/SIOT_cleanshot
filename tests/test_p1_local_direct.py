@@ -1,0 +1,74 @@
+"""P1 LOCAL_DIRECT — eval/scenarios.yaml 의 P1 시나리오 end-to-end(가짜 HA) + P1 이 거절해야 하는 발화.
+
+상태: 검증됨 (전부 통과)
+시나리오를 추가하면 테스트가 자동으로 늘어난다. 거절 케이스는 캐스케이드에서 P2 이후로 넘어갈 발화다.
+"""
+import pytest
+import yaml
+
+from router.config import EVAL_DIR
+from router.core.errors import PathRejected
+from router.core.trace import Trace
+from router.core.types import PathId, Request, Utterance
+from router.nlu.normalize import normalize
+from router.paths.p1_local_direct.path import LocalDirectPath
+
+
+def _p1_cases():
+    raw = yaml.safe_load((EVAL_DIR / "scenarios.yaml").read_text(encoding="utf-8"))
+    for s in raw["scenarios"]:
+        if s["path"] != "P1":
+            continue
+        yield pytest.param(s["text"], s["expect"], id=s["text"])
+        for v in s.get("variants") or []:
+            yield pytest.param(v["text"], {"intent": s["expect"]["intent"], "actions": v["actions"]}, id=v["text"])
+
+
+@pytest.mark.parametrize("text, expect", list(_p1_cases()))
+def test_p1_scenarios_end_to_end(assistant, text, expect):
+    res = assistant.handle(Request(text))
+    assert res.ok, res.error
+    assert res.path == PathId.P1
+    got = res.output.model_dump(exclude_defaults=True)
+    assert got["intent"] == expect["intent"]
+    assert got.get("actions", []) == expect.get("actions", [])
+    assert got.get("queries", []) == expect.get("queries", [])
+    names = res.trace.names()
+    for stage in ["normalize", "route", "p1.split", "p1.parse", "p1.plan", "P1.run", "validate", "execute", "respond"]:
+        assert stage in names
+
+
+def test_p1_main_scenario_moves_device_and_speaks(assistant, ha):
+    res = assistant.handle(Request("침실 불 꺼줘"))
+    assert ha.states["light.bedroom_bulb"] == "off"
+    assert res.speech == "침실 불을 껐어요."
+
+
+def test_p1_virtual_living_light_turns_off_real_bulb(assistant, ha):
+    assistant.handle(Request("거실 불 꺼줘"))
+    assert ha.calls == [("light", "turn_off", {"entity_id": "light.living_test_light"})]
+    assert ha.states["light.bedroom_bulb"] == "off"
+
+
+def test_p1_query_speech(assistant, ha):
+    ha.states["light.bedroom_bulb"] = "off"
+    assert assistant.handle(Request("침실 불 꺼졌어?")).speech == "침실 불은 꺼져 있어요."
+
+
+@pytest.mark.parametrize("text, reason_part", [
+    ("불 꺼줘", "후보 여러 개"),
+    ("주방 불 꺼줘", "해당 장치 없음"),
+    ("창문 닫아줘", "동작 없음"),
+    ("침실 불 끄고 창문 열려 있어?", "섞인"),
+    ("침실 불 끄고 켜져 있는 거 꺼줘", "장치 종류 없음"),
+])
+def test_p1_rejects(lex, catalog, policy, text, reason_part):
+    path = LocalDirectPath(lex, catalog, policy)
+    with pytest.raises(PathRejected) as e:
+        path.run(Utterance(Request(text), normalize(text)), Trace())
+    assert reason_part in e.value.reason
+
+
+def test_unrouted_and_unimplemented_paths(assistant):
+    assert assistant.handle(Request("아무 말")).error == "경로를 정하지 못함"
+    assert assistant.handle(Request("나 아까 나갈 때 창문 닫고 나갔어?")).error == "P3 경로 미구현"

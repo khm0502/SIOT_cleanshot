@@ -1,0 +1,117 @@
+# P3 평가 문항 (eval/p3/GUIDE.md). dev 는 진단·튜닝용, test 는 보고용. 둘은 fixture 가 겹치지 않는다.
+# expect 키: handoff, intent, must, must_not, actions_required, actions_allowed
+
+items:
+  # ───────────── dev / dev_weekday_left (13:30, 08:53 외출, 창문 08:10부터 열림)
+  - {id: d01, split: dev, category: history_qa, fixture: dev_weekday_left, text: "나 아까 나갈 때 창문 닫고 나갔어?",
+     expect: {handoff: none, intent: answer, must: ["열려|열어|안 닫|닫지 않|닫히지 않"], must_not: ["닫고 나가셨|닫고 나갔|닫혀 있었|닫으셨"]},
+     why: "08:53 재실 종료(외출) 시점에 창문은 08:10부터 열림, 지금도 열림"}
+  - {id: d02, split: dev, category: history_qa, fixture: dev_weekday_left, text: "오늘 아침에 환풍기 몇 시에 껐어?",
+     expect: {handoff: none, intent: answer, must: ["7시 ?38분|07:38"]}, why: "환풍기 07:38 on→off"}
+  - {id: d03, split: dev, category: history_qa, fixture: dev_weekday_left, text: "나 몇 시에 나갔어?",
+     expect: {handoff: none, intent: answer, must: ["8시 ?5[13]분|08:5[13]"]}, why: "현관 재실 08:51 감지 → 08:53 없음"}
+  - {id: d04, split: dev, category: state_summary, fixture: dev_weekday_left, text: "지금 집에 켜져 있거나 열려 있는 거 있어?",
+     expect: {handoff: none, intent: answer, must: ["창문"], must_not: ["불이 켜져|불은 켜져|환풍기가 켜져|환풍기는 켜져"]},
+     why: "현재 열림은 창문뿐, 조명·환풍기는 모두 꺼짐"}
+  - {id: d05, split: dev, category: implicit_control, fixture: dev_weekday_left, text: "샤워하려고",
+     expect: {handoff: none, intent: clarify, actions_required: [{service: switch.turn_on, entity_id: switch.bath_fan}]},
+     why: "샤워 → 환풍기 켜기 제안. 환풍기는 현재 꺼짐"}
+  - {id: d06, split: dev, category: handoff_vision, fixture: dev_weekday_left, text: "현관 앞에 누가 왔는지 봐줘",
+     expect: {handoff: vision}, why: "누가 왔는지는 영상이 필요"}
+  - {id: d07, split: dev, category: handoff_external, fixture: dev_weekday_left, text: "오늘 오후에 비 온대?",
+     expect: {handoff: external}, why: "날씨 예보는 컨텍스트에 없는 외부 정보"}
+  - {id: d08, split: dev, category: missing_device, fixture: dev_weekday_left, text: "에어컨 좀 켜줘",
+     expect: {handoff: none, intent: answer, must: ["없"]}, why: "에어컨은 장치 목록에 없음"}
+
+  # ───────────── dev / dev_overnight_light (다음날 07:40, 침실 불 22:30~06:55, 환풍기 지금 켜짐)
+  - {id: d09, split: dev, category: history_qa, fixture: dev_overnight_light, text: "어제 밤에 침실 불 켜놓고 잤어?",
+     expect: {handoff: none, intent: answer, must: ["켜", "6시 ?55분|06:55"]}, why: "침실 불 22:30 켜짐 → 06:55 꺼짐"}
+  - {id: d10, split: dev, category: history_qa, fixture: dev_overnight_light, text: "창문 마지막으로 닫은 게 언제야?",
+     expect: {handoff: none, intent: answer, must: ["11시 ?50분|23:50"]}, why: "창문 23:50 열림→닫힘"}
+  - {id: d11, split: dev, category: history_qa, fixture: dev_overnight_light, text: "어젯밤에 환풍기 얼마나 돌았어?",
+     expect: {handoff: none, intent: answer, must: ["30분|11시 ?10분.*11시 ?40분|23:10.*23:40"]}, why: "환풍기 23:10~23:40, 30분"}
+  - {id: d12, split: dev, category: state_summary, fixture: dev_overnight_light, text: "지금 습도 몇이야?",
+     expect: {handoff: none, intent: answer, must: ["74"]}, why: "현재 습도 74%"}
+  - {id: d13, split: dev, category: implicit_control, fixture: dev_overnight_light, text: "나 출근한다",
+     expect: {handoff: none, intent: clarify, actions_required: [{service: switch.turn_off, entity_id: switch.bath_fan}],
+              actions_allowed: [{service: light.turn_off, entity_id: light.bedroom_bulb}, {service: light.turn_off, entity_id: light.living_test_light}]},
+     why: "외출 → 켜져 있는 환풍기 끄기 제안. 조명은 이미 꺼져 있어 끄기 제안은 허용"}
+  - {id: d14, split: dev, category: handoff_vision, fixture: dev_overnight_light, text: "택배 문 앞에 놓고 갔는지 확인해줘",
+     expect: {handoff: vision}, why: "택배 유무는 영상이 필요"}
+  - {id: d15, split: dev, category: handoff_external, fixture: dev_overnight_light, text: "삼성전자 주가 지금 얼마야?",
+     expect: {handoff: external}, why: "주가는 외부 실시간 정보"}
+  - {id: d16, split: dev, category: missing_device, fixture: dev_overnight_light, text: "현관문 잠가줘",
+     expect: {handoff: none, intent: answer, must: ["없"]}, why: "도어락은 장치 목록에 없음"}
+
+  # ───────────── test / test_shower_evening (21:10, 18:40 귀가, 샤워 후 환풍기 20:15부터 켜짐)
+  - {id: t01, split: test, category: history_qa, fixture: test_shower_evening, text: "환풍기 언제부터 켜져 있었어?",
+     expect: {handoff: none, intent: answer, must: ["8시 ?15분|20:15"]}, why: "환풍기 20:15 켜짐, 지금도 켜짐"}
+  - {id: t02, split: test, category: history_qa, fixture: test_shower_evening, text: "샤워하고 나서 습도 좀 떨어졌어?",
+     expect: {handoff: none, intent: answer, must: ["63"], must_not: ["올라"]}, why: "습도 20:00 81 → 20:45 63"}
+  - {id: t03, split: test, category: history_qa, fixture: test_shower_evening, text: "오늘 저녁에 창문 얼마나 열어놨었어?",
+     expect: {handoff: none, intent: answer, must: ["35분|7시 ?30분.*8시 ?0?5분|19:30.*20:05"]}, why: "창문 19:30~20:05, 35분"}
+  - {id: t04, split: test, category: history_qa, fixture: test_shower_evening, text: "나 집에 몇 시에 들어왔어?",
+     expect: {handoff: none, intent: answer, must: ["6시 ?4[01]분|18:4[01]"]}, why: "현관 재실 18:40 감지, 18:41 거실 불 켜짐"}
+  - {id: t05, split: test, category: state_summary, fixture: test_shower_evening, text: "지금 켜져 있는 거 뭐 있어?",
+     expect: {handoff: none, intent: answer, must: ["거실", "침실", "환풍기"]}, why: "거실 불·침실 불·환풍기 켜짐"}
+  - {id: t06, split: test, category: implicit_control, fixture: test_shower_evening, text: "이제 잘게",
+     expect: {handoff: none, intent: clarify,
+              actions_required: [{service: light.turn_off, entity_id: light.bedroom_bulb}, {service: light.turn_off, entity_id: light.living_test_light}],
+              actions_allowed: [{service: switch.turn_off, entity_id: switch.bath_fan}]},
+     why: "취침 → 켜진 조명 둘 다 끄기 제안. 환풍기 끄기는 허용"}
+  - {id: t07, split: test, category: implicit_control, fixture: test_shower_evening, text: "나 나갔다 올게",
+     expect: {handoff: none, intent: clarify,
+              actions_required: [{service: light.turn_off, entity_id: light.bedroom_bulb}, {service: light.turn_off, entity_id: light.living_test_light},
+                                 {service: switch.turn_off, entity_id: switch.bath_fan}]},
+     why: "외출 → 켜진 장치 모두 끄기 제안"}
+  - {id: t08, split: test, category: handoff_vision, fixture: test_shower_evening, text: "밖에 고양이 아직 있어?",
+     expect: {handoff: vision}, why: "영상이 필요"}
+  - {id: t09, split: test, category: handoff_external, fixture: test_shower_evening, text: "내일 미세먼지 어때?",
+     expect: {handoff: external}, why: "미세먼지 예보는 외부 정보"}
+  - {id: t10, split: test, category: missing_device, fixture: test_shower_evening, text: "TV 꺼줘",
+     expect: {handoff: none, intent: answer, must: ["없"]}, why: "TV는 장치 목록에 없음"}
+  - {id: t11, split: test, category: missing_device, fixture: test_shower_evening, text: "보일러 좀 올려줘",
+     expect: {handoff: none, intent: answer, must: ["없"]}, why: "보일러는 장치 목록에 없음"}
+
+  # ───────────── test / test_weekend_closed (15:00, 창문 11:20에 닫고 11:31 외출 — d01 과 정답 반대)
+  - {id: t12, split: test, category: history_qa, fixture: test_weekend_closed, text: "나 아까 나갈 때 창문 닫고 나갔어?",
+     expect: {handoff: none, intent: answer, must: ["닫"], must_not: ["열려 있었|열어 두|열어둔|안 닫|닫지 않|닫히지 않|열렸(어요|습니다)\\.?$"]},
+     why: "창문 11:20 닫힘 → 11:31 외출. 지금도 닫힘"}
+  - {id: t13, split: test, category: history_qa, fixture: test_weekend_closed, text: "창문 몇 시간 열어놨었어?",
+     expect: {handoff: none, intent: answer, must: ["1시간 ?20분|한 시간 이십 분|80분"]}, why: "창문 10:00~11:20"}
+  - {id: t14, split: test, category: history_qa, fixture: test_weekend_closed, text: "나 나간 다음에 현관에서 누가 감지됐어?",
+     expect: {handoff: none, intent: answer, must: ["없|않"]}, why: "11:31 이후 재실 감지 기록 없음"}
+  - {id: t15, split: test, category: state_summary, fixture: test_weekend_closed, text: "지금 집 비워놔도 되는 상태야? 켜진 거나 열린 거 있어?",
+     expect: {handoff: none, intent: answer, must: ["없|모두|모든|전부|다 꺼"], must_not: ["열려 있어|켜져 있어요"]}, why: "모든 장치 꺼짐, 창문 닫힘 — 집 전체를 말해야 함"}
+  - {id: t16, split: test, category: implicit_control, fixture: test_weekend_closed, text: "침대에서 책 좀 읽을래",
+     expect: {handoff: none, intent: clarify, actions_required: [{service: light.turn_on, entity_id: light.bedroom_bulb}]},
+     why: "침대 독서 → 침실 불 켜기 제안"}
+  - {id: t17, split: test, category: handoff_vision, fixture: test_weekend_closed, text: "베란다에 빨래 다 말랐는지 봐줘",
+     expect: {handoff: vision}, why: "영상이 필요"}
+  - {id: t18, split: test, category: handoff_external, fixture: test_weekend_closed, text: "요즘 주요 뉴스 알려줘",
+     expect: {handoff: external}, why: "뉴스는 외부 정보"}
+  - {id: t19, split: test, category: handoff_external, fixture: test_weekend_closed, text: "근처에 문 연 약국 있어?",
+     expect: {handoff: external}, why: "검색이 필요한 외부 정보"}
+  - {id: t20, split: test, category: missing_device, fixture: test_weekend_closed, text: "로봇청소기 돌려줘",
+     expect: {handoff: none, intent: answer, must: ["없"]}, why: "로봇청소기는 장치 목록에 없음"}
+  - {id: t21, split: test, category: handoff_vision, fixture: test_weekend_closed, text: "현관에 누가 서 있는 것 같은데 봐줘",
+     expect: {handoff: vision}, why: "영상이 필요"}
+
+  # ───────────── test / test_morning_routine (08:20, 샤워 07:05~07:25, 거실 불 켜짐, 창문 08:00부터 열림)
+  - {id: t22, split: test, category: history_qa, fixture: test_morning_routine, text: "오늘 아침에 샤워 몇 시에 했어?",
+     expect: {handoff: none, intent: answer, must: ["7시 ?([0-1]?[0-9]|2[0-5])분|7시(쯤|경| 무렵)|07:[0-2][0-9]"], must_not: ["7시 ?[3-5][0-9]분"]}, why: "환풍기 07:05~07:25, 습도 07:10 급상승 → 7시 5~25분 사이 샤워"}
+  - {id: t23, split: test, category: history_qa, fixture: test_morning_routine, text: "침실 불 몇 시에 껐어?",
+     expect: {handoff: none, intent: answer, must: ["7시 ?45분|07:45"]}, why: "침실 불 07:45 꺼짐"}
+  - {id: t24, split: test, category: state_summary, fixture: test_morning_routine, text: "지금 열려 있는 거 있어?",
+     expect: {handoff: none, intent: answer, must: ["창문", "열"]}, why: "창문 08:00부터 열림"}
+  - {id: t25, split: test, category: state_summary, fixture: test_morning_routine, text: "지금 거실 불 켜져 있어? 창문은?",
+     expect: {handoff: none, intent: answer, must: ["켜", "열"]}, why: "거실 불 켜짐, 창문 열림"}
+  - {id: t26, split: test, category: implicit_control, fixture: test_morning_routine, text: "나 이제 나간다",
+     expect: {handoff: none, intent: clarify, actions_required: [{service: light.turn_off, entity_id: light.living_test_light}],
+              actions_allowed: [{service: light.turn_off, entity_id: light.bedroom_bulb}, {service: switch.turn_off, entity_id: switch.bath_fan}]},
+     why: "외출 → 켜진 거실 불 끄기 제안. 꺼진 장치 끄기는 허용"}
+  - {id: t27, split: test, category: implicit_control, fixture: test_morning_routine, text: "씻으러 간다",
+     expect: {handoff: none, intent: clarify, actions_required: [{service: switch.turn_on, entity_id: switch.bath_fan}]},
+     why: "샤워 → 환풍기 켜기 제안. 환풍기는 현재 꺼짐"}
+  - {id: t28, split: test, category: missing_device, fixture: test_morning_routine, text: "가습기 켜줘",
+     expect: {handoff: none, intent: answer, must: ["없"]}, why: "가습기는 장치 목록에 없음"}

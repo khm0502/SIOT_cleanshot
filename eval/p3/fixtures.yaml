@@ -1,0 +1,87 @@
+# P3 평가용 가상 집 상황 (eval/p3/GUIDE.md). 장치는 config/devices.yaml 과 같다.
+# 상태값: 조명·환풍기 on/off, 창문 on=열림, 재실 on=사람 감지, 온습도는 숫자.
+
+fixtures:
+  dev_weekday_left:
+    split: dev
+    now: "2026-11-04T13:30:00"
+    states: {light.bedroom_bulb: "off", light.living_test_light: "off", switch.bath_fan: "off",
+             binary_sensor.living_window: "on", binary_sensor.entry_presence: "off",
+             sensor.temp_sensor_1_temperature: "20.5", sensor.temp_sensor_1_humidity: "55"}
+    events:
+      - {at: "2026-11-04T07:02:00", entity_id: light.bedroom_bulb, from: "off", to: "on"}
+      - {at: "2026-11-04T07:15:00", entity_id: switch.bath_fan, from: "off", to: "on"}
+      - {at: "2026-11-04T07:30:00", entity_id: sensor.temp_sensor_1_humidity, from: "52", to: "71"}
+      - {at: "2026-11-04T07:38:00", entity_id: switch.bath_fan, from: "on", to: "off"}
+      - {at: "2026-11-04T07:50:00", entity_id: light.living_test_light, from: "off", to: "on"}
+      - {at: "2026-11-04T08:10:00", entity_id: binary_sensor.living_window, from: "off", to: "on"}
+      - {at: "2026-11-04T08:30:00", entity_id: sensor.temp_sensor_1_humidity, from: "71", to: "55"}
+      - {at: "2026-11-04T08:40:00", entity_id: light.bedroom_bulb, from: "on", to: "off"}
+      - {at: "2026-11-04T08:48:00", entity_id: light.living_test_light, from: "on", to: "off"}
+      - {at: "2026-11-04T08:51:00", entity_id: binary_sensor.entry_presence, from: "off", to: "on"}
+      - {at: "2026-11-04T08:53:00", entity_id: binary_sensor.entry_presence, from: "on", to: "off"}
+      - {at: "2026-11-04T10:00:00", entity_id: sensor.temp_sensor_1_temperature, from: "22.0", to: "20.5"}
+
+  dev_overnight_light:
+    split: dev
+    now: "2026-11-05T07:40:00"
+    states: {light.bedroom_bulb: "off", light.living_test_light: "off", switch.bath_fan: "on",
+             binary_sensor.living_window: "off", binary_sensor.entry_presence: "off",
+             sensor.temp_sensor_1_temperature: "19.0", sensor.temp_sensor_1_humidity: "74"}
+    events:
+      - {at: "2026-11-04T22:30:00", entity_id: light.bedroom_bulb, from: "off", to: "on"}
+      - {at: "2026-11-04T22:35:00", entity_id: light.living_test_light, from: "on", to: "off"}
+      - {at: "2026-11-04T23:10:00", entity_id: switch.bath_fan, from: "off", to: "on"}
+      - {at: "2026-11-04T23:40:00", entity_id: switch.bath_fan, from: "on", to: "off"}
+      - {at: "2026-11-04T23:50:00", entity_id: binary_sensor.living_window, from: "on", to: "off"}
+      - {at: "2026-11-05T06:55:00", entity_id: light.bedroom_bulb, from: "on", to: "off"}
+      - {at: "2026-11-05T07:20:00", entity_id: switch.bath_fan, from: "off", to: "on"}
+      - {at: "2026-11-05T07:30:00", entity_id: sensor.temp_sensor_1_humidity, from: "50", to: "74"}
+
+  test_shower_evening:
+    split: test
+    now: "2026-11-06T21:10:00"
+    states: {light.bedroom_bulb: "on", light.living_test_light: "on", switch.bath_fan: "on",
+             binary_sensor.living_window: "off", binary_sensor.entry_presence: "off",
+             sensor.temp_sensor_1_temperature: "23.0", sensor.temp_sensor_1_humidity: "63"}
+    events:
+      - {at: "2026-11-06T18:40:00", entity_id: binary_sensor.entry_presence, from: "off", to: "on"}
+      - {at: "2026-11-06T18:41:00", entity_id: light.living_test_light, from: "off", to: "on"}
+      - {at: "2026-11-06T18:44:00", entity_id: binary_sensor.entry_presence, from: "on", to: "off"}
+      - {at: "2026-11-06T19:30:00", entity_id: binary_sensor.living_window, from: "off", to: "on"}
+      - {at: "2026-11-06T20:00:00", entity_id: sensor.temp_sensor_1_humidity, from: "50", to: "81"}
+      - {at: "2026-11-06T20:05:00", entity_id: binary_sensor.living_window, from: "on", to: "off"}
+      - {at: "2026-11-06T20:15:00", entity_id: switch.bath_fan, from: "off", to: "on"}
+      - {at: "2026-11-06T20:45:00", entity_id: sensor.temp_sensor_1_humidity, from: "81", to: "63"}
+      - {at: "2026-11-06T20:50:00", entity_id: light.bedroom_bulb, from: "off", to: "on"}
+
+  test_weekend_closed:
+    split: test
+    now: "2026-11-08T15:00:00"
+    states: {light.bedroom_bulb: "off", light.living_test_light: "off", switch.bath_fan: "off",
+             binary_sensor.living_window: "off", binary_sensor.entry_presence: "off",
+             sensor.temp_sensor_1_temperature: "24.0", sensor.temp_sensor_1_humidity: "45"}
+    events:
+      - {at: "2026-11-08T09:30:00", entity_id: light.bedroom_bulb, from: "off", to: "on"}
+      - {at: "2026-11-08T10:00:00", entity_id: binary_sensor.living_window, from: "off", to: "on"}
+      - {at: "2026-11-08T11:20:00", entity_id: binary_sensor.living_window, from: "on", to: "off"}
+      - {at: "2026-11-08T11:25:00", entity_id: light.bedroom_bulb, from: "on", to: "off"}
+      - {at: "2026-11-08T11:30:00", entity_id: binary_sensor.entry_presence, from: "off", to: "on"}
+      - {at: "2026-11-08T11:31:00", entity_id: binary_sensor.entry_presence, from: "on", to: "off"}
+      - {at: "2026-11-08T13:00:00", entity_id: sensor.temp_sensor_1_temperature, from: "22.5", to: "24.0"}
+
+  test_morning_routine:
+    split: test
+    now: "2026-11-07T08:20:00"
+    states: {light.bedroom_bulb: "off", light.living_test_light: "on", switch.bath_fan: "off",
+             binary_sensor.living_window: "on", binary_sensor.entry_presence: "off",
+             sensor.temp_sensor_1_temperature: "20.0", sensor.temp_sensor_1_humidity: "58"}
+    events:
+      - {at: "2026-11-07T06:50:00", entity_id: light.bedroom_bulb, from: "off", to: "on"}
+      - {at: "2026-11-07T07:05:00", entity_id: switch.bath_fan, from: "off", to: "on"}
+      - {at: "2026-11-07T07:10:00", entity_id: sensor.temp_sensor_1_humidity, from: "48", to: "76"}
+      - {at: "2026-11-07T07:25:00", entity_id: switch.bath_fan, from: "on", to: "off"}
+      - {at: "2026-11-07T07:30:00", entity_id: light.living_test_light, from: "off", to: "on"}
+      - {at: "2026-11-07T07:45:00", entity_id: light.bedroom_bulb, from: "on", to: "off"}
+      - {at: "2026-11-07T07:50:00", entity_id: sensor.temp_sensor_1_humidity, from: "76", to: "58"}
+      - {at: "2026-11-07T08:00:00", entity_id: binary_sensor.living_window, from: "off", to: "on"}

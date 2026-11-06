@@ -1,0 +1,86 @@
+# 데이터 경로별 대표 시나리오 (Agent.md §5)
+# - path   : 이상적 라우터(OracleRouter)가 돌려줄 정답 경로
+# - expect : 경로가 만들어야 하는 RouteOutput (구현된 경로만 채움)
+# - variants : 같은 경로를 타야 하는 변형 발화
+
+scenarios:
+  - id: P1
+    path: P1
+    text: 침실 불 꺼줘
+    why: 동작·대상·위치가 발화에 다 있고, 템플릿만으로 엔티티가 하나로 정해진다.
+    expect:
+      intent: control
+      actions:
+        - {service: light.turn_off, entity_id: light.bedroom_bulb}
+    variants:
+      - text: 거실 불 꺼줘          # 검증용 가상 조명 (같은 전구)
+        actions: [{service: light.turn_off, entity_id: light.living_test_light}]
+      - text: 침실 불 켜줘
+        actions: [{service: light.turn_on, entity_id: light.bedroom_bulb}]
+      - text: 거실 불 켜줘
+        actions: [{service: light.turn_on, entity_id: light.living_test_light}]
+      - text: 안방 불 좀 꺼 줄래?
+        actions: [{service: light.turn_off, entity_id: light.bedroom_bulb}]
+      - text: 환풍기 켜줘           # 위치가 없어도 종류만으로 하나로 정해짐
+        actions: [{service: switch.turn_on, entity_id: switch.bath_fan}]
+      - text: 에어컨 켜줘           # 가상 냉방기 (Generic Thermostat 더미)
+        actions: [{service: climate.turn_on, entity_id: climate.virtual_aircon}]
+      - text: 침실 불 끄고 환풍기 켜줘   # 복합 명령
+        actions:
+          - {service: light.turn_off, entity_id: light.bedroom_bulb}
+          - {service: switch.turn_on, entity_id: switch.bath_fan}
+
+  - id: P1-query
+    path: P1
+    text: 침실 불 꺼졌어?
+    why: 조회 유형도 P1 (Agent.md 결정 6).
+    expect:
+      intent: query
+      queries: [{entity_id: light.bedroom_bulb}]
+
+  - id: P2
+    path: P2
+    text: 켜져 있는 거 다 꺼줘
+    why: 대상이 이름이 아니라 현재 상태로 정해진다. 조회 결과로 결정적으로 확정되므로 추론은 필요 없다.
+    given: {light.bedroom_bulb: "on", light.living_test_light: "on", switch.bath_fan: "off"}
+    expect:
+      intent: control
+      actions:
+        - {service: light.turn_off, entity_id: light.bedroom_bulb}
+        - {service: light.turn_off, entity_id: light.living_test_light}
+    variants:
+      - text: 켜진 거 전부 꺼줘
+        given: {light.bedroom_bulb: "off", light.living_test_light: "off", switch.bath_fan: "on"}
+        actions: [{service: switch.turn_off, entity_id: switch.bath_fan}]
+      - text: 켜진 거 다 꺼줘
+        id: P2-heater-on
+        given: {light.bedroom_bulb: "off", light.living_test_light: "off", climate.virtual_heater: "heat", climate.virtual_aircon: "off"}
+        actions: [{service: climate.turn_off, entity_id: climate.virtual_heater}]
+      - text: 꺼져 있는 불 다 켜줘
+        given: {light.bedroom_bulb: "off", light.living_test_light: "off", switch.bath_fan: "off"}
+        actions:
+          - {service: light.turn_on, entity_id: light.bedroom_bulb}
+          - {service: light.turn_on, entity_id: light.living_test_light}
+      - text: 켜져 있는 거 다 꺼줘
+        id: P2-nothing-on
+        given: {light.bedroom_bulb: "off", light.living_test_light: "off", switch.bath_fan: "unavailable"}
+        intent: answer
+        speech: 켜져 있는 장치가 없어요.
+
+  - id: P3
+    path: P3
+    text: 나 아까 나갈 때 창문 닫고 나갔어?
+    why: 시간 표현을 사건(재실 종료)으로 해석하고 센서 이력을 대조하는 추론이 필요하다. 재실 이력은 생활 패턴이라 외부로 보내면 안 된다.
+
+  - id: P4
+    path: P4
+    text: 현관에 택배 왔어?
+    why: 이미지를 봐야만 답할 수 있고, 이미지에 얼굴·송장 개인정보가 있다.
+
+  - id: P5
+    path: P5
+    text: 오늘 미세먼지 어때? 창문 열어놔도 돼?
+    why: 집 밖 실시간 정보가 필요하고, 함께 보내는 정보(창문 열림 여부)에 개인정보가 없다.
+    variants:
+      - text: 내일 비 와?            # API 모드 (날씨)
+      - text: 삼성전자 주가 올랐어?   # 웹 모드 (드문 정보 — 웹 검색 모델, 출처 필수)

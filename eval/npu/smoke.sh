@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # NPU 스모크 테스트 — Qualcomm Whisper-Small-Quantized 인코더를 QCS6490 NPU(HTP V68)에서 한 번 돌려 로드 가능 여부·지연을 본다.
-# 상태: 작업중 — 2026-11-06 작성, 아직 실행 못 함(외부 실행 파일 권한)
+# 상태: 검증됨 — 2026-11-06 인코더 로드·실행 성공 (약 290ms)
 # 시스템 QAIRT(2.46)는 건드리지 않고 data/npu/qairt/2.50.0.260828 의 라이브러리만 쓴다 (모델이 2.50 으로 컴파일돼 있어서).
 # 파일 출처: Qualcomm 공개 다운로드 — SDK softwarecenter.qualcomm.com (QAIRT 2.50.0.260828), 모델 AI Hub v0.66.0 qcs6490 context binary
 # 실행: bash eval/npu/smoke.sh

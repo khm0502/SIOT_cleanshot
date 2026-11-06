@@ -21,7 +21,8 @@ def _p1_cases():
             continue
         yield pytest.param(s["text"], s["expect"], id=s["text"])
         for v in s.get("variants") or []:
-            yield pytest.param(v["text"], {"intent": s["expect"]["intent"], "actions": v["actions"]}, id=v["text"])
+            expect = {"intent": s["expect"]["intent"], "actions": v.get("actions", []), "queries": v.get("queries", [])}
+            yield pytest.param(v["text"], expect, id=v["text"])
 
 
 @pytest.mark.parametrize("text, expect", list(_p1_cases()))

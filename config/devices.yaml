@@ -73,9 +73,9 @@ devices:
   - entity_id: sensor.temp_sensor_1_temperature
     name: 실내 온도
     kind: temperature
-    area: null
+    area: 거실
 
   - entity_id: sensor.temp_sensor_1_humidity
     name: 실내 습도
     kind: humidity
-    area: null
+    area: 거실

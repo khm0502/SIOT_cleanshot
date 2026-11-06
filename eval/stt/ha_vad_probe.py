@@ -6,7 +6,7 @@
 import sys, json, struct
 from pymicro_vad import MicroVad
 from homeassistant.components.assist_pipeline.vad import VoiceCommandSegmenter
-SETTINGS = [0.25, 0.4, 0.5, 0.7, 1.25]
+SETTINGS = [0.25, 0.3, 0.4, 0.5, 0.7, 1.25]
 data = sys.stdin.buffer.read(); off = 0; out = []
 while off < len(data):
     n = struct.unpack("<I", data[off:off+4])[0]; off += 4

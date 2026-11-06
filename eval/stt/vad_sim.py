@@ -24,7 +24,7 @@ from router.config import EVAL_DIR
 from router.stt.wyoming_stt import WyomingSTT
 
 DATA = EVAL_DIR.parent / "data" / "stt_audio"
-SETTINGS = ["0.25", "0.4", "0.5", "0.7", "1.25"]
+SETTINGS = ["0.25", "0.3", "0.4", "0.5", "0.7", "1.25"]
 
 
 def clips() -> list[tuple[str, str, bytes]]:

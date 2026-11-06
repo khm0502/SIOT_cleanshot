@@ -2,7 +2,8 @@
 
 상태: 검증됨 — 2026-11-06 small-base vs small-prompt 비교 (eval/results/stt_small-*)
 녹음은 대본(eval/stt/script.yaml) 순서대로라고 본다 (휴대폰 '녹음 (n).m4a' → n 번째 문장, eval/stt/align 으로 확인됨).
-P1 결과 유지: 대본 문장이 P1 에서 실행되는 경우에만, 받아쓴 텍스트로도 같은 RouteOutput 이 나오는지.
+P1 결과 유지: 대본 문장이 P1 에서 실행되는 경우에만, 받아쓴 텍스트로도 같은 RouteOutput 이 나오는지. p1_kept_fixed 는 STT 보정(모듈 B) 적용 후.
+다시 채점(STT 재실행 없이): python -m eval.stt.rescore eval/results/stt_<label>_*.json
 실행: python -m eval.stt.run --audio data/stt_audio/hyunmin --port 10300 --label small-base
 결과: eval/results/stt_<label>_<시각>.json (텍스트만, 음성 없음)
 """
@@ -40,12 +41,13 @@ def transcribe_all(audio_dir: Path, port: int) -> list[dict]:
 
 def summarize(rows: list[dict]) -> dict:
     lat = sorted(r["stt_ms"] for r in rows)
-    pairs = [(p1_result(r["ref"]), p1_result(r["hyp"])) for r in rows]
-    p1 = [a == b for a, b in pairs if not isinstance(a, str)]
+    refs = [p1_result(r["ref"]) for r in rows]
+    kept = lambda fix: [a == p1_result(r["hyp"], fix) for a, r in zip(refs, rows) if not isinstance(a, str)]
+    p1, p1f = kept(False), kept(True)
     return {"n": len(rows), "cer_mean": round(st.fmean(r["cer"] for r in rows), 3),
             "perfect": sum(r["cer"] == 0 for r in rows), "cer_over_0.2": sum(r["cer"] > 0.2 for r in rows),
             "latency_p50_s": round(st.median(lat) / 1000, 2), "latency_p95_s": round(lat[round(0.95 * (len(lat) - 1))] / 1000, 2),
-            "p1_kept": f"{sum(p1)}/{len(p1)}"}
+            "p1_kept": f"{sum(p1)}/{len(p1)}", "p1_kept_fixed": f"{sum(p1f)}/{len(p1f)}"}
 
 
 def main() -> None:

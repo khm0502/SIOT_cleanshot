@@ -10,7 +10,8 @@
   "cer_over_0.2": 8,
   "latency_p50_s": 5.83,
   "latency_p95_s": 6.49,
-  "p1_kept": "17/18"
+  "p1_kept": "17/18",
+  "p1_kept_fixed": "18/18"
  },
  "rows": [
   {

@@ -2,7 +2,7 @@
 
 상태: 검증됨 — tests/conftest.py, tests/test_live_ha.py, tests/test_p5_cloud_direct.py (overrides)
 ha 를 안 주면 .env 의 토큰으로 실제 HA 에 붙는다. router 를 안 주면 이상적 라우터.
-구현된 경로: P1, P2, P4, P5 (P4·P5 는 모델을 주입하거나 .env 에 OpenRouter 키·모델이 있어야 실제 응답)
+구현된 경로: P1, P2, P4, P5 (P1·P2 는 STT 보정 감싸개 router/paths/stt_fixing.py 로 감싼다) (P4·P5 는 모델을 주입하거나 .env 에 OpenRouter 키·모델이 있어야 실제 응답)
 요청 로그는 항상 남긴다 (SIOT_LOG_DIR, 기본 data/logs).
 overrides: 경로를 통째로 바꿔 끼운다 (테스트에서 가짜 LLM·가짜 외부 API 로 만든 경로를 넣을 때).
 """
@@ -25,6 +25,8 @@ from router.paths.p2_local_context.path import LocalContextPath
 from router.paths.p4_cloud_privacy.factory import build_p4
 from router.paths.p5_cloud_direct.factory import build_p5
 from router.paths.base import DataPath
+from router.paths.stt_fixing import SttFixingPath
+from router.nlu.stt_fix import SttFixer
 from router.llm.base import LocalLLM
 from router.routing.base import Router
 from router.routing.oracle import OracleRouter
@@ -39,9 +41,10 @@ def build_assistant(ha: HAClient | None = None, router: Router | None = None,
     if ha is None:
         ha = HttpHAClient(s.ha_url, s.ha_token)
     router = router or OracleRouter.from_scenarios(EVAL_DIR / "scenarios.yaml")
+    fixer = SttFixer.from_lexicon(lexicon)
     paths = {
-        PathId.P1: LocalDirectPath(lexicon, catalog, policy),
-        PathId.P2: LocalContextPath(lexicon, catalog, policy, ContextStore(ha)),
+        PathId.P1: SttFixingPath(LocalDirectPath(lexicon, catalog, policy), fixer),
+        PathId.P2: SttFixingPath(LocalContextPath(lexicon, catalog, policy, ContextStore(ha)), fixer),
         PathId.P4: build_p4(lexicon, catalog, policy, s, vlm),
         PathId.P5: build_p5(catalog, policy, s, ContextStore(ha)),
     } | (overrides or {})

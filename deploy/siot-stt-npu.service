@@ -1,0 +1,17 @@
+# SIOT NPU Whisper (qat-v2) — HA Wyoming STT(:10300) 를 CPU whisper 컨테이너 대신 맡는다.
+# 상태: 검증됨 — 2026-11-06 실서비스 교체, HA 경유 58문장 CER 0.066 · p50 0.90s
+# 설치: sudo cp deploy/siot-stt-npu.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now siot-stt-npu
+# 되돌리기: sudo systemctl disable --now siot-stt-npu && sudo docker start whisper
+[Unit]
+Description=SIOT NPU Whisper (Wyoming, :10300)
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/SIOT_cleanshot
+ExecStart=/home/ubuntu/SIOT_cleanshot/.venv-npu/bin/python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

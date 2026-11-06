@@ -161,7 +161,10 @@ flowchart TD
 - 마이크 하드웨어: ReSpeaker XVF3800 사용 여부를 확정해야 한다(§12).
 
 ### 6.2 STT
-- 현재 faster-whisper `small` int8, CPU 6스레드, beam 1, VAD 필터(Docker `whisper`, Wyoming :10300). HA 파이프라인 STT로 지정돼 있다. **모델·실행 장치는 측정 후 확정.**
+- **실서비스 (2026-11-06 10:37 교체)**: NPU Whisper qat-v2 — systemd `siot-stt-npu` (`deploy/siot-stt-npu.service`, `router/stt/npu/server.py --port 10300 --bundle data/npu/qat_v2`). HA 설정(`stt.faster_whisper` → localhost:10300)은 그대로.
+  - 이전 CPU 컨테이너 `whisper`(faster-whisper small int8, CPU 6스레드)는 **멈춰만 둠** (compose.yaml 미수정). 되돌리기: `sudo systemctl disable --now siot-stt-npu && sudo docker start whisper`. ⚠ `~/home-iot` 에서 `docker compose up -d` 하면 whisper 가 다시 :10300 을 잡으려다 충돌 — 그 전에 compose 정리 필요.
+  - **HA 경유 실측 (HA REST STT → Wyoming → NPU, 58문장)**: CER 0.066 (완벽 41/58), **지연 p50 0.90초 / p95 1.16초** (최소 0.64, 최대 1.23; P1 문장 p50 0.89초). 이전 CPU 5.39초 대비 약 6배 빠름. HA 경유 오버헤드는 측정 오차 수준(직접 호출 p50 0.90초와 같음). 지연은 출력 글자 수에 비례(디코더 토큰당 약 35ms + 인코더 약 0.3초). `eval/results/stt_ha-npu-qat-v2_20261106_1039.json`, 도구 `python -m eval.stt.run --ha stt.faster_whisper`.
+  - 음성 명령 체감 지연(추정, 말 끝 → 응답 문장): STT 0.9초 + P1 응답까지 0.04–0.25초 ≈ **약 1.0–1.2초** (+ TTS, VAD 대기 미측정).
 - 측정 도구: `router/stt/wyoming_stt.py`(Whisper 직접 호출), `eval/stt/`(대본·변환·CER·대조). 녹음은 `data/stt_audio/`(git 제외 — 목소리는 개인정보).
 - **1차 측정 (2026-11-06, 휴대폰 녹음, 조용한 방, 화자 1명, 58문장)** — `eval/results/stt_whisper-small_phone-quiet_20261106.json`
 
@@ -458,7 +461,7 @@ flowchart TD
 - **로컬 계산**: Router의 순수 계산 시간(HA 통신 제외)
 - **HA I/O**: 상태 조회 + 서비스 호출
 - **응답까지**: 텍스트 입력 → 응답 문장
-- STT·TTS는 포함하지 않는다.
+- STT·TTS는 포함하지 않는다. STT 지연은 §6.2 (NPU qat-v2, HA 경유 p50 0.90초 / p95 1.16초).
 
 | 경로 | 케이스 | 로컬 계산 | HA I/O | 응답까지 | 명령 → HA 상태 반영 | 측정 |
 |---|---|---|---|---|---|---|

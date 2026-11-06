@@ -25,6 +25,12 @@ scenarios:
         actions: [{service: switch.turn_on, entity_id: switch.bath_fan}]
       - text: 에어컨 켜줘           # 가상 냉방기 (Generic Thermostat 더미)
         actions: [{service: climate.turn_on, entity_id: climate.virtual_aircon}]
+      - text: 거실 커튼 닫아줘        # 더미 커튼 (열기/닫기)
+        actions: [{service: cover.close_cover, entity_id: cover.virtual_living_curtain}]
+      - text: 안방 블라인드 올려줘
+        actions: [{service: cover.open_cover, entity_id: cover.virtual_bedroom_blind}]
+      - text: 제습기 꺼줘
+        actions: [{service: switch.turn_off, entity_id: switch.virtual_dehumidifier}]
       - text: 침실 불 끄고 환풍기 켜줘   # 복합 명령
         actions:
           - {service: light.turn_off, entity_id: light.bedroom_bulb}

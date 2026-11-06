@@ -15,7 +15,7 @@ MSG_REJECTED = "죄송해요, 아직 그 요청은 처리할 수 없어요."
 MSG_INVALID = "요청하신 동작은 실행할 수 없어요."
 MSG_NO_PATH = "아직 지원하지 않는 요청이에요."
 
-_DONE = {"turn_on": "켰어요", "turn_off": "껐어요"}
+_DONE = {"turn_on": "켰어요", "turn_off": "껐어요", "open_cover": "열었어요", "close_cover": "닫았어요"}
 _ON_OFF = {"on": "켜져 있어요", "off": "꺼져 있어요"}
 _STATE_TEXT = {
     "light": _ON_OFF,
@@ -24,6 +24,11 @@ _STATE_TEXT = {
     "presence": {"on": "사람이 있다고 감지돼요", "off": "사람이 없다고 감지돼요"},
     "heater": {"heat": "켜져 있어요(난방 중)", "off": "꺼져 있어요"},
     "aircon": {"cool": "켜져 있어요(냉방 중)", "off": "꺼져 있어요"},
+    "curtain": {"open": "열려 있어요", "closed": "닫혀 있어요"},
+    "blind": {"open": "열려 있어요", "closed": "닫혀 있어요"},
+    "air_purifier": _ON_OFF,
+    "dehumidifier": _ON_OFF,
+    "humidifier": _ON_OFF,
 }
 _VALUE_TEXT = {"temperature": "{v}도예요", "humidity": "{v}%예요"}
 _UNKNOWN = (None, "unavailable", "unknown")

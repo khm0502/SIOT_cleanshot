@@ -29,6 +29,7 @@ class Lexicon:
     verb_stems: tuple[str, ...]
     state_filters: Table
     quantifiers: tuple[str, ...]
+    unsupported: tuple[str, ...] = ()
 
     @classmethod
     def from_yaml(cls, path: Path) -> "Lexicon":
@@ -44,6 +45,7 @@ class Lexicon:
             verb_stems=tuple(raw["compound"]["verb_stems"]),
             state_filters=table(raw["state_filters"]),
             quantifiers=tuple(raw["quantifiers"]),
+            unsupported=tuple(raw.get("unsupported") or ()),
         )
 
 

@@ -79,7 +79,8 @@ def test_parse_context_rejects(lex, text, reason_part):
 def test_candidates_only_controllable_devices(catalog, policy):
     ids = {d.entity_id for d in candidates(ContextRequest("turn_off", state="on"), catalog, policy)}
     assert ids == {"light.bedroom_bulb", "light.living_test_light", "switch.bath_fan",
-                   "climate.virtual_heater", "climate.virtual_aircon"}
+                   "climate.virtual_heater", "climate.virtual_aircon", "fan.virtual_air_purifier",
+                   "switch.virtual_dehumidifier", "switch.virtual_humidifier"}
 
 
 def test_select_needs_confirmation_when_ambiguous(catalog, policy):

@@ -11,7 +11,8 @@ from router.paths.p2_local_context.parser import ContextRequest
 from router.paths.p2_local_context.resolver import wanted_state
 from router.schemas import Action, Handoff, Intent, RouteOutput
 
-_NONE_TEXT = {"on": "켜져 있는 장치가 없어요.", "off": "꺼져 있는 장치가 없어요."}
+_NONE_TEXT = {"on": "켜져 있는 장치가 없어요.", "off": "꺼져 있는 장치가 없어요.",
+              "open": "열려 있는 장치가 없어요.", "closed": "닫혀 있는 장치가 없어요."}
 
 
 def plan(req: ContextRequest, chosen: list[Device], policy: Policy) -> RouteOutput:

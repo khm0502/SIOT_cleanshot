@@ -13,6 +13,11 @@ kinds:
   fan: [환풍기, 환기팬]
   heater: [히터, 난방기, 난로]
   aircon: [에어컨, 냉방기]
+  curtain: [커튼]
+  blind: [블라인드]
+  air_purifier: [공기청정기]
+  dehumidifier: [제습기]
+  humidifier: [가습기]
   window: [창문]
   presence: [재실]
   temperature: [온도, 몇 도, 몇도]
@@ -22,6 +27,8 @@ kinds:
 actions:
   turn_on: [켜, 킬, 틀어, 틀]
   turn_off: [꺼, 끄, 끌]
+  open_cover: [열어, 올려]
+  close_cover: [닫아, 내려]
 
 # 이 표현이 있으면 제어가 아니라 상태 조회
 query_markers: [꺼졌, 켜졌, 꺼져 있, 켜져 있, 꺼져있, 켜져있, 열려 있, 열려있, 닫혀 있, 닫혀있, 열렸, 닫혔, 어때, 몇 도, 몇도, 상태, 알려]
@@ -34,10 +41,14 @@ state_filters:
 # '전부' 수량 표현 — 띄어쓰기 단위로 일치할 때만 인정 ('다' 가 다른 단어 안에서 잡히지 않게)
 quantifiers: [다, 전부, 모두, 싹, 싹다]
 
+# 아직 지원하지 않는 값·모드·예약 표현 — 있으면 P1 이 실행하지 않고 거절한다 (무시하고 실행하면 '아침 7시에 열어줘'를 지금 열어버림).
+# 값 명령·예약 기능을 만들면 여기서 뺀다 (Agent.md §11 MVP 이후 기능).
+unsupported: [뒤에, 시에, 예약, 도로, 퍼센트, 밝기, 강풍, 약풍, 미풍, 조금만, 더 밝게, 더 어둡게, 더 낮춰, 더 높여]
+
 # 이 표현이 있으면 P1 이 처리하지 않음 (부정 명령은 IoT 명령으로 다루지 않음 — Agent.md 결정 7)
 negations: [지 마, 지마, 말고, 하지 마, 하지마]
 
 # 복합 명령 분리 (router/nlu/compound.py)
 compound:
   connectors: [그리고, 다음에]
-  verb_stems: [끄, 켜, 틀]   # '<어간>고' 에서 자른다 — '불 끄고 환풍기 켜줘'
+  verb_stems: [끄, 켜, 틀, 닫, 열]   # '<어간>고' 에서 자른다 — '불 끄고 환풍기 켜줘'

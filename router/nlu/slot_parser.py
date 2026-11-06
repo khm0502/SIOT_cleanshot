@@ -1,7 +1,7 @@
 """단일 명령 슬롯 파서 — 발화 하나에서 (모드, 장치 종류, 위치, 동작)을 뽑는다.
 
 상태: 검증됨 — tests/test_nlu.py
-판단 순서: 부정 표현 → 장치 종류 정확히 1개 → 위치 0~1개 → 조회 표현이면 QUERY → 아니면 동작 정확히 1개.
+판단 순서: 부정 표현 → 미지원 값·예약 표현(무시하고 실행하지 않도록 거절) → 장치 종류 정확히 1개 → 위치 0~1개 → 조회 표현이면 QUERY → 아니면 동작 정확히 1개.
 물음표만으로 조회라고 보지 않는다 ('꺼 줄래?' 는 요청).
 장치 하나로 확정하는 일은 하지 않는다 → 경로별 resolver.
 """
@@ -43,6 +43,8 @@ def _fail(reason: str) -> SlotParse:
 def parse_slots(text: str, lex: Lexicon) -> SlotParse:
     if contains_any(text, lex.negations):
         return _fail("부정 표현")
+    if contains_any(text, lex.unsupported):
+        return _fail("아직 지원하지 않는 값·예약 표현")
 
     kinds = find_keys(text, lex.kinds)
     if len(kinds) != 1:

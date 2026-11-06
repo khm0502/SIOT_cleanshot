@@ -93,5 +93,6 @@ def test_llm_schema_limits_entities_to_catalog(catalog, policy):
     assert "light.bedroom_bulb" in action["entity_id"]["enum"]
     assert "binary_sensor.living_window" not in action["entity_id"]["enum"]
     assert set(action["service"]["enum"]) == {"light.turn_on", "light.turn_off", "switch.turn_on", "switch.turn_off",
-                                               "climate.turn_on", "climate.turn_off"}
+                                               "climate.turn_on", "climate.turn_off", "fan.turn_on", "fan.turn_off",
+                                               "cover.open_cover", "cover.close_cover"}
     assert "pattern" not in str(s) and "maxLength" not in str(s)

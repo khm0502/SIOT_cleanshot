@@ -14,6 +14,11 @@ _TEXT = {
     "presence": {"on": "사람 감지됨", "off": "사람 없음"},
     "heater": {"heat": "켜짐(난방)", "off": "꺼짐"},
     "aircon": {"cool": "켜짐(냉방)", "off": "꺼짐"},
+    "curtain": {"open": "열림", "closed": "닫힘"},
+    "blind": {"open": "열림", "closed": "닫힘"},
+    "air_purifier": _ON_OFF,
+    "dehumidifier": _ON_OFF,
+    "humidifier": _ON_OFF,
 }
 _CLIMATE_ON = {"heat", "cool", "heat_cool", "auto", "dry", "fan_only"}
 _UNIT = {"temperature": "°C", "humidity": "%"}

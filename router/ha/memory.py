@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from router.core.errors import HAError
 
-_SERVICE_STATE = {"turn_on": "on", "turn_off": "off"}
+_SERVICE_STATE = {"turn_on": "on", "turn_off": "off", "open_cover": "open", "close_cover": "closed"}
 
 
 class InMemoryHAClient:

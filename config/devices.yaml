@@ -29,6 +29,32 @@ devices:
     kind: aircon
     area: 거실
 
+  # [검증용 가상 장치] HA 템플릿 도우미 + 가상 상태 스위치 (Agent.md 결정 15, 2026-11-06). STT 대본 s08~s11, s35, s36 용.
+  - entity_id: cover.virtual_living_curtain
+    name: 거실 커튼
+    kind: curtain
+    area: 거실
+
+  - entity_id: cover.virtual_bedroom_blind
+    name: 안방 블라인드
+    kind: blind
+    area: 침실
+
+  - entity_id: fan.virtual_air_purifier
+    name: 공기청정기
+    kind: air_purifier
+    area: 거실
+
+  - entity_id: switch.virtual_dehumidifier
+    name: 제습기
+    kind: dehumidifier
+    area: 거실
+
+  - entity_id: switch.virtual_humidifier
+    name: 가습기
+    kind: humidifier
+    area: 거실
+
   - entity_id: switch.bath_fan
     name: 환풍기
     kind: fan

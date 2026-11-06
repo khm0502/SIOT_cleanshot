@@ -6,6 +6,11 @@ allowed_actions:
   fan: [turn_on, turn_off]
   heater: [turn_on, turn_off]
   aircon: [turn_on, turn_off]
+  curtain: [open_cover, close_cover]
+  blind: [open_cover, close_cover]
+  air_purifier: [turn_on, turn_off]
+  dehumidifier: [turn_on, turn_off]
+  humidifier: [turn_on, turn_off]
   # window / presence / temperature / humidity : 조회만 가능 (동작 없음)
 
 # 실행 전에 사용자 확인이 필요한 서비스 (예: lock.unlock). 현재 장치에는 없음.

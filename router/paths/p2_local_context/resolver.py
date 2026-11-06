@@ -14,7 +14,7 @@ from router.core.catalog import Catalog, Device
 from router.core.errors import PathRejected
 from router.paths.p2_local_context.parser import ContextRequest
 
-IMPLIED_STATE = {"turn_off": "on", "turn_on": "off"}
+IMPLIED_STATE = {"turn_off": "on", "turn_on": "off", "close_cover": "open", "open_cover": "closed"}
 
 
 def candidates(req: ContextRequest, catalog: Catalog, policy: Policy) -> list[Device]:

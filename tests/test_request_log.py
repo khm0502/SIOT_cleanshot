@@ -35,7 +35,7 @@ def test_success_and_rejection_are_logged(ha, tmp_path):
     assert {s["stage"] for s in ok["trace"]} >= {"normalize", "P1.run", "execute"}
     p1_run = next(s["ms"] for s in ok["trace"] if s["stage"] == "P1.run")
     assert ok["total_ms"] >= p1_run
-    assert not rows[1]["ok"] and rows[1]["error"] == "경로를 정하지 못함"
+    assert not rows[1]["ok"] and rows[1]["error"].startswith("P1: ")
 
 
 def test_exception_is_logged_then_raised(ha, tmp_path):

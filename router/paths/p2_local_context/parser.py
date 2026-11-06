@@ -30,6 +30,12 @@ def _one_or_none(keys: list[str], what: str) -> str | None:
 def parse_context(text: str, lex: Lexicon) -> ContextRequest:
     if contains_any(text, lex.negations):
         raise PathRejected("부정 표현")
+    if contains_any(text, lex.advice):
+        raise PathRejected("조언·허락 질문")
+    if contains_any(text, [*lex.unsupported, *lex.time_questions]):
+        raise PathRejected("아직 지원하지 않는 값·예약·시간 표현")
+    if contains_any(text, lex.outside):
+        raise PathRejected("집 밖 정보 질문")
     state = _one_or_none(find_keys(text, lex.state_filters), "상태 조건")
     rest = strip_table(text, lex.state_filters)
     actions = find_keys(rest, lex.actions)

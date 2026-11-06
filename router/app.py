@@ -1,8 +1,8 @@
 """Assistant — 요청 하나를 처리하는 전체 흐름.
 
-상태: 검증됨 (P1) — tests/test_p1_local_direct.py, tests/test_live_ha.py
+상태: 검증됨 — tests/test_p1_local_direct.py, tests/test_live_ha.py, tests/test_cascade.py (경로 이어 시도)
       미구현: 위험 동작 확인 흐름(보류 동작 저장 + 확인 질문, Agent.md §6.5) — 현재 정책에 위험 서비스 없음
-흐름: 정규화 → 라우팅 → [경로별 처리] → 검증 → 실행 → 응답
+흐름: 정규화 → 라우팅(시도할 경로 순서) → [경로별 처리: 거절되면 다음 경로] → 검증 → 실행 → 응답
 경로별 처리만 경로마다 다르고 나머지는 공통. 모든 요청은 성공·실패·예외와 관계없이 요청 로그에 남는다(router/core/request_log.py). 경로 추가는 bootstrap 의 paths 에 DataPath 를 넣는다.
 """
 from __future__ import annotations
@@ -46,18 +46,20 @@ class Assistant:
         with trace.stage("normalize"):
             utt = Utterance(request, normalize(request.text))
         with trace.stage("route"):
-            path_id = self._router.route(utt)
+            candidates = [p for p in self._router.route(utt) if p in self._paths]
+        if not candidates:
+            return Response(MSG_NO_PATH, ok=False, error="경로를 정하지 못함", trace=trace)
 
-        path = self._paths.get(path_id) if path_id else None
-        if path is None:
-            reason = "경로를 정하지 못함" if path_id is None else f"{path_id.value} 경로 미구현"
-            return Response(MSG_NO_PATH, ok=False, path=path_id, error=reason, trace=trace)
-
-        try:
-            with trace.stage(f"{path_id.value}.run"):
-                out = path.run(utt, trace)
-        except PathRejected as e:
-            return Response(MSG_REJECTED, ok=False, path=path_id, error=e.reason, trace=trace)
+        rejected: list[str] = []
+        for path_id in candidates:
+            try:
+                with trace.stage(f"{path_id.value}.run"):
+                    out = self._paths[path_id].run(utt, trace)
+                break
+            except PathRejected as e:
+                rejected.append(f"{path_id.value}: {e.reason}")
+        else:
+            return Response(MSG_REJECTED, ok=False, path=candidates[-1], error="; ".join(rejected), trace=trace)
 
         with trace.stage("validate"):
             check = self._validator.validate(out)

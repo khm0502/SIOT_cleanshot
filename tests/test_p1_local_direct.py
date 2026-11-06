@@ -74,6 +74,14 @@ def test_p1_rejects(lex, catalog, policy, text, reason_part):
     assert reason_part in e.value.reason
 
 
-def test_unrouted_and_unimplemented_paths(assistant):
-    assert assistant.handle(Request("아무 말")).error == "경로를 정하지 못함"
-    assert assistant.handle(Request("나 아까 나갈 때 창문 닫고 나갔어?")).error == "P3 경로 미구현"
+def test_unhandled_falls_through_and_reports_each_rejection(assistant):
+    res = assistant.handle(Request("아무 말"))
+    assert not res.ok and res.error.startswith("P1: ") and "P5: 클라우드 LLM 실패" in res.error
+
+
+@pytest.mark.parametrize("text", ["거실 불 꺼도 돼?", "에어컨 켜는 게 좋을까?", "침실 불 켜야 할까?", "오늘 미세먼지 어때? 창문 열어놔도 돼?",
+                                  "삼십 분 뒤에 에어컨 꺼줘", "공기청정기 강풍으로 틀어줘", "오늘 낮 최고 기온 몇 도까지 올라가?",
+                                  "환풍기 켜진 지 얼마나 됐어?"])
+def test_local_paths_do_not_take_advice_partial_or_unsupported(assistant, ha, text):
+    res = assistant.handle(Request(text))
+    assert res.path not in (PathId.P1, PathId.P2) and not ha.calls

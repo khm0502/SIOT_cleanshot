@@ -30,6 +30,9 @@ class Lexicon:
     state_filters: Table
     quantifiers: tuple[str, ...]
     unsupported: tuple[str, ...] = ()
+    advice: tuple[str, ...] = ()
+    outside: tuple[str, ...] = ()
+    time_questions: tuple[str, ...] = ()
 
     @classmethod
     def from_yaml(cls, path: Path) -> "Lexicon":
@@ -46,6 +49,9 @@ class Lexicon:
             state_filters=table(raw["state_filters"]),
             quantifiers=tuple(raw["quantifiers"]),
             unsupported=tuple(raw.get("unsupported") or ()),
+            advice=tuple(raw.get("advice") or ()),
+            outside=tuple(raw.get("outside") or ()),
+            time_questions=tuple(raw.get("time_questions") or ()),
         )
 
 

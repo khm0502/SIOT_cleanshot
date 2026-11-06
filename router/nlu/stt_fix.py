@@ -21,7 +21,7 @@ class SttFixer:
     def from_lexicon(cls, lex: Lexicon, extra: tuple[str, ...] = ("집안",)) -> "SttFixer":
         words = [s for t in (lex.areas, lex.kinds) for v in t.values() for s in v]
         keep = [s for t in (lex.actions, lex.state_filters) for v in t.values() for s in v]
-        return cls(words + list(extra), keep + [*lex.quantifiers, *lex.query_markers, *lex.unsupported])
+        return cls(words + list(extra), keep + [*lex.quantifiers, *lex.query_markers, *lex.unsupported, *lex.advice, *lex.outside, *lex.time_questions])
 
     def _limit(self, word: str) -> int:
         return 1 if len(word) <= 3 else 2

@@ -44,6 +44,10 @@ def _fail(reason: str) -> SlotParse:
 def parse_slots(text: str, lex: Lexicon) -> SlotParse:
     if contains_any(text, lex.negations):
         return _fail("부정 표현")
+    if contains_any(text, lex.advice):
+        return _fail("조언·허락 질문")
+    if contains_any(text, lex.outside):
+        return _fail("집 밖 정보 질문")
     kinds = find_keys(text, lex.kinds)
     if len(kinds) != 1:
         return _fail("장치 종류 없음" if not kinds else f"장치 종류 여러 개: {kinds}")
@@ -53,6 +57,8 @@ def parse_slots(text: str, lex: Lexicon) -> SlotParse:
         return _fail(f"위치 여러 개: {areas}")
     area = areas[0] if areas else None
 
+    if contains_any(text, lex.time_questions):
+        return _fail("시간 질문")
     if contains_any(text, lex.query_markers):
         return SlotParse(Slots(Mode.QUERY, kinds[0], area))
     if contains_any(text, lex.unsupported):

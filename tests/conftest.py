@@ -1,7 +1,8 @@
 """테스트 공용 픽스처 — 실제 config/*.yaml + 가짜 HA(모든 장치 켜짐, 거실 테스트 조명은 침실 전구 그룹).
 
 상태: 검증됨
-요청 로그는 테스트마다 임시 폴더로 보낸다 (_isolated_logs) — 실제 data/logs 를 더럽히지 않게.
+요청 로그는 테스트마다 임시 폴더로 보낸다 — 실제 data/logs 를 더럽히지 않게.
+단위 테스트는 빈 설정 파일을 본다 (_isolated_env) — 실제 HA 토큰·OpenRouter 키를 읽거나 유료 API 를 부르지 않게. live 테스트만 예외.
 """
 import pytest
 
@@ -43,5 +44,10 @@ def assistant(ha):
 
 
 @pytest.fixture(autouse=True)
-def _isolated_logs(tmp_path, monkeypatch):
+def _isolated_env(request, tmp_path, monkeypatch):
     monkeypatch.setenv("SIOT_LOG_DIR", str(tmp_path / "logs"))
+    if request.node.get_closest_marker("live"):
+        return
+    monkeypatch.setenv("SIOT_ENV_FILE", str(tmp_path / "no.env"))
+    for key in ("HA_TOKEN", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "OPENROUTER_WEB_MODEL", "OPENROUTER_REASONING"):
+        monkeypatch.delenv(key, raising=False)

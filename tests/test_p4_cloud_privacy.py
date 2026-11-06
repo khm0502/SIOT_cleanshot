@@ -71,8 +71,6 @@ def test_p4_rejects_without_sending_when_masking_fails(ha, monkeypatch):
     assert vlm.calls == []
 
 
-def test_p4_rejects_when_vlm_not_configured(ha, monkeypatch):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
-    monkeypatch.setattr("router.config.ENV_FILE", IMAGES / "no.env")
+def test_p4_rejects_when_vlm_not_configured(ha):
     res = build_assistant(ha=ha).handle(Request("현관에 택배 왔어?"))
     assert not res.ok and "클라우드 VLM 실패" in res.error

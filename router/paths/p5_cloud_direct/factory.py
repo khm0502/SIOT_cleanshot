@@ -32,9 +32,11 @@ def _llm_picker(settings: Settings, llm: LocalLLM | None, web_llm: LocalLLM | No
             if web:
                 model = settings.openrouter_web_model or settings.openrouter_model
                 extra = None if settings.openrouter_web_model else WEB_PLUGIN
-                cache[web] = OpenRouterLLM(settings.openrouter_key, model, extra=extra)
+                cache[web] = OpenRouterLLM(settings.openrouter_key, model, extra=extra,
+                                           reasoning_effort=settings.openrouter_reasoning)
             else:
-                cache[web] = OpenRouterLLM(settings.openrouter_key, settings.openrouter_model)
+                cache[web] = OpenRouterLLM(settings.openrouter_key, settings.openrouter_model,
+                                           reasoning_effort=settings.openrouter_reasoning)
         return cache[web]
     return pick
 

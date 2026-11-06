@@ -35,7 +35,8 @@ def build_p4(lexicon: Lexicon, catalog: Catalog, policy: Policy, settings: Setti
 
     def vlm_factory() -> LocalLLM:
         if not cache:
-            cache.append(OpenRouterLLM(settings.openrouter_key, settings.openrouter_model))
+            cache.append(OpenRouterLLM(settings.openrouter_key, settings.openrouter_model,
+                                       reasoning_effort=settings.openrouter_reasoning))
         return cache[0]
 
     return CloudPrivacyPath(vlm_factory, lambda text: select_camera(text, lexicon, cams, default),

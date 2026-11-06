@@ -5,6 +5,9 @@
 schema 를 주면 response_format=json_schema(strict) 로 구조화 출력을 요청한다. 지원 여부는 모델마다 다르다.
 이미지는 messages 의 content 에 {"type": "image_url", "image_url": {"url": data URL}} 로 넣는다.
 post: (url, headers, body) → 응답 dict. 테스트에서 가짜 전송으로 바꿔 끼운다.
+last_raw / last_usage: 마지막 응답 원문과 사용량(토큰·비용, usage.include) — 검증·로그용.
+max_tokens 는 보이지 않는 추론 토큰까지 포함한다 — gpt-6-luna 검증에서 400 으로 두었더니 JSON 이 잘렸다 (2026-11-06). 쓴 만큼만 과금된다.
+reasoning_effort: 추론 강도 (low / medium / high). 짧은 홈 비서 답에는 low.
 extra: 요청 본문에 더할 옵션. 예) 웹 검색 플러그인 {"plugins": [{"id": "web"}]} (P5 웹 모드).
 """
 from __future__ import annotations
@@ -34,7 +37,8 @@ def _urllib_post(timeout: float) -> Post:
 
 class OpenRouterLLM:
     def __init__(self, api_key: str | None, model: str | None, base_url: str = "https://openrouter.ai/api/v1",
-                 timeout: float = 30.0, max_tokens: int = 400, post: Post | None = None, extra: dict | None = None):
+                 timeout: float = 30.0, max_tokens: int = 1500, post: Post | None = None, extra: dict | None = None,
+                 reasoning_effort: str | None = None):
         if not api_key or not model:
             raise CloudError("OPENROUTER_API_KEY / OPENROUTER_MODEL 이 설정되지 않음 (.env)")
         self.name = f"openrouter:{model}"
@@ -42,15 +46,22 @@ class OpenRouterLLM:
         self._max_tokens = max_tokens
         self._post = post or _urllib_post(timeout)
         self._extra = extra or {}
+        if reasoning_effort:
+            self._extra = {**self._extra, "reasoning": {"effort": reasoning_effort}}
+        self.last_raw: str | None = None
+        self.last_usage: dict | None = None
 
     def chat_json(self, messages: list[dict], schema: dict | None = None) -> str:
-        body = {"model": self._model, "messages": messages, "temperature": 0, "max_tokens": self._max_tokens, **self._extra}
+        body = {"model": self._model, "messages": messages, "temperature": 0, "max_tokens": self._max_tokens,
+                "usage": {"include": True}, **self._extra}
         if schema:
             body["response_format"] = {"type": "json_schema",
                                        "json_schema": {"name": "route_output", "strict": True, "schema": schema}}
         headers = {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json", "X-Title": "SIOT"}
         resp = self._post(self._url, headers, body)
+        self.last_usage = resp.get("usage")
         try:
-            return resp["choices"][0]["message"]["content"] or ""
+            self.last_raw = resp["choices"][0]["message"]["content"] or ""
+            return self.last_raw
         except (KeyError, IndexError, TypeError) as e:
             raise CloudError(f"OpenRouter 응답 형식 오류: {str(resp)[:200]}") from e

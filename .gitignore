@@ -1,5 +1,6 @@
 .venv/
 .venv-npu/
+.venv-kws/
 __pycache__/
 .env
 *.pyc

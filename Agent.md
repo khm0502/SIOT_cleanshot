@@ -164,7 +164,8 @@ flowchart TD
   - 모델: openWakeWord 임베딩 16프레임 위 작은 DNN(약 21만 파라미터, ONNX 0.86MB). 루빅파이 `data/kws/hey_kkobung.onnx` (git 제외).
   - **v2 결과 (검증 화자 20명 합성, 임계값 0.95)**: 재현율 **0.898**, 시간당 오탐 **0회** (한국어 연속 음성 약 2시간 + 일반 오디오 10.7시간). 임계값 0.5면 재현율 0.929 / 한국어 오탐 1.26회/시간.
   - 약점: 거의 같은 소리('헤이 고붕'·'헤이 코붕' 거의 다 반응, '헤이 꼬북'·'꼬부기' 절반 이상) — 일상에서 나올 일은 드묾. 실제 목소리 미검증.
-  - 다음: 휴대폰으로 실제 "헤이 꼬붕" 녹음(사람별 20~30번)으로 실제 재현율 측정 → 마이크 연결 시 wyoming-openwakeword 에 붙이고 생활 소음 오탐 측정.
+  - **실제 목소리 실측 (2026-11-06, 루빅파이 CPU, 실시간처럼 80ms 조각 스트리밍, `python -m eval.kws.run`)**: 김현민 "헤이 꼬붕" 휴대폰 녹음 14개 → **재현율 14/14** (최고 점수 0.9997~1.0, 임계값 0.95 에서도 전부). 웨이크워드 없는 대본 녹음 8분(김현민 58 + 정동채 5파일) → **오탐 0회** (최고 점수 0.005). CPU 80ms 조각당 4.5ms (코어 하나의 약 6%). `eval/results/kws_hey-kkobung-v2_20261106.json`. 실행 환경 `.venv-kws` (openwakeword 0.6, `--no-deps` + onnxruntime·scikit-learn; tflite 불필요).
+  - 한계: 화자 1명·조용한 방·14개. 다음: 정동채 등 다른 화자 녹음, 마이크 연결 시 wyoming-openwakeword 에 붙이고 생활 소음(TV 등) 오탐 측정. 임계값은 0.95 로 시작.
 
 ### 6.2 STT
 - **실서비스 (2026-11-06 10:37 교체)**: NPU Whisper qat-v2 — systemd `siot-stt-npu` (`deploy/siot-stt-npu.service`, `router/stt/npu/server.py --port 10300 --bundle data/npu/qat_v2`). HA 설정(`stt.faster_whisper` → localhost:10300)은 그대로.

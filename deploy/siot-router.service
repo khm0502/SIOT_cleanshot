@@ -1,5 +1,5 @@
 # SIOT Router 서버 — HA siot_agent 가 발화를 보내는 곳 (127.0.0.1:8300, router/server).
-# 상태: 미검증 — 2026-11-06 작성 (서비스 등록 전; 서버 자체는 수동 실행으로 확인)
+# 상태: 검증됨 — 2026-11-06 루빅파이 systemd 등록, HA siot_agent 경유 응답 확인
 # 설치: sudo cp deploy/siot-router.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now siot-router
 # 로그: journalctl -u siot-router -f  (요청 로그는 data/logs/requests-*.jsonl)
 # 코드를 바꾸면: sudo systemctl restart siot-router

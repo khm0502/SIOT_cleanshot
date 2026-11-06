@@ -577,7 +577,7 @@ SIOT_cleanshot/
 | P3-b | 규칙 승격 | P1~P5 이후 |
 | 확인 질문 | 보류 동작 저장 + 긍정/부정 판정 (§6.5) — P2 '불 꺼줘' 모호 케이스, 위험 동작 확인 | 대기 |
 | 라우터 | **규칙 캐스케이드** (`router/routing/cascade.py`, 기본) — P1 → P2 → (P3: 등록 시) → 이미지 표현이면 P4, 아니면 P5. 거절되면 다음 경로, 거절 사유는 경로별로 모두 남김. 학습형은 요청 로그로 정답 데이터가 쌓인 뒤 비교 | **검증됨**(2026-11-06) — tests/test_cascade.py, 실제 HA 5개. STT 대본 58문장 점검 `python -m eval.routing.cascade_check`: 41/58 이 정답 경로, 나머지 17개는 전부 MVP 이후 기능(§11.1) 문장이 클라우드(P5)로 가는 것 — 로컬이 잘못 실행하는 경우 0 |
-| HA 연결 | `siot_agent`(`ha/custom_components/siot_agent`, HA 설치는 `deploy/install_siot_agent.sh`) + Router 서버(FastAPI `router/server`, 127.0.0.1:8300) + HA 설정(`deploy/ha_setup_agent.py`: 음성파이프라인 대화 에이전트 = `conversation.siot_agent`, prefer_local_intents 끔) | **검증됨**(2026-11-06) — 글자 입력(conversation/process)·음성 파이프라인(녹음 → STT → siot_agent → TTS) end-to-end, 실제 전구 제어. ⚠ Router 서버 systemd 등록(`deploy/siot-router.service`) 대기 — 지금은 수동 실행 |
+| HA 연결 | `siot_agent`(`ha/custom_components/siot_agent`, HA 설치는 `deploy/install_siot_agent.sh`) + Router 서버(FastAPI `router/server`, 127.0.0.1:8300) + HA 설정(`deploy/ha_setup_agent.py`: 음성파이프라인 대화 에이전트 = `conversation.siot_agent`, prefer_local_intents 끔) | **검증됨**(2026-11-06) — 글자 입력(conversation/process)·음성 파이프라인(녹음 → STT → siot_agent → TTS) end-to-end, 실제 전구 제어. Router 서버는 systemd `siot-router` 로 상시 실행 (재부팅 시 자동 시작) |
 | 측정 | KWS 오탐/미탐, STT 양자화별 지연·정확도, SLM 평가(§9.2) | 병행 |
 | 더미 장치 | 가상 히터·에어컨(HA Generic Thermostat + 템플릿 스위치 + input_boolean, 영역 거실) → P1 "에어컨 켜줘", P2 상태 조건 검증 | **완료**(2026-11-06, 실제 HA 확인) |
 | 요청 로그 | 모든 요청 JSONL 기록 (§9.1) | **완료** |

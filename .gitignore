@@ -8,3 +8,7 @@ MASKING/models/*
 !MASKING/models/*.md
 data/
 .pytest_cache/
+*.zip
+*.m4a
+*.wav
+*.mp3

@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SIOT Agent",
+        "description": "SIOT Router server URL",
+        "data": {
+          "url": "Router URL"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the SIOT Router server (/health)."
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  }
+}

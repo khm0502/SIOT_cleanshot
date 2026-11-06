@@ -1,0 +1,11 @@
+{
+  "domain": "siot_agent",
+  "name": "SIOT Agent",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["conversation"],
+  "documentation": "https://github.com/khm0502/SIOT_cleanshot",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}

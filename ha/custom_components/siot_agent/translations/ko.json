@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SIOT Agent",
+        "description": "SIOT Router 서버 주소",
+        "data": {
+          "url": "Router 주소"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "SIOT Router 서버(/health)에 연결할 수 없어요."
+    },
+    "abort": {
+      "single_instance_allowed": "이미 설정되어 있어요."
+    }
+  }
+}

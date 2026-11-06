@@ -159,6 +159,12 @@ flowchart TD
   - 실제 호출했을 때 미탐률
   - 마이크와의 거리별 인식률
 - 마이크 하드웨어: ReSpeaker XVF3800 사용 여부를 확정해야 한다(§12).
+- **결정 (2026-11-06): openWakeWord, 웨이크워드 "헤이 꼬붕".** 한국어 기본 모델이 없어 직접 학습 (서버 `~/workspace/projects/wakeword-ko`).
+  - 데이터: Qwen3-TTS 음성복제(Zeroth 화자 200명)로 양성 6000·헷갈리는 말 3000(헤이 꼬북/꼬부기/고붕, 헤이 구글 등; "꼬봉"은 같은 말로 보고 제외) 합성 + 증강(잔향·전화대역·잡음·배경 대화), 음성 쪽은 우리 명령문 합성 7400, 한국어 말소리(Zeroth+FLEURS 약 58시간), openWakeWord ACAV100M 특징 2000시간(**CC-BY-NC-SA — 비상업 연구용, 상용화 시 교체**).
+  - 모델: openWakeWord 임베딩 16프레임 위 작은 DNN(약 21만 파라미터, ONNX 0.86MB). 루빅파이 `data/kws/hey_kkobung.onnx` (git 제외).
+  - **v2 결과 (검증 화자 20명 합성, 임계값 0.95)**: 재현율 **0.898**, 시간당 오탐 **0회** (한국어 연속 음성 약 2시간 + 일반 오디오 10.7시간). 임계값 0.5면 재현율 0.929 / 한국어 오탐 1.26회/시간.
+  - 약점: 거의 같은 소리('헤이 고붕'·'헤이 코붕' 거의 다 반응, '헤이 꼬북'·'꼬부기' 절반 이상) — 일상에서 나올 일은 드묾. 실제 목소리 미검증.
+  - 다음: 휴대폰으로 실제 "헤이 꼬붕" 녹음(사람별 20~30번)으로 실제 재현율 측정 → 마이크 연결 시 wyoming-openwakeword 에 붙이고 생활 소음 오탐 측정.
 
 ### 6.2 STT
 - **실서비스 (2026-11-06 10:37 교체)**: NPU Whisper qat-v2 — systemd `siot-stt-npu` (`deploy/siot-stt-npu.service`, `router/stt/npu/server.py --port 10300 --bundle data/npu/qat_v2`). HA 설정(`stt.faster_whisper` → localhost:10300)은 그대로.

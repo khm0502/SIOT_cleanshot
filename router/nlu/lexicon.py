@@ -33,6 +33,8 @@ class Lexicon:
     advice: tuple[str, ...] = ()
     outside: tuple[str, ...] = ()
     time_questions: tuple[str, ...] = ()
+    confirm_yes: tuple[str, ...] = ()
+    confirm_no: tuple[str, ...] = ()
 
     @classmethod
     def from_yaml(cls, path: Path) -> "Lexicon":
@@ -52,6 +54,8 @@ class Lexicon:
             advice=tuple(raw.get("advice") or ()),
             outside=tuple(raw.get("outside") or ()),
             time_questions=tuple(raw.get("time_questions") or ()),
+            confirm_yes=tuple(raw.get("confirm_yes") or ()),
+            confirm_no=tuple(raw.get("confirm_no") or ()),
         )
 
 

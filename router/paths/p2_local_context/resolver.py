@@ -4,7 +4,7 @@
 candidates: 정책상 그 동작이 가능한 장치 중 종류·위치가 맞는 것 (위치가 빈 장치는 집 전체 — P1 과 같은 규칙).
 select:     원하는 상태 = 발화의 상태 조건, 없으면 동작에서 유추 (끄기 → 켜져 있는 것, 켜기 → 꺼져 있는 것).
             냉난방기 상태(heat/cool)는 labels.power 로 on 취급한다.
-            여러 개가 남았는데 '전부'·상태 조건 둘 다 없으면('불 꺼줘') 확인 질문이 필요 → 아직 미구현이라 거절.
+ambiguous:  여러 개가 남았는데 '전부'·상태 조건 둘 다 없으면('불 꺼줘') → 확인 질문 (planner, Agent.md §6.5).
 """
 from __future__ import annotations
 
@@ -32,7 +32,8 @@ def wanted_state(req: ContextRequest) -> str:
 
 
 def select(req: ContextRequest, devices: list[Device], states: dict[str, str | None]) -> list[Device]:
-    chosen = [d for d in devices if power(states.get(d.entity_id)) == wanted_state(req)]
-    if len(chosen) > 1 and not (req.state or req.all_):
-        raise PathRejected(f"후보 여러 개 ({', '.join(d.name for d in chosen)}) — 확인 질문 흐름 미구현")
-    return chosen
+    return [d for d in devices if power(states.get(d.entity_id)) == wanted_state(req)]
+
+
+def ambiguous(req: ContextRequest, chosen: list[Device]) -> bool:
+    return len(chosen) > 1 and not (req.state or req.all_)

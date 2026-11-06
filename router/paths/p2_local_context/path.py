@@ -14,7 +14,7 @@ from router.core.types import PathId, Utterance
 from router.nlu.lexicon import Lexicon
 from router.paths.p2_local_context.parser import parse_context
 from router.paths.p2_local_context.planner import plan
-from router.paths.p2_local_context.resolver import candidates, select
+from router.paths.p2_local_context.resolver import ambiguous, candidates, select
 from router.schemas import RouteOutput
 
 
@@ -37,4 +37,4 @@ class LocalContextPath:
         with trace.stage("p2.resolve"):
             chosen = select(req, devices, states)
         with trace.stage("p2.plan"):
-            return plan(req, chosen, self._policy)
+            return plan(req, chosen, self._policy, ask=ambiguous(req, chosen))

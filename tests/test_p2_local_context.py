@@ -13,7 +13,7 @@ from router.core.errors import PathRejected
 from router.core.types import PathId, Request
 from router.ha.memory import InMemoryHAClient
 from router.paths.p2_local_context.parser import ContextRequest, parse_context
-from router.paths.p2_local_context.resolver import candidates, select
+from router.paths.p2_local_context.resolver import ambiguous, candidates, select
 
 GROUPS = {"light.living_test_light": ["light.bedroom_bulb"]}
 
@@ -86,10 +86,10 @@ def test_candidates_only_controllable_devices(catalog, policy):
 def test_select_needs_confirmation_when_ambiguous(catalog, policy):
     req = ContextRequest("turn_off", kind="light")
     devices = candidates(req, catalog, policy)
-    states = {"light.bedroom_bulb": "on", "light.living_test_light": "on"}
-    with pytest.raises(PathRejected, match="확인 질문"):
-        select(req, devices, states)
-    assert [d.entity_id for d in select(req, devices, {"light.bedroom_bulb": "on"})] == ["light.bedroom_bulb"]
+    both = select(req, devices, {"light.bedroom_bulb": "on", "light.living_test_light": "on"})
+    assert ambiguous(req, both)
+    one = select(req, devices, {"light.bedroom_bulb": "on"})
+    assert [d.entity_id for d in one] == ["light.bedroom_bulb"] and not ambiguous(req, one)
 
 
 def test_context_store_hides_unavailable_and_errors(catalog):

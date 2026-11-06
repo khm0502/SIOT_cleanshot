@@ -15,6 +15,7 @@ MSG_REJECTED = "죄송해요, 아직 그 요청은 처리할 수 없어요."
 MSG_INVALID = "요청하신 동작은 실행할 수 없어요."
 MSG_NO_PATH = "아직 지원하지 않는 요청이에요."
 MSG_ERROR = "죄송해요, 처리 중에 문제가 생겼어요."
+MSG_CONFIRM = "확인이 필요한 동작이에요. 실행할까요?"
 
 _DONE = {"turn_on": "켰어요", "turn_off": "껐어요", "open_cover": "열었어요", "close_cover": "닫았어요"}
 _ON_OFF = {"on": "켜져 있어요", "off": "꺼져 있어요"}

@@ -29,6 +29,8 @@ from router.paths.stt_fixing import SttFixingPath
 from router.nlu.stt_fix import SttFixer
 from router.llm.base import LocalLLM
 from router.routing.base import Router
+from router.dialog.followup import FollowUpHandler
+from router.dialog.pending import PendingStore
 from router.routing.cascade import CascadeRouter
 
 
@@ -49,4 +51,4 @@ def build_assistant(ha: HAClient | None = None, router: Router | None = None,
         PathId.P5: build_p5(catalog, policy, s, ContextStore(ha)),
     } | (overrides or {})
     return Assistant(router, paths, Validator(catalog, policy), Executor(ha), Responder(catalog),
-                     RequestLogger(s.log_dir))
+                     RequestLogger(s.log_dir), FollowUpHandler(PendingStore(), lexicon, catalog))

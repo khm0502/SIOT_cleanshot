@@ -4,6 +4,7 @@
 처리 순서(고정): ① 스냅샷 → ② 축소(긴 변 1024) → ③ 검출 → ④ 노이즈로 교체 → ⑤ 마스킹본만 JPEG → ⑥ VLM → 게이트
 축소를 검출보다 먼저 하는 이유는 지연 시간이다. 대가로 멀리 있는 작은 얼굴·송장을 놓칠 위험이 있다 (MASKING/SPEC.md §2).
 원본 이미지는 인코딩 단계에 들어가지 않는다. 마스킹 중 오류가 나면 전송하지 않고 거절한다.
+원본 보관: 메모리에서만, 요청이 끝나면(성공·실패 모두) 0 으로 덮어 폐기 (router/privacy/retention.py).
 가린 영역 수는 trace 의 p4.mask 기록(note)에 남긴다.
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ from router.core.trace import Trace
 from router.core.types import PathId, Utterance
 from router.paths.p4_cloud_privacy.prompt import SCHEMA, build_messages
 from router.privacy.masker import PrivacyMasker
+from router.privacy.retention import RawImageHold
 from router.schemas import RouteOutput
 from router.vision.camera import CameraSource
 from router.vision.image import decode, limit_size, to_data_url
@@ -40,9 +42,17 @@ class CloudPrivacyPath:
     def run(self, utt: Utterance, trace: Trace) -> RouteOutput:
         with trace.stage("p4.camera"):
             cam, raw = self._snapshot(utt.request.text)
+        hold = RawImageHold(raw)
+        del raw
+        with hold:
+            return self._answer(utt, trace, cam, hold)
+
+    def _answer(self, utt: Utterance, trace: Trace, cam: CameraSource, hold: RawImageHold) -> RouteOutput:
         with trace.stage("p4.mask") as rec:
             try:
-                masked, report = self._masker.mask(limit_size(decode(raw), MAX_SIDE))
+                img = hold.keep(decode(hold.buffer))
+                masked, report = self._masker.mask(hold.keep(limit_size(img, MAX_SIDE)))
+                hold.keep(masked)
             except Exception as e:
                 raise PathRejected(f"마스킹 실패 — 이미지를 보내지 않음: {e}") from e
             rec.note = str(report.counts())

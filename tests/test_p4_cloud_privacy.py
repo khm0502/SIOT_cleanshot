@@ -74,3 +74,24 @@ def test_p4_rejects_without_sending_when_masking_fails(ha, monkeypatch):
 def test_p4_rejects_when_vlm_not_configured(ha):
     res = build_assistant(ha=ha).handle(Request("현관에 택배 왔어?"))
     assert not res.ok and "클라우드 VLM 실패" in res.error
+
+
+def _track_holds(monkeypatch):
+    import router.paths.p4_cloud_privacy.path as p4
+    holds = []
+
+    class Tracked(p4.RawImageHold):
+        def __init__(self, data):
+            super().__init__(data)
+            holds.append(self)
+    monkeypatch.setattr(p4, "RawImageHold", Tracked)
+    return holds
+
+
+@pytest.mark.parametrize("vlm", [ScriptedLLM({"택배": ANSWER}), None], ids=["answered", "rejected"])
+def test_raw_image_discarded_after_request(ha, monkeypatch, vlm):
+    holds = _track_holds(monkeypatch)
+    res = build_assistant(ha=ha, vlm=vlm).handle(Request("현관에 택배 왔어?"))
+    assert res.ok == (vlm is not None)
+    (hold,) = holds
+    assert hold.discarded and len(hold.buffer) > 0 and not any(hold.buffer)

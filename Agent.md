@@ -579,6 +579,7 @@ SIOT_cleanshot/
 | 라우터 | **규칙 캐스케이드** (`router/routing/cascade.py`, 기본) — P1 → P2 → (P3: 등록 시) → 이미지 표현이면 P4, 아니면 P5. 거절되면 다음 경로, 거절 사유는 경로별로 모두 남김. 학습형은 요청 로그로 정답 데이터가 쌓인 뒤 비교 | **검증됨**(2026-11-06) — tests/test_cascade.py, 실제 HA 5개. STT 대본 58문장 점검 `python -m eval.routing.cascade_check`: 41/58 이 정답 경로, 나머지 17개는 전부 MVP 이후 기능(§11.1) 문장이 클라우드(P5)로 가는 것 — 로컬이 잘못 실행하는 경우 0 |
 | HA 연결 | `siot_agent`(`ha/custom_components/siot_agent`, HA 설치는 `deploy/install_siot_agent.sh`) + Router 서버(FastAPI `router/server`, 127.0.0.1:8300) + HA 설정(`deploy/ha_setup_agent.py`: 음성파이프라인 대화 에이전트 = `conversation.siot_agent`, prefer_local_intents 끔) | **검증됨**(2026-11-06) — 글자 입력(conversation/process)·음성 파이프라인(녹음 → STT → siot_agent → TTS) end-to-end, 실제 전구 제어. Router 서버는 systemd `siot-router` 로 상시 실행 (재부팅 시 자동 시작) |
 | 측정 | KWS 오탐/미탐, STT 양자화별 지연·정확도, SLM 평가(§9.2) | 병행 |
+| compose 정리 | `~/home-iot/compose.yaml` 의 CPU whisper 를 profile `cpu-stt` 로 빼서 기본 `docker compose up` 에서 안 뜸 (NPU STT 와 :10300 충돌 방지) | **완료**(2026-11-06) |
 | 더미 장치 | 가상 히터·에어컨(HA Generic Thermostat + 템플릿 스위치 + input_boolean, 영역 거실) → P1 "에어컨 켜줘", P2 상태 조건 검증 | **완료**(2026-11-06, 실제 HA 확인) |
 | 요청 로그 | 모든 요청 JSONL 기록 (§9.1) | **완료** |
 | 저장소 | 로컬 git 저장소(`main`) 생성·초기 커밋 | 원격 저장소 생성·푸시는 토큰 대기 |
@@ -639,7 +640,7 @@ STT 대본(`eval/stt/script.yaml`)의 `path` 라벨은 이 기능들이 생긴 �
   - `temperature`는 이 모델이 지원하지 않아 무시된다 → 같은 입력에도 답이 달라질 수 있다.
   - **내용은 아직 검증 안 됨**: 같은 합성 현관 이미지에 "택배 없음"이라고 답한 경우가 기본 1/5, low 2/5. 웹 모드는 출처는 늘 붙지만 회차마다 수치가 달랐다(주가·시각). 내용 품질은 실제 이미지(팀원 마스킹)와 P5 평가셋으로 따로 재야 한다.
 - [~] 위험 동작 목록 확정 — **2026-11-06: 일단 보류(MVP 에서 다루지 않음)**
-- [x] 마스킹하기 전 원본 이미지의 보관 정책 — **2026-11-06 결정: 그 이미지를 바탕으로 한 답변이 정상적으로 끝나면 원본을 폐기한다** (미구현 — P4 경로에 반영 필요)
+- [x] 마스킹하기 전 원본 이미지의 보관 정책 — **2026-11-06 결정: 그 이미지를 바탕으로 한 답변이 정상적으로 끝나면 원본을 폐기한다** — **구현됨**: 원본은 처음부터 디스크·로그에 쓰지 않고 메모리에서만 다루며, 요청이 끝나면(답변 성공·실패 모두) 원본 버퍼와 파생 배열을 0 으로 덮어 폐기 (`router/privacy/retention.py`, tests/test_p4_cloud_privacy.py)
 - [ ] 능동 제안(센서 트리거) — MVP 이후
 
 ---

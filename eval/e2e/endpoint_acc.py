@@ -22,6 +22,11 @@ from eval.stt.vad_sim import clips
 from router.config import EVAL_DIR, Settings
 
 
+def p1_outcome(text: str) -> dict | str:
+    r = p1_result(text, fix=True)
+    return r.rsplit(": ", 1)[-1] if isinstance(r, str) else r  # 거절 문구에 받아쓴 글자가 들어가므로 사유만 비교
+
+
 def once(s: Settings, pcm: bytes, cut: float | None) -> tuple[str, float]:
     r = asyncio.run(run(s, pcm, None, cut, end_stage="stt", tail=TAIL))
     if r.get("error"):
@@ -42,7 +47,7 @@ def main() -> None:
         row = {"spk": spk, "ref": ref, "short": a_txt, "base": b_txt, "cer_short": round(cer(ref, a_txt), 3), "cer_base": round(cer(ref, b_txt), 3),
                "cut": None if cut is None else round(cut - speech_end_s(pcm), 2), "end_short": round(a_ms, 2), "end_base": round(b_ms, 2)}
         if spk == "hyunmin":
-            row["p1_same"] = p1_result(a_txt, fix=True) == p1_result(b_txt, fix=True)
+            row["p1_same"] = p1_outcome(a_txt) == p1_outcome(b_txt)
         rows.append(row)
         print(spk, ref, "|", a_txt, "|", b_txt, row["end_short"], row["end_base"], flush=True)
     path = EVAL_DIR / "results" / f"endpoint_{args.silence}_{datetime.now():%Y%m%d_%H%M}.json"

@@ -2,7 +2,7 @@
 name = "siot-router"
 version = "0.0.1"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.7", "pyyaml>=6", "opencv-python-headless>=4.10", "numpy", "fastapi>=0.115", "uvicorn>=0.30"]
+dependencies = ["pydantic>=2.7", "pyyaml>=6", "opencv-python-headless>=4.10", "numpy", "onnxruntime>=1.31", "fastapi>=0.115", "uvicorn>=0.30"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27", "websockets>=13"]  # websockets: deploy/ha_setup_agent.py, eval/e2e

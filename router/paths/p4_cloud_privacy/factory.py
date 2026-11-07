@@ -1,8 +1,10 @@
 """P4 경로 조립 — 카메라 설정, 마스킹 검출기, 클라우드 VLM 을 묶는다 (bootstrap 이 부른다).
 
-상태: 검증됨 — tests/test_p4_cloud_privacy.py
+상태: 미검증(실제 카메라) — tests/test_p4_cloud_privacy.py, tests/test_p4_masking.py
 VLM 은 첫 호출 때 만든다 → 키·모델이 없어도 다른 경로는 정상 동작하고, P4 만 'VLM 실패'로 거절된다.
-얼굴 검출 모델 파일이 없으면 검출 단계에서 실패하게 해서, 마스킹 없이 이미지가 나가는 일이 없게 한다.
+검출기(2026-11-07, 정동채 MASKING/결과보고.md 구성 ①): 운송장 YOLO11n(한국 운송장 6/7) + YuNet 원래 크기(박스 2.2배)
++ 기존 바코드·QR 라벨 검출기(안전망, 거의 공짜). 글자 검출기는 넣지 않음 — 현관 사진의 29%까지 가려 택배가 안 보이고 큰 글씨도 82%뿐.
+모델 파일이 없으면 검출 단계에서 실패하게 해서, 마스킹 없이 이미지가 나가는 일이 없게 한다.
 """
 from __future__ import annotations
 
@@ -14,23 +16,41 @@ from router.llm.base import LocalLLM
 from router.llm.openrouter import OpenRouterLLM
 from router.nlu.lexicon import Lexicon
 from router.paths.p4_cloud_privacy.path import CloudPrivacyPath
-from router.privacy.detectors import CodeDetector, FaceDetector
+from MASKING.detectors.face import FaceDetector
+from MASKING.detectors.label import LabelDetector
+from router.privacy.detectors import CodeDetector
 from router.privacy.masker import PrivacyMasker
 from router.vision.camera_select import load_cameras, select_camera
 
 FACE_MODEL = ROOT / "models" / "face_detection_yunet_2023mar.onnx"
+MASK_MODELS = ROOT / "MASKING" / "models"
 
 
-class _MissingModel:
+class _Missing:
+    def __init__(self, err: Exception):
+        self._err = err
+
     def detect(self, img):
-        raise FileNotFoundError(f"얼굴 검출 모델 없음: {FACE_MODEL}")
+        raise self._err
+
+
+def _load(make):
+    try:
+        return make()
+    except FileNotFoundError as e:
+        return _Missing(e)
+
+
+def build_detectors() -> list:
+    return [_load(lambda: LabelDetector(MASK_MODELS / "label_yolo11n_640_synth.onnx")),
+            _load(lambda: FaceDetector(MASK_MODELS / "face_detection_yunet_2023mar.onnx")),
+            CodeDetector()]
 
 
 def build_p4(lexicon: Lexicon, catalog: Catalog, policy: Policy, settings: Settings,
              vlm: LocalLLM | None = None) -> CloudPrivacyPath:
     cams, default = load_cameras(CONFIG_DIR / "cameras.yaml", settings)
-    face = FaceDetector(FACE_MODEL) if FACE_MODEL.exists() else _MissingModel()
-    masker = PrivacyMasker([face, CodeDetector()])
+    masker = PrivacyMasker(build_detectors())
     cache: list[LocalLLM] = [vlm] if vlm else []
 
     def vlm_factory() -> LocalLLM:

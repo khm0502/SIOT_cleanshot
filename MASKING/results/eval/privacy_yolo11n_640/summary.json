@@ -1,0 +1,164 @@
+{
+ "public22": {
+  "covered": 35,
+  "missed": 0,
+  "false_boxes": 6,
+  "over_mask_mean": 0.195,
+  "leak_images": []
+ },
+ "home7": {
+  "home_box_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_box_02.jpg": {
+   "boxes": [
+    [
+     300,
+     59,
+     115,
+     26,
+     "label",
+     0.368
+    ]
+   ],
+   "masked": 0.004
+  },
+  "home_box_03.jpg": {
+   "boxes": [
+    [
+     413,
+     364,
+     169,
+     144,
+     "label",
+     0.353
+    ]
+   ],
+   "masked": 0.0313
+  },
+  "home_box_04.jpg": {
+   "boxes": [
+    [
+     331,
+     382,
+     184,
+     101,
+     "label",
+     0.283
+    ]
+   ],
+   "masked": 0.024
+  },
+  "home_box_05.jpg": {
+   "boxes": [
+    [
+     148,
+     454,
+     241,
+     176,
+     "label",
+     0.905
+    ]
+   ],
+   "masked": 0.0545
+  },
+  "home_coupang_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_empty_01.jpg": {
+   "boxes": [
+    [
+     0,
+     0,
+     75,
+     32,
+     "label",
+     0.782
+    ],
+    [
+     237,
+     224,
+     112,
+     28,
+     "label",
+     0.384
+    ]
+   ],
+   "masked": 0.0074
+  }
+ },
+ "porch70": {
+  "images": 70,
+  "visibility_mean": 0.964,
+  "no_detection_images": 64
+ },
+ "faces5": {
+  "face_1_near_20261104_174928.jpg": {
+   "boxes": [
+    [
+     498,
+     0,
+     126,
+     51,
+     "face",
+     0.769
+    ]
+   ],
+   "masked": 0.0112
+  },
+  "face_2_near_20261104_175032.jpg": {
+   "boxes": [
+    [
+     451,
+     7,
+     118,
+     142,
+     "face",
+     0.678
+    ]
+   ],
+   "masked": 0.0289
+  },
+  "face_3_far_20261104_175114.jpg": {
+   "boxes": [
+    [
+     338,
+     243,
+     78,
+     88,
+     "face",
+     0.73
+    ]
+   ],
+   "masked": 0.0119
+  },
+  "face_4_dark_20261104_175139.jpg": {
+   "boxes": [
+    [
+     338,
+     219,
+     76,
+     93,
+     "face",
+     0.736
+    ]
+   ],
+   "masked": 0.0123
+  },
+  "face_5_dark_all_off_20261104_175344.jpg": {
+   "boxes": [
+    [
+     331,
+     201,
+     77,
+     91,
+     "face",
+     0.697
+    ]
+   ],
+   "masked": 0.0122
+  }
+ }
+}

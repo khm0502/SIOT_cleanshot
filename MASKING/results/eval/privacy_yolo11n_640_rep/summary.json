@@ -1,0 +1,120 @@
+{
+ "public22": {
+  "covered": 35,
+  "missed": 0,
+  "false_boxes": 4,
+  "over_mask_mean": 0.1893,
+  "leak_images": []
+ },
+ "home7": {
+  "home_box_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_box_02.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_box_03.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_box_04.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_box_05.jpg": {
+   "boxes": [
+    [
+     147,
+     450,
+     244,
+     178,
+     "label",
+     0.888
+    ]
+   ],
+   "masked": 0.0558
+  },
+  "home_coupang_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_empty_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  }
+ },
+ "porch70": {
+  "images": 70,
+  "visibility_mean": 0.978,
+  "no_detection_images": 67
+ },
+ "faces5": {
+  "face_1_near_20261104_174928.jpg": {
+   "boxes": [
+    [
+     497,
+     0,
+     131,
+     56,
+     "face",
+     0.706
+    ]
+   ],
+   "masked": 0.0128
+  },
+  "face_2_near_20261104_175032.jpg": {
+   "boxes": [
+    [
+     448,
+     5,
+     121,
+     140,
+     "face",
+     0.674
+    ]
+   ],
+   "masked": 0.0292
+  },
+  "face_3_far_20261104_175114.jpg": {
+   "boxes": [
+    [
+     338,
+     241,
+     77,
+     92,
+     "face",
+     0.736
+    ]
+   ],
+   "masked": 0.0123
+  },
+  "face_4_dark_20261104_175139.jpg": {
+   "boxes": [
+    [
+     336,
+     220,
+     80,
+     91,
+     "face",
+     0.769
+    ]
+   ],
+   "masked": 0.0126
+  },
+  "face_5_dark_all_off_20261104_175344.jpg": {
+   "boxes": [
+    [
+     330,
+     200,
+     80,
+     92,
+     "face",
+     0.669
+    ]
+   ],
+   "masked": 0.0128
+  }
+ }
+}

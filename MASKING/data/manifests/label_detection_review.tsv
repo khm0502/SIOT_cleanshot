@@ -1,0 +1,168 @@
+# C = 완전: 보이는 운송장 모두에 운송장 전체 박스가 있음 → 학습에 사용
+# M = 정답 빠짐: 정답 박스가 없는 운송장(가장자리·작음·가려짐 포함)이 있음 → 제외
+# P = 조각만: 운송장 전체 박스 없이 바코드·QR·주소 같은 조각에만 박스가 있음 → 제외
+no	file_name	verdict	note
+000	IMG20210927115346_jpg.rf.63dd903e013b63c836fed6fbf5d507de.jpg	C(완전·사용)	
+001	IMG20210928113731_jpg.rf.3e618b040deb2b98b597b3b71373437e.jpg	C(완전·사용)	
+002	IMG20211005151033_jpg.rf.ede672430f43f1e31e137ddb5bcbb263.jpg	C(완전·사용)	
+003	IMG20210927083256_jpg.rf.c50b34cc108844a617e16b1582336669.jpg	P(조각만·제외)	운송장 전체 박스 없음(바코드·QR·우편번호만)
+004	IMG20210914085433_jpg.rf.74b8c868b8b6f020cbc4a523b3648676.jpg	M(정답 빠짐·제외)	아래 CouriersPlease 운송장 정답 없음
+005	IMG20210914085525_jpg.rf.b664d61075d1371113aef15798b607ab.jpg	C(완전·사용)	
+006	IMG20210928092301_jpg.rf.ca0bea43eb2453519f7bd6c1e2b08bdb.jpg	C(완전·사용)	
+007	IMG20211008102618_jpg.rf.e60d68fd0a1b9018d3366f464d46f8e8.jpg	C(완전·사용)	
+008	IMG20210930091741_jpg.rf.a0a2d4065196f8791aa7f5c31bd59959.jpg	C(완전·사용)	
+009	IMG20210831133500_jpg.rf.37b22a0754e37c5a7d82e7e4d0240b09.jpg	C(완전·사용)	
+010	IMG20211008080930_jpg.rf.820fabe7a0bc7dcf0c11008096748853.jpg	C(완전·사용)	
+011	IMG20210930091741_jpg.rf.4c9522ab6f26c2d1c61c828590db5747.jpg	C(완전·사용)	
+012	IMG20210823072007_jpg.rf.7ac132eb26f1c2d0b88df6f1e88837f2.jpg	C(완전·사용)	
+013	IMG20210907123502_jpg.rf.e8847646ff7eb7809eb134990b9d23c7.jpg	M(정답 빠짐·제외)	아래 왼쪽 가장자리 다른 운송장 정답 없음
+014	IMG20210914085553_jpg.rf.8062533bc180fb5255d75c342b14c563.jpg	C(완전·사용)	
+015	IMG20211006092737_jpg.rf.e345398cab0931e164ac162ced4db0c9.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+016	IMG20211005125035_jpg.rf.549d4500e054bc9cc2a14ad021dbbb13.jpg	C(완전·사용)	
+017	IMG20211007170059_jpg.rf.65926cba72bb44ba07693bbbe5b68854.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+018	IMG20210831133500_jpg.rf.e5841d873811e08215b34962b3c693ae.jpg	C(완전·사용)	
+019	IMG20210906113200_jpg.rf.d7c6762d17d15111410927e159be7ad0.jpg	C(완전·사용)	
+020	IMG20211007170052_jpg.rf.9d90aebc1f2cc9463bfdccd9c2c74250.jpg	C(완전·사용)	
+021	IMG20210928113734_jpg.rf.8518c6fa554f74c94ac437c9c7526eef.jpg	C(완전·사용)	
+022	IMG20211007102049_jpg.rf.d60ccda4333d41a6f16bb2b7fb1583f9.jpg	C(완전·사용)	
+023	IMG20210914085553_jpg.rf.3883cae7d18c35b5894c3905389a9bee.jpg	C(완전·사용)	
+024	IMG20210914085433_jpg.rf.7bd4a4290a1cbdae029073782272d417.jpg	M(정답 빠짐·제외)	아래 CouriersPlease 운송장 정답 없음(004의 반전본)
+025	IMG20210927115349_jpg.rf.d49d4effa4cfdc323578c12d58cf1d77.jpg	P(조각만·제외)	운송장 전체 박스 없음(조각만)
+026	IMG20210818070955_jpg.rf.851b303bffd02110ccd214fb59f3501e.jpg	C(완전·사용)	
+027	IMG20210927115334_jpg.rf.d09bf4fcab8515c31746e25a14b15923.jpg	M(정답 빠짐·제외)	왼쪽 가장자리 다른 운송장 정답 없음
+028	IMG20210930143409_jpg.rf.e3cc819078ac547ff94195f1d48db779.jpg	P(조각만·제외)	운송장 전체 박스 없음(노란 운송장, 조각만)
+029	IMG20211007170220_jpg.rf.da055901191023d271a3b0ed2236f960.jpg	C(완전·사용)	
+030	IMG20211008102618_jpg.rf.e3131c4f0ca1bf1bc446c86cff08282e.jpg	C(완전·사용)	
+031	IMG20210930091741_jpg.rf.09582f9551146f1c7ac178f1d391e749.jpg	C(완전·사용)	
+032	IMG20211007130151_jpg.rf.698c95a989402c86f89d6fdad5a75c7c.jpg	P(조각만·제외)	바코드 조각만, 위쪽 손글씨 전화번호 정답 없음
+033	IMG20210817032620_jpg.rf.6feb47af743d6b8fbb8577ea037ba6cf.jpg	M(정답 빠짐·제외)	오른쪽 Big Post 운송장(받는 사람) 정답 없음
+034	IMG20211008075517_jpg.rf.3d232f9068b1e0f8956fc41d339dddce.jpg	C(완전·사용)	
+035	IMG20210930084230_jpg.rf.96c629e451c49092ee0da9476ec752f6.jpg	C(완전·사용)	
+036	IMG20211008102621_jpg.rf.3875e9d5fbe2125d35008bb717c3caba.jpg	M(정답 빠짐·제외)	왼쪽 가장자리 다른 운송장 정답 없음
+037	IMG20210820130209_jpg.rf.285c0dd2db13c2bc9478125bf23850be.jpg	C(완전·사용)	
+038	IMG20210906123832_jpg.rf.2afd57457e5ed44f57083a989d96c2c5.jpg	C(완전·사용)	
+039	IMG20210906113200_jpg.rf.5e2650a2b902363d7f678d5c672ef986.jpg	C(완전·사용)	
+040	IMG20211007102036_jpg.rf.c875d648d955c930cd64726b969f8254.jpg	C(완전·사용)	
+041	IMG20211007170052_jpg.rf.078c5c1301b99b83d820e55e7e4ee95d.jpg	C(완전·사용)	
+042	IMG20211006092737_jpg.rf.8f3ea3f8c95e6b160cf4b02d47ace281.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+043	IMG20210914085459_jpg.rf.c1a0e76ce8243f5ccbf93a4acb9e107e.jpg	C(완전·사용)	
+044	IMG20211008080930_jpg.rf.81f1dcbe3be6357c5451d6ddae24f1a9.jpg	C(완전·사용)	
+045	IMG20210930084230_jpg.rf.4956d6aafd660dd479f4c62fd781bf55.jpg	C(완전·사용)	
+046	IMG20210928113734_jpg.rf.8f5fdea03e219475e31a930543d22ff4.jpg	C(완전·사용)	
+047	IMG20210820130209_jpg.rf.052ef7846a127f3eba8e4151229384c6.jpg	C(완전·사용)	
+048	IMG20211007170059_jpg.rf.4913c8ef52eba6e257f8bf40349eb444.jpg	P(조각만·제외)	운송장 전체 박스 없음(017의 반전본)
+049	IMG20210928113731_jpg.rf.48fd2e3a3b89509165847ab9760b46e1.jpg	C(완전·사용)	
+050	IMG20210927115334_jpg.rf.ced39027add0fd50a28b811725cf1839.jpg	M(정답 빠짐·제외)	오른쪽 가장자리 다른 운송장 정답 없음
+051	IMG20210927083035_jpg.rf.85818eba5428482afb3d1ebc3f673fab.jpg	P(조각만·제외)	QR만 있음
+052	IMG20210914085433_jpg.rf.6784c3b0d5bc3b393735d65eb3581a7d.jpg	M(정답 빠짐·제외)	위 CouriersPlease 운송장 정답 없음(004의 다른 각도)
+053	IMG20210914083435_jpg.rf.240179a989459a323f374b846e5f4e28.jpg	C(완전·사용)	
+054	IMG20210917121109_jpg.rf.c5f48f689d25a9d2c0e8c1da32fc5068.jpg	C(완전·사용)	
+055	IMG20210914085459_jpg.rf.06d22c40de5c4aac2473613b233f12dd.jpg	C(완전·사용)	
+056	IMG20211007170059_jpg.rf.6c9efbb522c4deda6f60ed6541908f9a.jpg	P(조각만·제외)	운송장 전체 박스 없음(017의 반전본)
+057	IMG20210914085553_jpg.rf.6f57097437b06c9efae8be377f771cec.jpg	C(완전·사용)	
+058	IMG20211008102621_jpg.rf.2ebfa6730cb0e7ac9455bcbc2c5591d7.jpg	M(정답 빠짐·제외)	오른쪽 뒤 다른 운송장 정답 없음
+059	IMG20210914085521_jpg.rf.7aa4eea6c4147b7949a1f326d577378d.jpg	M(정답 빠짐·제외)	왼쪽 transdirect 운송장(받는 사람 이름·주소) 정답 없음
+060	IMG20210917121109_jpg.rf.e4f6d4d4c05031b740370ec6179707a6.jpg	C(완전·사용)	
+061	IMG20210906113200_jpg.rf.8996e47e7281a7c0d276b86e78cd3cf4.jpg	C(완전·사용)	
+062	IMG20211008080930_jpg.rf.188cefdfe464b26dc63b8f7612f13cc1.jpg	C(완전·사용)	
+063	IMG20210914085521_jpg.rf.2d30e550a8c903b4d6846e7438b5ea6a.jpg	M(정답 빠짐·제외)	오른쪽 transdirect 운송장 정답 없음
+064	IMG20210930091752_jpg.rf.17a98e168c12879d7c2e124bd0f4631a.jpg	C(완전·사용)	멀리 작게 찍힌 운송장
+065	IMG20211005125017_jpg.rf.c24e9f26069c941c32bdf49c722dbc6e.jpg	C(완전·사용)	
+066	IMG20211005125035_jpg.rf.f9a4726af894789636e76521fcf4e797.jpg	M(정답 빠짐·제외)	왼쪽 BCF 운송장 조각(번호) 정답 없음
+067	IMG20210823072007_jpg.rf.cc312c28d35726f72df6a4253f0ec66f.jpg	C(완전·사용)	
+068	IMG20210930091752_jpg.rf.7d88c23b54750d7cfa82b23606c20238.jpg	C(완전·사용)	멀리 작게 찍힌 운송장
+069	IMG20211007170120_jpg.rf.d9adbe36d189709bd1e7ac0526fb92b6.jpg	C(완전·사용)	
+070	IMG20210907123502_jpg.rf.6d7748893b8aca7ead21faeaa05f4b3a.jpg	M(정답 빠짐·제외)	왼쪽 위 다른 운송장 정답 없음
+071	IMG20211007102036_jpg.rf.85f70b24b677e5d9b0a690045781d97b.jpg	C(완전·사용)	
+072	IMG20210914085525_jpg.rf.eb59c6d04abb52eb3deb3a00c0375f21.jpg	C(완전·사용)	
+073	IMG20210928092246_jpg.rf.2402ea69dc4152bca8a054cb7b9a2742.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+074	IMG20210910130930_jpg.rf.9fe9bd299a299e65e1c4718a05ecb3e4.jpg	C(완전·사용)	
+075	IMG20210910130930_jpg.rf.480db13b23885c3b10f5afb502f0acc5.jpg	C(완전·사용)	
+076	IMG20211007170120_jpg.rf.76869694d8e171f13521f91fb25cb0c6.jpg	C(완전·사용)	
+077	IMG20211005125017_jpg.rf.f8a176a0bffd85c4db5cfca0cb8f464e.jpg	C(완전·사용)	
+078	IMG20210820115449_jpg.rf.097e7254260843dac50d31203a2e92a7.jpg	M(정답 빠짐·제외)	아래 Big Post 운송장(받는 사람) 정답 없음
+079	IMG20210823072007_jpg.rf.365743e531c5e69ed9485ed2ee0e6237.jpg	C(완전·사용)	
+080	IMG20211007170123_jpg.rf.2c16dba08a7e4d5da78dd92adb3d654f.jpg	M(정답 빠짐·제외)	왼쪽 파란 송장 조각 정답 없음
+081	IMG20210831133500_jpg.rf.ea8034abc370de966405c4e48fb69aa6.jpg	C(완전·사용)	
+082	IMG20210930143409_jpg.rf.74a5365dbacf4e84b7862695154b4f77.jpg	P(조각만·제외)	운송장 전체 박스 없음(노란 운송장, 조각만)
+083	IMG20210928092246_jpg.rf.1241c2a20835bf5b191c54e14a7edd09.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+084	IMG20211005151033_jpg.rf.774c62e4d77b44eddf3baff067b9262a.jpg	C(완전·사용)	
+085	IMG20210928092301_jpg.rf.e63c0ddd3a07f206de568bd75af191b4.jpg	C(완전·사용)	
+086	IMG20210817032620_jpg.rf.bebfafdf846d1e57b25d9105f3484400.jpg	M(정답 빠짐·제외)	왼쪽 Big Post 운송장(받는 사람) 정답 없음
+087	IMG20211007102049_jpg.rf.aa708bbe8e493dc4d16b21dde35fb878.jpg	C(완전·사용)	
+088	IMG20211007130151_jpg.rf.7dde6b33c1930845b43b74e35ed77370.jpg	P(조각만·제외)	바코드 조각만, 손글씨 전화번호 정답 없음
+089	IMG20210927115346_jpg.rf.8be67e7da9777481035dcd5b45299b9a.jpg	C(완전·사용)	
+090	IMG20210906123832_jpg.rf.11e9f37791b7176b02d93e995acd977e.jpg	C(완전·사용)	
+091	IMG20210818070955_jpg.rf.2fbc4e00da804de36f682b4ce502f0b3.jpg	C(완전·사용)	
+092	IMG20210927083035_jpg.rf.68a17084d898c55c62dac80362370846.jpg	P(조각만·제외)	QR만 있음, 아래 상품 스티커
+093	IMG20210928113734_jpg.rf.381d2f268e1aff2a05e68d4117d59ee6.jpg	C(완전·사용)	
+094	IMG20211004142630_jpg.rf.91eef88f4c11bcea878dcab032b6f172.jpg	C(완전·사용)	
+095	IMG20211005125035_jpg.rf.d8d05d47b35d423e99cfdf3374279101.jpg	M(정답 빠짐·제외)	왼쪽 BCF 운송장 조각 정답 없음
+096	IMG20211004142630_jpg.rf.a374305ae10ba4dec13beb5d14903aca.jpg	C(완전·사용)	
+097	IMG20210927115349_jpg.rf.9c0151bb182b00c7b266ffc40a349030.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+098	IMG20211007170220_jpg.rf.24c73fa435ef24b337dacbab3dccedaa.jpg	C(완전·사용)	
+099	IMG20210820115449_jpg.rf.7e558bb11aebcb5de5316db7568a9228.jpg	M(정답 빠짐·제외)	위 Big Post 운송장(받는 사람) 정답 없음
+100	IMG20211007170059_jpg.rf.b89e0694d99e3c4f2d9f21979addcd63.jpg	P(조각만·제외)	운송장 전체 박스 없음(017의 반전본)
+101	IMG20211007170123_jpg.rf.3e46fd6abb7624217d7f56f593ebf11c.jpg	M(정답 빠짐·제외)	오른쪽 파란 송장 조각 정답 없음
+102	IMG20211008075517_jpg.rf.b314de323112da00aba392f8cd764b2f.jpg	C(완전·사용)	
+103	IMG20211008102621_jpg.rf.2e154dd5f8f1d18dce92cdf3e2c68be3.jpg	M(정답 빠짐·제외)	오른쪽 뒤 다른 운송장 정답 없음
+104	IMG20211007170120_jpg.rf.8b2fc951ea3315f706aeb0532d307ca1.jpg	C(완전·사용)	
+105	IMG20211006092737_jpg.rf.513011f47d3c02c50c46b643e63fc4e8.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+106	IMG20210823072007_jpg.rf.743f46b333540c9691c60aa48547c7f7.jpg	C(완전·사용)	
+107	IMG20210914085433_jpg.rf.7e1b8511b5e1e6330a6909008260e05e.jpg	M(정답 빠짐·제외)	위 CouriersPlease 운송장 정답 없음(004의 다른 각도)
+108	IMG20210927115334_jpg.rf.a90a5ef2b1137c8caa3cef7a3990d585.jpg	M(정답 빠짐·제외)	왼쪽 가장자리 다른 운송장 정답 없음
+109	IMG20210927083256_jpg.rf.c86c7887d1364b75b75c0f315d41e847.jpg	P(조각만·제외)	운송장 전체 박스 없음(003의 반전본)
+110	IMG20210930091752_jpg.rf.f4a5bd95c554a6242a6257dfd75e3391.jpg	C(완전·사용)	멀리 작게 찍힌 운송장
+111	IMG20210914085553_jpg.rf.a26edab6355654c8b36bdc2de7b55972.jpg	C(완전·사용)	
+112	IMG20210907123502_jpg.rf.0b340e71c34762bf18a23154ac59feea.jpg	M(정답 빠짐·제외)	위 가장자리 다른 운송장 정답 없음
+113	IMG20211007170052_jpg.rf.cc38ebad72a4a58e3dd0d5aa236acbda.jpg	C(완전·사용)	
+114	IMG20211008080930_jpg.rf.ede3afca930602af5442b5a0c52754b8.jpg	C(완전·사용)	
+115	IMG20210820130209_jpg.rf.52f91523b120e0dff996478ff0b96743.jpg	C(완전·사용)	
+116	IMG20210928092246_jpg.rf.9c75f8b9915e73b29ce8a8e4ed19926e.jpg	P(조각만·제외)	운송장 전체 박스 없음(083의 반전본)
+117	IMG20211007170220_jpg.rf.9f3da831ce71d6043fc12f0096dfcb2c.jpg	C(완전·사용)	
+118	IMG20210820115449_jpg.rf.31bae94516760a3bf82384a94df358e8.jpg	M(정답 빠짐·제외)	위 Big Post 운송장(받는 사람) 정답 없음
+119	IMG20210906113200_jpg.rf.b0cd3cca0cfa2202b5b7c93ca9e9dc4e.jpg	C(완전·사용)	
+120	IMG20210910130930_jpg.rf.f541afec998cb9cdf15feaa0c6663ed2.jpg	C(완전·사용)	
+121	IMG20210930091741_jpg.rf.026afaa33d5ef5f9b1341f38c06528f3.jpg	C(완전·사용)	
+122	IMG20210817032620_jpg.rf.996e92f4dc7c4c4449c9de29fc0de49d.jpg	M(정답 빠짐·제외)	오른쪽 Big Post 운송장(받는 사람) 정답 없음
+123	IMG20210820130209_jpg.rf.fc60a67113623d63c15fa41078fea512.jpg	C(완전·사용)	
+124	IMG20210927115349_jpg.rf.fa0e60afbde2bfe2367a07e0859f3952.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+125	IMG20211007170123_jpg.rf.68d45348094508ecc01a470ee6814c7d.jpg	M(정답 빠짐·제외)	왼쪽 파란 송장 조각 정답 없음
+126	IMG20210914085521_jpg.rf.5f1ba56f22fb248066548db3ef36aebb.jpg	M(정답 빠짐·제외)	왼쪽 transdirect 운송장 정답 없음
+127	IMG20211008102618_jpg.rf.76d286531c74a0f946a162519aaceb63.jpg	M(정답 빠짐·제외)	오른쪽 fastway 운송장 조각 정답 없음
+128	IMG20210914083435_jpg.rf.99cf772dc610e7fef9539d857ddbfeb7.jpg	C(완전·사용)	
+129	IMG20210914085459_jpg.rf.b57340b6cd6e4a6a0cbc2d527ab6ed6e.jpg	C(완전·사용)	
+130	IMG20210927083035_jpg.rf.5369f9b0770a0c5fec99751cb31b55c6.jpg	P(조각만·제외)	QR만 있음, 위 상품 스티커
+131	IMG20211005151033_jpg.rf.0198bd0cde84dd84eb887ade3031aaa3.jpg	C(완전·사용)	
+132	IMG20210906123832_jpg.rf.e51b80c0530f5376859dfa65967a62db.jpg	C(완전·사용)	
+133	IMG20211007130151_jpg.rf.ba40c4e4148c08cc37e808099b166ece.jpg	P(조각만·제외)	바코드 조각만, 손글씨 전화번호 정답 없음
+134	IMG20211007102049_jpg.rf.8abdda94b4ec89ecf0bc2108a392c5cf.jpg	C(완전·사용)	
+135	IMG20210917121109_jpg.rf.9668363275c3d2f4a487f821119ff9f0.jpg	C(완전·사용)	
+136	IMG20210831133500_jpg.rf.afce58735739e49ae7e06c1a867d8491.jpg	C(완전·사용)	
+137	IMG20210930143409_jpg.rf.d46b2d008713519ab359218ba82c1bee.jpg	P(조각만·제외)	운송장 전체 박스 없음(노란 운송장, 조각만)
+138	IMG20210930084230_jpg.rf.afe17e51c420d4427f0c5c3b7ecf26ba.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+139	IMG20210928113731_jpg.rf.c972a946dee98be799d878fc5f2c3786.jpg	C(완전·사용)	
+140	IMG20211005125035_jpg.rf.907b492f47d3238ad0256867a8093e38.jpg	M(정답 빠짐·제외)	오른쪽 BCF 운송장 조각 정답 없음
+141	IMG20210928092301_jpg.rf.e41043a8a2d78f57e7d5d991447d53f7.jpg	C(완전·사용)	
+142	IMG20210914085525_jpg.rf.7049ad4b0fb691c129f7df5b3923bce5.jpg	C(완전·사용)	
+143	IMG20210928120008_jpg.rf.85c6d04537fc976825d53f4a88e7c456.jpg	C(완전·사용)	
+144	IMG20211007170133_jpg.rf.095326c57525ab1e4f1c6eff9f765ff0.jpg	C(완전·사용)	
+145	IMG20210817123204_jpg.rf.e3f4b39a1ecd0c4d66a8d11f4771e209.jpg	M(정답 빠짐·제외)	왼쪽 Big Post 운송장(받는 사람) 정답 없음
+146	IMG20211007090603_jpg.rf.dad87113f8027db863c189db8e8a5925.jpg	C(완전·사용)	
+147	IMG20211007170235_jpg.rf.e7c51705346242fd413eae8477730b20.jpg	C(완전·사용)	
+148	IMG20210927120456_jpg.rf.469d412b1e6888fe8b4be02d3dfc7fa1.jpg	P(조각만·제외)	운송장 전체 박스 없음(바코드·우편번호만)
+149	IMG20210920091815_jpg.rf.31ace9651c38b8741079c89d89f1a55b.jpg	C(완전·사용)	
+150	IMG20210907080316_jpg.rf.aa1065f8316388a1f937a44fe689c01b.jpg	P(조각만·제외)	운송장 전체 박스 없음(083 계열 근접 사진, 조각만)
+151	IMG20210903082434_jpg.rf.860c5e8860b8aa5dffe9b0271ac405d2.jpg	C(완전·사용)	
+152	IMG20210903135926_jpg.rf.8f4c293cda2f49cd91ef44b771a16ee7.jpg	C(완전·사용)	
+153	IMG20211007170140_jpg.rf.a5a48b90809dead03b822136e34c6362.jpg	C(완전·사용)	
+154	IMG20211008113211_jpg.rf.851d9e768546a31e7615ab68e8bc4719.jpg	M(정답 빠짐·제외)	아래 sendle 운송장 정답 없음
+155	IMG20210914085507_jpg.rf.09f111c331e150779abffba2c7a306bf.jpg	M(정답 빠짐·제외)	왼쪽 transdirect 운송장 정답 없음
+156	IMG20210914085446_jpg.rf.1d3a6ec5ae91deb3a877dc26d6dafacc.jpg	C(완전·사용)	
+157	IMG20211007170108_jpg.rf.0d4bcabffc6cd6eaac4b479f4592135e.jpg	C(완전·사용)	
+158	IMG20210818112944_jpg.rf.551824763216edb74e07a40f087174d6.jpg	C(완전·사용)	
+159	IMG20211006071720_jpg.rf.ca8f030e342ed015777c421cee8fd0ef.jpg	C(완전·사용)	
+160	IMG20211001085159_jpg.rf.0ea04e83e15e94c0d6f984ca7229f922.jpg	C(완전·사용)	
+161	IMG20210928113727_jpg.rf.eaa47b648c7ca6d9c320aee07c6dc4ed.jpg	M(정답 빠짐·제외)	위 뒤쪽 상자 운송장 정답 없음
+162	IMG20211006092714_jpg.rf.cd99320b44f48e03275638b54a5d5d15.jpg	P(조각만·제외)	운송장 전체 박스 없음(근접 사진, 조각만)
+163	IMG20210831035428_jpg.rf.303efa2c08e25c63cf1f88f99e488064.jpg	M(정답 빠짐·제외)	멀리 작은 운송장 4개는 정답 있음, 오른쪽 아래 상자들의 작은 라벨 정답 없음(불확실)

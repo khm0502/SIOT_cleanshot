@@ -1,0 +1,11 @@
+{"combo": "text_yolo", "p50_ms": 137.7, "p95_ms": 145.0}
+{"combo": "privacy_rep", "p50_ms": 135.6, "p95_ms": 137.3}
+{"combo": "label+yunet1024", "p50_ms": 223.1, "p95_ms": 246.5}
+{"combo": "label+yunet768", "p50_ms": 205.5, "p95_ms": 216.1}
+{"combo": "label+yunet512", "p50_ms": 177.7, "p95_ms": 192.4}
+{"combo": "privacy_rep+text_yolo", "p50_ms": 335.0, "p95_ms": 345.5}
+{"combo": "privacy_rep+text_v5_480", "p50_ms": 263.7, "p95_ms": 272.4}
+{"combo": "label+yunet1024+text_yolo", "p50_ms": 402.2, "p95_ms": 427.3}
+{"combo": "label+yunet512+text_yolo", "p50_ms": 353.2, "p95_ms": 368.5}
+{"combo": "label+yunet1024+text_v5_480", "p50_ms": 309.7, "p95_ms": 345.5}
+{"combo": "label+yunet512+text_v5_480", "p50_ms": 283.4, "p95_ms": 299.1}

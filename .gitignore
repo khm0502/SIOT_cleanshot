@@ -14,3 +14,7 @@ data/
 *.m4a
 *.wav
 *.mp3
+# 마스킹 전후 사진: WIDER FACE 재배포 금지, 집 현관 사진에 실제 이름·주소 (MASKING/결과보고.md §9)
+MASKING/results/**/*.jpg
+MASKING/results/**/*.png
+!MASKING/data/

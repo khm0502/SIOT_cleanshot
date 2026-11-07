@@ -59,7 +59,8 @@ def test_p4_end_to_end_sends_only_masked_image(ha):
     original = limit_size(cv2.imread(str(IMAGES / "entry_parcel_sample.jpg")), 1024)
     orig_sticker = original[round(350 * scale):round(540 * scale), round(560 * scale):round(830 * scale)]
     assert unrelated(sticker, orig_sticker)
-    assert "[가린 영역] 얼굴 1곳, 송장" in vlm.calls[0][-1]["content"][0]["text"]
+    prompt = vlm.calls[0][-1]["content"][0]["text"]
+    assert "얼굴 1곳" in prompt and "송장" in prompt
 
 
 def test_p4_rejects_without_sending_when_masking_fails(ha, monkeypatch):

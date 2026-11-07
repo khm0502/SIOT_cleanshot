@@ -1,0 +1,99 @@
+{
+ "public22": {
+  "covered": 34,
+  "missed": 1,
+  "false_boxes": 7,
+  "over_mask_mean": 0.1875,
+  "leak_images": [
+   "ld_IMG20210920091815_jpg.rf.31ace9651c38b8741079c89d89f1a55b.jpg"
+  ]
+ },
+ "home7": {
+  "home_box_01.jpg": {
+   "boxes": [
+    [
+     220,
+     200,
+     221,
+     177,
+     "label",
+     0.86
+    ]
+   ],
+   "masked": 0.0502
+  },
+  "home_box_02.jpg": {
+   "boxes": [
+    [
+     66,
+     449,
+     307,
+     252,
+     "label",
+     0.631
+    ]
+   ],
+   "masked": 0.0991
+  },
+  "home_box_03.jpg": {
+   "boxes": [
+    [
+     410,
+     354,
+     184,
+     161,
+     "label",
+     0.874
+    ],
+    [
+     364,
+     302,
+     165,
+     114,
+     "label",
+     0.72
+    ]
+   ],
+   "masked": 0.0528
+  },
+  "home_box_04.jpg": {
+   "boxes": [
+    [
+     333,
+     373,
+     181,
+     106,
+     "label",
+     0.56
+    ]
+   ],
+   "masked": 0.0248
+  },
+  "home_box_05.jpg": {
+   "boxes": [
+    [
+     142,
+     458,
+     246,
+     175,
+     "label",
+     0.907
+    ]
+   ],
+   "masked": 0.0553
+  },
+  "home_coupang_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  },
+  "home_empty_01.jpg": {
+   "boxes": [],
+   "masked": 0.0
+  }
+ },
+ "porch70": {
+  "images": 70,
+  "visibility_mean": 0.773,
+  "no_detection_images": 41
+ }
+}

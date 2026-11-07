@@ -1,0 +1,9 @@
+{"date": "2026-11-06 13:40 (board UTC)", "board": "RUBIK Pi 3 CPU, load avg 1.7-1.8 (HA 등 서비스 실행 중)", "images": 25, "repeat": 3, "threads": 4, "settings": "label 0.25/15%, yunet 0.3/x1.8, privacy label 0.25/15% face 0.1/40%, text 480"}
+{"single": "label_640_synth", "p50_ms": 136.1, "p95_ms": 142.0}
+{"single": "privacy_640", "p50_ms": 141.4, "p95_ms": 143.7}
+{"single": "face_yunet_1024", "p50_ms": 64.1, "p95_ms": 70.6}
+{"single": "text_480", "p50_ms": 87.4, "p95_ms": 92.2}
+{"combo": "label+yunet", "p50_ms": 227.0, "p95_ms": 245.2}
+{"combo": "label+yunet+text", "p50_ms": 331.0, "p95_ms": 344.8}
+{"combo": "privacy", "p50_ms": 147.3, "p95_ms": 148.5}
+{"combo": "privacy+text", "p50_ms": 269.8, "p95_ms": 277.6}

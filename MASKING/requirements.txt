@@ -1,0 +1,5 @@
+# 추론(검출기) 실행용 — 루빅파이(aarch64, Python 3.12)에서 확인한 버전
+numpy>=1.26
+onnxruntime==1.31.1
+opencv-python-headless>=4.10,<5
+# 학습·평가(PC)용은 추가로: ultralytics==8.4.203, torch (CUDA), pillow, onnx

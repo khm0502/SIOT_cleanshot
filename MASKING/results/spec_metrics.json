@@ -1,0 +1,100 @@
+{
+ "label": {
+  "bins": {
+   "<24": [
+    0,
+    0
+   ],
+   "24-48": [
+    0,
+    0
+   ],
+   ">=48": [
+    34,
+    1
+   ]
+  },
+  "leak_images": 1,
+  "images": 22
+ },
+ "privacy_label": {
+  "bins": {
+   "<24": [
+    0,
+    0
+   ],
+   "24-48": [
+    0,
+    0
+   ],
+   ">=48": [
+    35,
+    0
+   ]
+  },
+  "leak_images": 0,
+  "images": 22
+ },
+ "yunet_face_on_home": {
+  "home_box_01.jpg": 0.0,
+  "home_box_02.jpg": 0.0,
+  "home_box_03.jpg": 0.0,
+  "home_box_04.jpg": 0.0,
+  "home_box_05.jpg": 0.0,
+  "home_coupang_01.jpg": 0.0,
+  "home_empty_01.jpg": 0.0
+ },
+ "privacy_face_on_home": {
+  "home_box_01.jpg": 0.0,
+  "home_box_02.jpg": 0.0,
+  "home_box_03.jpg": 0.0,
+  "home_box_04.jpg": 0.0,
+  "home_box_05.jpg": 0.0,
+  "home_coupang_01.jpg": 0.0,
+  "home_empty_01.jpg": 0.0
+ },
+ "yunet_wider": {
+  "conf": 0.3,
+  "expand": 2.2,
+  "bins": {
+   "<24": [
+    16523,
+    6039
+   ],
+   "24-48": [
+    8377,
+    655
+   ],
+   ">=48": [
+    7164,
+    365
+   ]
+  },
+  "boxes": 46045,
+  "false_boxes": 6911,
+  "leak_images": 894,
+  "images": 3226
+ },
+ "privacy_wider": {
+  "conf": 0.1,
+  "expand": 2.2,
+  "bins": {
+   "<24": [
+    14981,
+    7581
+   ],
+   "24-48": [
+    7984,
+    1048
+   ],
+   ">=48": [
+    6996,
+    533
+   ]
+  },
+  "boxes": 47580,
+  "false_boxes": 8666,
+  "leak_images": 1063,
+  "images": 3226
+ }
+}

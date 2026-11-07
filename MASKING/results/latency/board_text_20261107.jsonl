@@ -1,0 +1,8 @@
+{"single": "text_v4_480", "p50_ms": 74.2, "p95_ms": 81.8}
+{"single": "text_v4_640", "p50_ms": 149.0, "p95_ms": 157.6}
+{"single": "text_v5_480", "p50_ms": 79.3, "p95_ms": 85.1}
+{"single": "text_v5_640", "p50_ms": 148.2, "p95_ms": 155.8}
+{"combo": "privacy+text_v5_480", "p50_ms": 263.5, "p95_ms": 279.8}
+{"combo": "privacy+text_v5_640", "p50_ms": 329.7, "p95_ms": 340.9}
+
+[exited with code 0]

@@ -665,17 +665,17 @@ SIOT_cleanshot/
 | P1 | 공통 기반(core, schemas, nlu, common, ha, routing) + LOCAL_DIRECT | **검증됨** — 단위 67개, 실제 HA 3개 |
 | P2 | context/store + LOCAL_CONTEXT (parser · resolver · planner) | **검증됨** — 단위 86개(전체), 실제 HA 5개(P1+P2) |
 | P3 | llm_local, prompt_builder, slm_gate, HA 이력(history) 조회 | 다음 |
-| P4 | vision(카메라·이미지) + privacy(얼굴·송장 마스킹) + OpenRouter VLM 클라이언트 + 경로 | **파이프라인 검증됨**(가짜 VLM, 합성 이미지). 검출기는 2026-11-07 정동채 학습 검출기(운송장 YOLO11n + YuNet 2.2배 + 바코드 안전망)로 교체, 실제 현관 사진 평가는 남음(§6.12). 실제 VLM은 모델 확정 후 |
-| P5 | external(API 캐시·Open-Meteo) + 주제 분류 + 공유 컨텍스트 + 게이트(출처 필수) + 경로 | **로컬 구간 검증됨**, 1시간 갱신 타이머 등록됨. 실제 LLM은 모델 확정 후 |
+| P4 | vision(카메라·이미지) + privacy(얼굴·송장 마스킹) + OpenRouter VLM 클라이언트 + 경로 | **파이프라인 검증됨**(합성 이미지 + 실제 VLM gpt-6-luna, HA 경유 지연 §9.3.1). 검출기는 2026-11-07 정동채 학습 검출기로 교체, 배송완료 사진 12장 육안 점검(§6.12). **미검증**: 실제 카메라, SPEC 합격 기준(중거리 운송장 절반 놓침), 답변 내용(운송장 박스가 상자를 가려 "택배 있음" 9회 중 1회) |
+| P5 | external(API 캐시·Open-Meteo) + 주제 분류 + 공유 컨텍스트 + 게이트(출처 필수) + 경로 | **검증됨**(실제 LLM gpt-6-luna, 구조화 출력 5/5, HA 경유 지연 §9.3.1), 1시간 갱신 타이머 등록됨. **미검증**: 답변 내용 품질(평가셋 없음, 웹 모드 수치가 회차마다 다름) |
 | P3-b | 규칙 승격 | P1~P5 이후 |
 | 확인 질문 | 보류 동작 저장 + 긍정/부정/일부 선택 판정 (§6.5, `router/dialog/`) — P2 '불 꺼줘' 모호 케이스, 모든 경로의 clarify, 검증기 확인 필요 동작 | **검증됨**(2026-11-06) — tests/test_dialog.py, HA 경유 멀티턴(질문 → '응' 실행 / '아니' 취소) |
 | 라우터 | **규칙 캐스케이드** (`router/routing/cascade.py`, 기본) — P1 → P2 → (P3: 등록 시) → 이미지 표현이면 P4, 아니면 P5. 거절되면 다음 경로, 거절 사유는 경로별로 모두 남김. 학습형은 요청 로그로 정답 데이터가 쌓인 뒤 비교 | **검증됨**(2026-11-06) — tests/test_cascade.py, 실제 HA 5개. STT 대본 58문장 점검 `python -m eval.routing.cascade_check`: 41/58 이 정답 경로, 나머지 17개는 전부 MVP 이후 기능(§11.1) 문장이 클라우드(P5)로 가는 것 — 로컬이 잘못 실행하는 경우 0 |
 | HA 연결 | `siot_agent`(`ha/custom_components/siot_agent`, HA 설치는 `deploy/install_siot_agent.sh`) + Router 서버(FastAPI `router/server`, 127.0.0.1:8300) + HA 설정(`deploy/ha_setup_agent.py`: 음성파이프라인 대화 에이전트 = `conversation.siot_agent`, prefer_local_intents 끔) | **검증됨**(2026-11-06) — 글자 입력(conversation/process)·음성 파이프라인(녹음 → STT → siot_agent → TTS) end-to-end, 실제 전구 제어. Router 서버는 systemd `siot-router` 로 상시 실행 (재부팅 시 자동 시작) |
-| 측정 | KWS 오탐/미탐, STT 양자화별 지연·정확도, SLM 평가(§9.2) | 병행 |
+| 측정 | KWS(§6.1), STT(§6.2), 말 끝 0.3초(§9.3.1 ①-b), TTS(§6.15), 경로별 지연(§9.3.1) | **녹음 파일로 검증됨**. 실제 마이크·위성 실측은 마이크 연결 후 |
 | compose 정리 | `~/home-iot/compose.yaml` 의 CPU whisper 를 profile `cpu-stt` 로 빼서 기본 `docker compose up` 에서 안 뜸 (NPU STT 와 :10300 충돌 방지) | **완료**(2026-11-06) |
 | 더미 장치 | 가상 히터·에어컨(HA Generic Thermostat + 템플릿 스위치 + input_boolean, 영역 거실) → P1 "에어컨 켜줘", P2 상태 조건 검증 | **완료**(2026-11-06, 실제 HA 확인) |
 | 요청 로그 | 모든 요청 JSONL 기록 (§9.1) | **완료** |
-| 저장소 | 로컬 git 저장소(`main`) 생성·초기 커밋 | 원격 저장소 생성·푸시는 토큰 대기 |
+| 저장소 | GitHub `khm0502/SIOT_cleanshot` (`main`) | **완료** — 푸시는 `~/.github_token` |
 
 ---
 
@@ -711,7 +711,7 @@ STT 대본(`eval/stt/script.yaml`)의 `path` 라벨은 이 기능들이 생긴 �
 ## 12. 미결 사항
 
 - [ ] 마이크/스피커 하드웨어와 위성 구성(방별 위성이 있는지 → 화자 위치 추정). 현재 루빅파이에 USB 마이크(ReSpeaker XVF3800) 연결됨 — 자체 음성 처리 기능 때문에 USB로 음성이 잘 안 들어오는 문제가 있었음. 대안: 폰(HA 앱)으로 말하기
-- [ ] KWS 엔진 선택(openWakeWord vs microWakeWord)과 웨이크워드 단어
+- [x] KWS 엔진 선택과 웨이크워드 — openWakeWord, "헤이 꼬붕"/"헤이 꼬붕이" (v3, §6.1). 임계값 0.95/0.99 는 마이크 실측 후
 - [ ] SLM 모델과 런타임 후보, 채택 여부(§9.2)
 - [x] 클라우드 모델: `openai/gpt-6-luna` 선택 (2026-11-06). 구조화 출력 검증 결과는 아래. 후보 3개(기록) (2026-11-06 OpenRouter 모델 목록 기준, 셋 다 이미지 입력·JSON 구조화 출력 지원):
   | 후보 | 입력 / 출력 가격 (100만 토큰당) | 컨텍스트 |

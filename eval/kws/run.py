@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from openwakeword.model import Model
 
-KWS = Path("data/kws")
+KWS = Path("data/kws")  # --model-dir 로 바꿈 (예: data/kws_v3)
 CHUNK = 1280
 
 
@@ -47,9 +47,11 @@ def main() -> None:
     ap.add_argument("--pos", nargs="*", default=[])
     ap.add_argument("--neg", nargs="*", default=[])
     ap.add_argument("--thr", type=float, nargs="*", default=[0.5, 0.9, 0.95])
+    ap.add_argument("--model-dir", default=str(KWS))
     args = ap.parse_args()
-    model = Model(wakeword_models=[str(KWS / "hey_kkobung.onnx")], inference_framework="onnx",
-                  melspec_model_path=str(KWS / "melspectrogram.onnx"), embedding_model_path=str(KWS / "embedding_model.onnx"))
+    kws = Path(args.model_dir)
+    model = Model(wakeword_models=[str(kws / "hey_kkobung.onnx")], inference_framework="onnx",
+                  melspec_model_path=str(kws / "melspectrogram.onnx"), embedding_model_path=str(kws / "embedding_model.onnx"))
     res = {"pos": [], "neg": []}
     for kind in ("pos", "neg"):
         for d in getattr(args, kind):
@@ -66,7 +68,7 @@ def main() -> None:
     print("양성 최고 점수:", sorted(r["peak"] for r in res["pos"]))
     print("음성 최고 점수 상위:", sorted((r["peak"] for r in res["neg"]), reverse=True)[:5])
     print("80ms 조각당 CPU ms (p50):", np.median([r["ms_per_frame"] for r in res["pos"] + res["neg"]]))
-    Path(f"eval/results/kws_{datetime.now():%Y%m%d_%H%M}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+    Path(f"eval/results/kws_{kws.name}_{datetime.now():%Y%m%d_%H%M}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

@@ -23,7 +23,8 @@ _ASK = {"turn_off": "끌까요", "turn_on": "켤까요", "close_cover": "닫을�
 
 def question(req: ContextRequest, chosen: list[Device]) -> str:
     names = ", ".join([d.name for d in chosen[:-1]] + [josa(chosen[-1].name, "이", "가")])
-    return f"{names} {_STATE_NOW[wanted_state(req)]}. 모두 {_ASK[req.action]}?"
+    both = "모두 " if len(chosen) > 1 else ""
+    return f"{names} {_STATE_NOW[wanted_state(req)]}. {both}{_ASK[req.action]}?"
 
 
 def plan(req: ContextRequest, chosen: list[Device], policy: Policy, ask: bool = False) -> RouteOutput:

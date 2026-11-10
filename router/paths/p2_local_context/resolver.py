@@ -5,6 +5,7 @@ candidates: 정책상 그 동작이 가능한 장치 중 종류·위치가 맞�
 select:     원하는 상태 = 발화의 상태 조건, 없으면 동작에서 유추 (끄기 → 켜져 있는 것, 켜기 → 꺼져 있는 것).
             냉난방기 상태(heat/cool)는 labels.power 로 on 취급한다.
 ambiguous:  여러 개가 남았는데 '전부'·상태 조건 둘 다 없으면('불 꺼줘') → 확인 질문 (planner, Agent.md §6.5).
+            대상 없는 명령('꺼줘')은 후보가 하나여도 확인 질문 — 한마디로 장치를 움직이지 않는다.
 """
 from __future__ import annotations
 
@@ -36,4 +37,6 @@ def select(req: ContextRequest, devices: list[Device], states: dict[str, str | N
 
 
 def ambiguous(req: ContextRequest, chosen: list[Device]) -> bool:
+    if req.bare:
+        return bool(chosen)
     return len(chosen) > 1 and not (req.state or req.all_)

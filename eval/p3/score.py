@@ -1,7 +1,7 @@
 """P3 문항 채점 — 모델 원문 하나를 문항 기대값과 비교해 통과 여부와 실패 유형을 낸다.
 
 상태: 검증됨 — tests/test_p3_eval.py
-게이트(router/paths/p3_local_llm/gate.py)를 그대로 써서 실제 서빙과 같은 기준으로 본다.
+게이트(router/common/llm_gate.py)를 그대로 써서 실제 서빙과 같은 기준으로 본다.
 실패 유형: json_invalid, schema_invalid, wrong_handoff, wrong_intent, missing_action, extra_action,
           invalid_entity, missing_fact, false_claim, non_korean(한자·과도한 영문), no_speech
 버킷(§9.2): TP=로컬 실행+정답, FP=로컬 실행+오답, TN=올바른 넘김(handoff), FN=로컬이어야 하는데 탈락·잘못 넘김

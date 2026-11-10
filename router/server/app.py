@@ -4,6 +4,8 @@
 Assistant 는 동기 코드(HA REST 호출)라 FastAPI 스레드풀에서 돈다. 집 하나에 요청이 겹칠 일이 드물고 장치 상태 경합을 피하려고 한 번에 하나씩 처리한다(lock).
 처리 중 예외가 나도 HA 에는 고정 오류 문구를 돌려준다(요청 로그에는 예외가 남는다, router/app.py).
 GET /health: 살아 있는지 (siot_agent 설정 화면의 연결 확인용).
+GET /status: 지금 처리 중인 요청이 느린 경로(P3·P4·P5)에 들어갔는지. 음성 단말이 "잠시만 기다려주세요"를 말할지 정하는 데 쓴다.
+  요청은 한 번에 하나씩 처리하므로 '지금 요청'이 하나뿐이다. seq 는 요청마다 1씩 늘어 단말이 자기 요청 이후의 상태인지 가린다.
 """
 from __future__ import annotations
 
@@ -13,27 +15,44 @@ import threading
 from fastapi import FastAPI
 
 from router.app import Assistant
+from router.core.types import PathId
 from router.common.responder import MSG_ERROR
 from router.core.types import Request
 from router.server.schemas import ConversationIn, ConversationOut
 
 log = logging.getLogger("siot.server")
+SLOW_PATHS = {PathId.P3, PathId.P4, PathId.P5}  # 수 초 걸리는 경로 (로컬 SLM 생성, 클라우드 호출)
 
 
 def create_app(assistant: Assistant) -> FastAPI:
     app = FastAPI(title="SIOT Router")
     lock = threading.Lock()
+    status = {"seq": 0, "busy": False, "slow": False, "path": None}
+
+    def on_path_start(path_id: PathId) -> None:
+        status["path"] = path_id.value
+        status["slow"] = status["slow"] or path_id in SLOW_PATHS
+
+    assistant.on_path_start = on_path_start
 
     @app.get("/health")
     def health() -> dict:
         return {"ok": True}
+
+    @app.get("/status")
+    def get_status() -> dict:
+        return dict(status)
 
     @app.post("/conversation", response_model=ConversationOut)
     def conversation(body: ConversationIn) -> ConversationOut:
         req = Request(body.text, conversation_id=body.conversation_id, device_id=body.device_id)
         try:
             with lock:
-                res = assistant.handle(req)
+                status.update(seq=status["seq"] + 1, busy=True, slow=False, path=None)
+                try:
+                    res = assistant.handle(req)
+                finally:
+                    status["busy"] = False
         except Exception as e:
             log.exception("요청 처리 실패: %s", body.text)
             return ConversationOut(speech=MSG_ERROR, ok=False, error=f"{type(e).__name__}: {e}")

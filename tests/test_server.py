@@ -1,4 +1,4 @@
-"""Router 서버 — /health, /conversation 이 Assistant 결과를 그대로 돌려주는지, 예외·잘못된 입력 처리.
+"""Router 서버 — /health, /status, /conversation 이 Assistant 결과를 그대로 돌려주는지, 예외·잘못된 입력 처리.
 
 상태: 검증됨 (전부 통과)
 """
@@ -39,3 +39,17 @@ def test_exception_returns_fixed_message():
 
 def test_empty_text_is_rejected(ha):
     assert _client(build_assistant(ha=ha)).post("/conversation", json={"text": ""}).status_code == 422
+
+
+def test_status_marks_local_path_as_fast(ha):
+    c = _client(build_assistant(ha=ha))
+    assert c.get("/status").json() == {"seq": 0, "busy": False, "slow": False, "path": None}
+    c.post("/conversation", json={"text": "침실 불 꺼줘"})
+    assert c.get("/status").json() == {"seq": 1, "busy": False, "slow": False, "path": "P1"}
+
+
+def test_status_marks_cloud_path_as_slow(ha):
+    c = _client(build_assistant(ha=ha))
+    c.post("/conversation", json={"text": "아무 말"})  # P1·P2 거절 → P5 (테스트에서는 클라우드 키가 없어 거절)
+    st = c.get("/status").json()
+    assert st["seq"] == 1 and st["slow"] and st["path"] == "P5"

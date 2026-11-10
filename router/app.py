@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+from typing import Callable
+
 from router.common.executor import Executor
 from router.common.responder import MSG_CONFIRM, MSG_INVALID, MSG_NO_PATH, MSG_REJECTED, Responder
 from router.common.validator import Validator
@@ -32,6 +34,7 @@ class Assistant:
         self._executor = executor
         self._responder = responder
         self._followup = followup
+        self.on_path_start: Callable[[PathId], None] | None = None  # 경로를 시작할 때 알림 (서버의 /status, 음성 단말의 대기 안내용)
 
     def handle(self, request: Request) -> Response:
         res, exc = None, None
@@ -64,6 +67,8 @@ class Assistant:
 
         rejected: list[str] = []
         for path_id in candidates:
+            if self.on_path_start:
+                self.on_path_start(path_id)
             try:
                 with trace.stage(f"{path_id.value}.run"):
                     out = self._paths[path_id].run(utt, trace)

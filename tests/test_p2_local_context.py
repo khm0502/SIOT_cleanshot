@@ -59,6 +59,10 @@ def test_p2_main_scenario_turns_off_and_speaks(catalog):
     ("꺼져 있는 불 다 켜줘", ContextRequest("turn_on", "light", None, "off", True)),
     ("불 꺼줘", ContextRequest("turn_off", "light", None, None, False)),
     ("바다 보이는 켜진 거 꺼줘", ContextRequest("turn_off", None, None, "on", False)),
+    ("꺼줘", ContextRequest("turn_off", bare=True)),
+    ("다 꺼줘", ContextRequest("turn_off", all_=True, bare=True)),
+    ("거실 꺼줘", ContextRequest("turn_off", area="거실", bare=True)),
+    ("그거 좀 꺼줄래?", ContextRequest("turn_off", bare=True)),
 ])
 def test_parse_context(lex, text, expected):
     assert parse_context(text, lex) == expected
@@ -67,7 +71,7 @@ def test_parse_context(lex, text, expected):
 @pytest.mark.parametrize("text, reason_part", [
     ("켜져 있는 거 끄지 마", "부정"),
     ("켜져 있는 거 있어?", "동작 없음"),
-    ("다 꺼줘", "단서 없음"),
+    ("침실 부커습기 켜줘", "단서 없음"),  # 사전에 없는 단어가 남음 → 엉뚱한 장치를 묻지 않는다
     ("켜진 거 꺼진 거", "상태 조건 여러 개"),
 ])
 def test_parse_context_rejects(lex, text, reason_part):
@@ -102,3 +106,20 @@ def test_context_store_hides_unavailable_and_errors(catalog):
 def test_climate_power_state():
     from router.context.labels import power
     assert (power("heat"), power("cool"), power("off"), power("on")) == ("on", "on", "off", "on")
+
+
+@pytest.mark.parametrize("given, speech", [
+    ({"light.bedroom_bulb": "on", "light.living_test_light": "on"}, "침실 불, 거실 불이 켜져 있어요. 모두 끌까요?"),
+    ({"switch.bath_fan": "on"}, "환풍기가 켜져 있어요. 끌까요?"),
+])
+def test_bare_command_asks_instead_of_executing(catalog, given, speech):
+    """'꺼줘' 처럼 대상이 없으면 후보가 하나여도 실행하지 않고 되묻는다 (2026-11-10 실제 음성 테스트에서 클라우드로 새던 발화)."""
+    ha = _house(catalog, given)
+    res = build_assistant(ha=ha).handle(Request("꺼줘"))
+    assert res.path == PathId.P2 and res.output.intent == "clarify" and res.speech == speech
+    assert ha.calls == []
+
+
+def test_bare_command_with_nothing_on_answers(catalog):
+    res = build_assistant(ha=_house(catalog, {})).handle(Request("꺼줘"))
+    assert res.path == PathId.P2 and res.speech == "켜져 있는 장치가 없어요."

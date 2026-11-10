@@ -1,0 +1,19 @@
+# SIOT 음성 단말 — 마이크(XVF3800)로 "헤이 꼬붕"을 듣고, 이어지는 말을 HA 음성 파이프라인으로 보낸다 (voice_terminal/).
+# 상태: 검증됨 — 2026-11-10 실제 목소리 17회 시험 (웨이크워드 17/17, 받아쓰기 16/17). 아직 systemd 에 설치하지 않음 (tmux 세션 voice 로 실행 중)
+# 설치: sudo cp deploy/siot-voice-terminal.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now siot-voice-terminal
+# 로그: journalctl -u siot-voice-terminal -f  (data/logs/voice_terminal.log 에도 남음)
+# 끄기: sudo systemctl disable --now siot-voice-terminal
+# 주의: tmux 로 띄운 것(tmux 세션 voice)이 있으면 먼저 끈다 — 마이크를 두 프로세스가 동시에 열 수 없다.
+[Unit]
+Description=SIOT voice terminal (wake word -> HA Assist pipeline)
+After=network-online.target sound.target siot-router.service siot-stt-npu.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/SIOT_cleanshot
+ExecStart=/home/ubuntu/SIOT_cleanshot/.venv-kws/bin/python -m voice_terminal --thr 0.95
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

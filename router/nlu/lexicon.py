@@ -8,7 +8,7 @@ has_token:   띄어쓰기 단위 일치 — '다' 처럼 짧은 표현이 다른
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
@@ -35,6 +35,7 @@ class Lexicon:
     time_questions: tuple[str, ...] = ()
     confirm_yes: tuple[str, ...] = ()
     confirm_no: tuple[str, ...] = ()
+    context_cues: Table = field(default_factory=dict)
 
     @classmethod
     def from_yaml(cls, path: Path) -> "Lexicon":
@@ -56,6 +57,7 @@ class Lexicon:
             time_questions=tuple(raw.get("time_questions") or ()),
             confirm_yes=tuple(raw.get("confirm_yes") or ()),
             confirm_no=tuple(raw.get("confirm_no") or ()),
+            context_cues=table(raw.get("context_cues") or {}),
         )
 
 

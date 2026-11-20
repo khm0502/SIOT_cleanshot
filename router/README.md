@@ -1,5 +1,7 @@
 # router/ — SIOT Router 본체 (발화 텍스트 → 경로 P1~P5 → 검증 → HA 실행 → 답변 문장)
 
+> **2026-11-10 변경**: 경로 캐시 `router/cache/`(검증된 P5 결과 재사용)와 민감 주제 필터 `router/routing/sensitive.py`가 추가됐고, P3는 운영 캐스케이드에서 빠졌다. 처리 순서: 민감 주제 필터 → P1 → P2 → 캐시 → P4|P5. 자세한 흐름은 [루트 README §3](../README.md), 캐시는 [cache/README.md](cache/README.md).
+
 ## 하는 일
 `router` 패키지는 HA 음성 파이프라인이 받아 적은 한국어 문장 하나를 받아, 다섯 처리 경로(P1~P5) 중 처리할 수 있는 경로를 찾아 공통 출력 `RouteOutput`을 만든다.
 그 출력은 경로와 무관하게 같은 검증기·실행기·응답기를 지나 Home Assistant REST 호출과 답변 문장이 된다.

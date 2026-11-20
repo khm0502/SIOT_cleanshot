@@ -1,12 +1,12 @@
 """응답 문장 생성 — 실행 결과를 사용자에게 읽어 줄 한국어 문장으로 만든다.
 
 상태: 검증됨 — tests/test_common.py, tests/test_p1_local_direct.py
-RouteOutput.speech 가 있으면(LLM·클라우드 경로) 그대로 쓰고, 없으면 템플릿으로 만든다.
+RouteOutput.speech 가 있으면(LLM·클라우드 경로) 그대로 쓰고, 없거나 제어가 실패했으면 템플릿으로 만든다.
 제어: '침실 불을 껐어요.'  조회: '창문은 열려 있어요.' / '실내 온도는 23.5도예요.'
 """
 from __future__ import annotations
 
-from router.common.executor import ActionResult, ExecutionReport, QueryResult
+from router.common.executor import UNAVAILABLE, ActionResult, ExecutionReport, QueryResult
 from router.core.catalog import Catalog
 from router.nlu.korean import josa
 from router.schemas import RouteOutput
@@ -57,14 +57,16 @@ class Responder:
 
     def _action_sentence(self, r: ActionResult) -> str:
         name = self._name(r.action.entity_id)
+        if r.error == UNAVAILABLE:
+            return f"{josa(name, '이', '가')} 지금 연결되어 있지 않아요."
         if not r.ok:
             return f"{name} 제어에 실패했어요."
         verb = _DONE.get(r.action.service.split(".", 1)[1], "실행했어요")
         return f"{josa(name, '을', '를')} {verb}."
 
     def render(self, out: RouteOutput, report: ExecutionReport) -> str:
-        if out.speech:
-            return out.speech
+        if out.speech and all(r.ok for r in report.actions):
+            return out.speech  # 제어가 하나라도 실패하면 모델 문장("켰어요") 대신 실제 결과로 답한다
         sentences = [self._action_sentence(r) for r in report.actions]
         sentences += [self._query_sentence(r) for r in report.queries]
         return " ".join(sentences) or "완료했어요."

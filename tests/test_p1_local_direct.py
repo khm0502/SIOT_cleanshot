@@ -11,6 +11,7 @@ from router.core.errors import PathRejected
 from router.core.trace import Trace
 from router.core.types import PathId, Request, Utterance
 from router.nlu.normalize import normalize
+from router.nlu.slot_parser import parse_slots
 from router.paths.p1_local_direct.path import LocalDirectPath
 
 
@@ -85,3 +86,17 @@ def test_unhandled_falls_through_and_reports_each_rejection(assistant):
 def test_local_paths_do_not_take_advice_partial_or_unsupported(assistant, ha, text):
     res = assistant.handle(Request(text))
     assert res.path not in (PathId.P1, PathId.P2) and not ha.calls
+
+
+@pytest.mark.parametrize("text, service", [
+    ("안방 블라인드 올리자", "cover.open_cover"), ("안방 블라인드 올릴래", "cover.open_cover"),
+    ("거실 커튼 열자", "cover.open_cover"), ("거실 커튼 닫자", "cover.close_cover"),
+    ("거실 커튼 닫을래", "cover.close_cover"), ("안방 블라인드 내리자", "cover.close_cover"),
+])
+def test_cover_verb_stems(assistant, ha, text, service):
+    res = assistant.handle(Request(text))
+    assert res.ok and res.path == PathId.P1 and ".".join(ha.calls[-1][:2]) == service
+
+
+def test_cover_question_form_is_still_advice(lex):
+    assert parse_slots(normalize("안방 블라인드 올릴까?"), lex).reason == "조언·허락 질문"

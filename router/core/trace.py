@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 from time import perf_counter
-from typing import Iterator
+from typing import Callable, Iterator
 
 
 @dataclass
@@ -20,12 +20,15 @@ class StageRecord:
 
 
 class Trace:
-    def __init__(self) -> None:
+    def __init__(self, on_start: Callable[[str], None] | None = None) -> None:
         self.stages: list[StageRecord] = []
+        self._on_start = on_start  # 단계가 시작될 때 이름을 알린다 (예: 서버가 클라우드 호출 시작을 /status 에 표시)
 
     @contextmanager
     def stage(self, name: str) -> Iterator[StageRecord]:
         rec = StageRecord(name)
+        if self._on_start:
+            self._on_start(name)
         t0 = perf_counter()
         try:
             yield rec

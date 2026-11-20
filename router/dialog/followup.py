@@ -23,17 +23,18 @@ class FollowUp:
     output: RouteOutput | None
     path: PathId | None
     cancelled: bool = False
+    save_text: str | None = None  # 긍정이면 이 발화로 캐시에 저장 (모르는 동사 확인, router/app.py)
 
 
 class FollowUpHandler:
     def __init__(self, store: PendingStore, lex: Lexicon, catalog: Catalog):
         self.store, self._lex, self._catalog = store, lex, catalog
 
-    def ask(self, conv_id: str | None, actions: list[Action], path: PathId) -> None:
+    def ask(self, conv_id: str | None, actions: list[Action], path: PathId, save_text: str | None = None) -> None:
         if conv_id:
             verbs = {a.service.split(".", 1)[-1] for a in actions}
             action = verbs.pop() if len(verbs) == 1 and next(iter(verbs)) in self._lex.actions else None
-            self.store.put(conv_id, actions, path, action)
+            self.store.put(conv_id, actions, path, action, save_text)
 
     def resolve(self, req: Request, text: str) -> FollowUp | None:
         p = self.store.pop(req.conversation_id) if req.conversation_id else None
@@ -43,5 +44,7 @@ class FollowUpHandler:
         if r.kind == "no":
             return FollowUp(None, p.path, cancelled=True)
         if r.kind == "yes":
-            return FollowUp(RouteOutput(handoff=Handoff.NONE, intent=Intent.CONTROL, actions=list(r.actions)), p.path)
+            whole = len(r.actions) == len(p.actions)  # 보류 동작 중 일부만 고른 답이면 저장하지 않는다
+            return FollowUp(RouteOutput(handoff=Handoff.NONE, intent=Intent.CONTROL, actions=list(r.actions)), p.path,
+                            save_text=p.save_text if whole else None)
         return None

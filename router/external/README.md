@@ -1,5 +1,7 @@
 # router/external — 날씨·미세먼지 같은 외부 정보를 API 로 받아 1시간 캐시해 두고, P5 에 사실로 건넨다
 
+> **2026-11-10 변경**: 주가 제공자 `providers/stock.py`(`StockProvider`, Yahoo Finance chart API — 키 불필요, **비공식**) 추가. 종목은 `config/external.yaml stocks`(이름 → 종목 코드), 주제 이름은 `stock:<코드>`, 유효 기한 10분. 주가 제공자는 집 위치와 무관하게 만든다(`factory.build_store`). 웹 검색을 뺀 대신 자주 묻는 정보만 API로 받는다. 테스트: `tests/test_p5_external.py::test_stock_provider_parses_price_and_change`.
+
 ## 하는 일
 P5 경로([router/paths/p5_cloud_direct](../paths/p5_cloud_direct/README.md))의 **API 모드**가 쓰는 외부 정보 저장소다.
 주제(topic)마다 제공자(provider)가 외부 API 를 불러 한국어 요약이 붙은 `ExternalFact` 를 만들고,

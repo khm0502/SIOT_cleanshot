@@ -36,6 +36,8 @@ class Lexicon:
     confirm_yes: tuple[str, ...] = ()
     confirm_no: tuple[str, ...] = ()
     context_cues: Table = field(default_factory=dict)
+    correction: tuple[str, ...] = ()
+    stt_aliases: Table = field(default_factory=dict)  # 원래 단어 → 받아쓰기가 틀리는 모양 (P4 질문에만 적용)
 
     @classmethod
     def from_yaml(cls, path: Path) -> "Lexicon":
@@ -58,6 +60,8 @@ class Lexicon:
             confirm_yes=tuple(raw.get("confirm_yes") or ()),
             confirm_no=tuple(raw.get("confirm_no") or ()),
             context_cues=table(raw.get("context_cues") or {}),
+            correction=tuple(raw.get("correction") or ()),
+            stt_aliases=table(raw.get("stt_aliases") or {}),
         )
 
 

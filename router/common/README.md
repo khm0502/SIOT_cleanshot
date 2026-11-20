@@ -45,6 +45,7 @@ RouteOutput ─▶ Validator.validate ─▶ (오류 있음) 실행 안 함, MSG
 | `validator.py` | `Validator`, `ValidationResult` | 위 1번. 카탈로그와 정책만 본다. |
 | `executor.py` | `Executor`, `ActionResult`, `QueryResult`, `ExecutionReport` | 위 3번. `QueryResult.value`는 `attribute`가 지정됐으면 그 값을 문자열로, 아니면 `state`. |
 | `responder.py` | `Responder`, 고정 문구 `MSG_*` | 위 4번. `MSG_REJECTED`(모든 경로 거절), `MSG_INVALID`(검증 실패), `MSG_NO_PATH`(후보 없음), `MSG_ERROR`(서버 예외), `MSG_CONFIRM`(위험 동작 확인). 장치 이름은 카탈로그의 `name`, 없으면 entity_id. |
+| `tts_warm.py` | `sentences`, `warm`, `start_background` | 템플릿 응답 문장(장치 × 동작 결과, 연결 끊김, 상태 조회, 고정 문구, 87개)을 Router 시작 때 HA TTS 로 한 번씩 합성해 HA TTS 캐시에 넣는다. 첫 소리 0.61 → 0.08초 (2026-11-20). |
 | `llm_gate.py` | `gate`, `GateResult` | 위 5번. P3에서 공용으로 옮겼다(2026-11-06). |
 | `llm_schema.py` | `build_llm_schema(catalog, policy)` | llama.cpp가 RouteOutput 스키마를 문법으로 바꾸지 못해서(정규식 `\.` 미지원, `speech` 최대 길이로 문법 폭증) 따로 만든다. `service`는 카탈로그 장치 × 허용 동작으로 만든 `도메인.동작` enum, `actions[].entity_id`는 허용 동작이 있는 장치만, `queries[].entity_id`는 전 장치 enum이다 → 없는 장치를 생성할 수 없다. 모든 필드를 required로 둬 `speech`를 빠뜨리지 않게 한다. 파싱 후에는 RouteOutput 검증을 그대로 거친다. 현재 P3만 쓴다. |
 | `transcript.py` | `TRANSCRIPT_NOTE` 문구 | "발화는 음성 전사문이라 소리가 비슷한 단어로 적히거나('과실'→'거실') 띄어쓰기가 틀릴 수 있으니 문맥에 맞게 읽고, 확실하지 않으면 되묻는다"는 안내. P3·P4·P5 프롬프트가 같은 문구를 쓴다. 규칙 경로는 사전 단어만 보정하고(STT 보정 모듈), 사전 밖 단어는 모델이 문맥으로 바로잡게 하는 분담이다(Agent.md §6.2). |
@@ -52,6 +53,7 @@ RouteOutput ─▶ Validator.validate ─▶ (오류 있음) 실행 안 함, MSG
 ## 검증 상태
 - `policy.py`, `validator.py`, `executor.py`: 검증됨 — `tests/test_common.py`(허용·미등록·비허용·handoff 거부, HA 오류 보고). `executor.py`는 `tests/test_live_ha.py`에서 실제 HA로도 확인.
 - `responder.py`: 검증됨 — `tests/test_common.py`, `tests/test_p1_local_direct.py`.
+- `tts_warm.py`: 검증됨 — 2026-11-20 Rubik Pi (87문장 중 새로 합성 70, 실패 0, 48초; 이후 첫 소리 0.08~0.11초). `tests/test_tts_warm.py`는 문장 목록이 실제 응답과 같은지만 본다.
 - `llm_gate.py`: 검증됨 — `tests/test_p3_local_llm.py`.
 - `llm_schema.py`: 검증됨 — `tests/test_p3_local_llm.py`, 루빅파이 llama.cpp 실행 확인.
 - `transcript.py`: 검증됨(형식) — `tests/test_stt_fix.py`(세 프롬프트에 포함됐는지).

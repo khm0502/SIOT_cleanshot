@@ -12,7 +12,7 @@ from router.core.types import PathId, Request
 
 
 class Boom:
-    path_id = PathId.P3
+    path_id = PathId.P5
 
     def run(self, utt, trace):
         raise RuntimeError("모듈 버그")
@@ -39,7 +39,7 @@ def test_success_and_rejection_are_logged(ha, tmp_path):
 
 
 def test_exception_is_logged_then_raised(ha, tmp_path):
-    a = build_assistant(ha=ha, overrides={PathId.P3: Boom()})
+    a = build_assistant(ha=ha, overrides={PathId.P5: Boom()})
     with pytest.raises(RuntimeError):
         a.handle(Request("나 아까 나갈 때 창문 닫고 나갔어?"))
     row = _lines(tmp_path)[-1]

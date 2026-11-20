@@ -1,5 +1,7 @@
 # router/paths/ — 데이터 경로 P1~P5: 공통 인터페이스, 거절(PathRejected) 계약, STT 보정 감싸개
 
+> **2026-11-10 변경**: 캐시 경로 `router/cache/path.py`(`CachePath`, `PathId.CACHE`)도 같은 `DataPath` 인터페이스를 따른다 — 적중하면 저장된 RouteOutput, 아니면 `PathRejected`. P3는 운영 캐스케이드에서 빠졌고, P5는 이제 장치 제어까지 낸다([p5 README](p5_cloud_direct/README.md)).
+
 ## 하는 일
 경로는 정규화된 발화 하나를 받아 공통 출력 `RouteOutput`을 만드는 데까지만 책임진다. 검증·실행·응답은 공통 꼬리(`router/app.py`의 `_finish`)가 한다.
 경로가 스스로 처리할 수 없다고 판단하면 `PathRejected(reason)`를 던지고, `Assistant`가 다음 경로로 넘긴다.

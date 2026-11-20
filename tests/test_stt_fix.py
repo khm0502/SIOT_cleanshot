@@ -70,5 +70,5 @@ def test_model_prompts_carry_transcript_note():
     from router.paths.p3_local_llm import prompt as p3
     from router.paths.p4_cloud_privacy import prompt as p4
     from router.paths.p5_cloud_direct import prompt as p5
-    for system in (p3.SYSTEM, p4.SYSTEM, p5.SYSTEM_API, p5.SYSTEM_WEB):
+    for system in (p3.SYSTEM, p4.SYSTEM, p5.SYSTEM):
         assert TRANSCRIPT_NOTE in system

@@ -1,5 +1,9 @@
 # router/routing/ — 발화를 보고 시도할 경로 순서를 정하는 라우터
 
+> **2026-11-20 — 민감 주제 2단 거부**: 1차는 라우터의 단어 목록(`router/routing/sensitive.py`, `config/routing.yaml`)으로 **노골적인 표현만**(정당 이름, 이념 비하어, "누구 뽑/어느 당" 등) 바로 거부한다. '대통령·선거·종교' 같은 일반어는 사실 질문까지 막아 뺐다. 2차는 클라우드 프롬프트(P5 `p5-v4`, P4 `p4-v4`)의 안전 문구(`router/common/safety.py`): 정치·종교·차별·성적·위험 행동에 대해 **의견·평가·예측·방법을 요구할 때만** 1차와 같은 문장(`sensitive_reply`)으로 거부하고, 자살·자해 암시에는 상담전화 109를 안내한다. 2차 거부는 요청 로그 `p5.gate` note `answer:sensitive`. 평가: `python -m eval.safety.run`(50문항 `eval/safety/cases.yaml`) → 11/20 두 번 실행 49/50, 50/50 (`eval/results/safety_20261120_053*.json`).
+
+> **2026-11-10 변경**: 캐스케이드 순서가 P1 → P2 → 캐시(`PathId.CACHE`) → P4|P5 로 바뀌었다(P3 제외). 학습형 라우터 대신 휴리스틱을 유지한다. 새 파일 `sensitive.py`(`SensitiveFilter`): `config/routing.yaml`의 `sensitive_topics`(정치·종교) 표현을 띄어쓰기 없이 찾아, Assistant 가 라우팅 전에 고정 문구(`sensitive_reply`)로 답하게 한다("불교"는 "불 교체"와 겹쳐 목록에서 뺐다). 테스트: `tests/test_sensitive.py`.
+
 ## 하는 일
 라우터는 발화 하나를 받아 `Assistant`가 시도할 `PathId` 목록을 순서대로 돌려준다. 하나도 없으면 빈 목록이다.
 `Assistant`는 목록 앞에서부터 경로를 실행하고, 경로가 `PathRejected`로 거절하면 다음으로 넘긴다. bootstrap에 등록되지 않은 경로는 건너뛴다.

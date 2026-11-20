@@ -1,5 +1,7 @@
 # tests/ — Router 단위·통합 테스트 (가짜 HA, 실제 config, 실제 키 없이)
 
+> **2026-11-10 추가된 테스트**: `test_cache.py`(경로 캐시 저장·적중·무효화·정정), `test_sensitive.py`(민감 주제 거부, 집 안 명령은 통과), `test_p1_local_direct.py::test_cover_verb_stems`(열기·닫기 어간), P5 테스트 갱신(웹 모드 제거, 제어, API로 못 받는 질문, 주가). conftest 가 `SIOT_CACHE_FILE`도 임시 폴더로 돌린다. 전체 260개 통과.
+
 ## 하는 일
 
 이 폴더의 pytest 테스트는 Router 의 각 부품(NLU, 경로 P1~P5, 공통 검증기·실행기, 대화 상태, 서버, 스키마, 로그)이 맞게 동작하는지 확인한다. 기본 실행은 실제 HA 장치를 움직이지 않고, 실제 HA 토큰·OpenRouter 키도 읽지 않으며, 유료 API 를 부르지 않는다. 실제 HA 를 쓰는 테스트는 `live` 표시를 붙여 따로 돌린다.

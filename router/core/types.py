@@ -21,6 +21,7 @@ class PathId(str, Enum):
     P3 = "P3"
     P4 = "P4"
     P5 = "P5"
+    CACHE = "CACHE"  # 검증된 클라우드 결과 재사용 (router/cache)
 
 
 @dataclass(frozen=True)

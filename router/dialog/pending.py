@@ -3,6 +3,7 @@
 상태: 검증됨 — tests/test_dialog.py
 TTL 30초(가안, Agent.md §6.5): 지나면 없는 것으로 본다. 꺼내면(pop) 지운다 — 답이 무엇이든 한 번만 쓴다.
 action: P2 처럼 동작 종류를 아는 경우 그 키('turn_off'), 모르면 None (사용자가 같은 동사로 답하면 긍정으로 본다).
+save_text: 확인 뒤 캐시에 저장할 원래 발화 (2026-11-20). 규칙 사전에 없는 동사로 클라우드가 만든 제어만 해당 — 되묻기·장치 불일치 확인은 None.
 메모리에만 둔다 (Router 재시작 시 사라짐 — 30초짜리라 문제없음).
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ class Pending:
     path: PathId | None
     action: str | None
     expires: float
+    save_text: str | None = None
 
 
 class PendingStore:
@@ -30,8 +32,9 @@ class PendingStore:
         self._ttl, self._clock = ttl, clock
         self._items: dict[str, Pending] = {}
 
-    def put(self, conv_id: str, actions: list[Action], path: PathId | None, action: str | None = None) -> None:
-        self._items[conv_id] = Pending(tuple(actions), path, action, self._clock() + self._ttl)
+    def put(self, conv_id: str, actions: list[Action], path: PathId | None, action: str | None = None,
+            save_text: str | None = None) -> None:
+        self._items[conv_id] = Pending(tuple(actions), path, action, self._clock() + self._ttl, save_text)
 
     def pop(self, conv_id: str) -> Pending | None:
         p = self._items.pop(conv_id, None)

@@ -35,6 +35,16 @@ def _urllib_post(timeout: float) -> Post:
     return post
 
 
+def usage_note(llm: object) -> str:
+    """요청 로그용 사용량 요약 (2026-11-20 추가: 운영 지연이 추론 토큰 때문인지 보려고). 사용량이 없으면 빈 문자열."""
+    u = getattr(llm, "last_usage", None) or {}
+    if not u:
+        return ""
+    r = (u.get("completion_tokens_details") or {}).get("reasoning_tokens")
+    c = (u.get("prompt_tokens_details") or {}).get("cached_tokens")
+    return f"출력 {u.get('completion_tokens')} (추론 {r}) · 입력 {u.get('prompt_tokens')} (캐시 {c})"
+
+
 class OpenRouterLLM:
     def __init__(self, api_key: str | None, model: str | None, base_url: str = "https://openrouter.ai/api/v1",
                  timeout: float = 30.0, max_tokens: int = 1500, post: Post | None = None, extra: dict | None = None,

@@ -4,7 +4,7 @@
 우선순위: 환경변수 > .env. 설정 파일 위치는 SIOT_ENV_FILE 로 바꿀 수 있다 (단위 테스트는 빈 파일을 보게 해서 실제 키·토큰을 읽지 않는다). HA_URL 기본값은 http://localhost:8123.
 클라우드: OPENROUTER_API_KEY, OPENROUTER_MODEL(일반), OPENROUTER_WEB_MODEL(웹 검색용, 없으면 일반 모델 + 웹 플러그인),
          OPENROUTER_REASONING(추론 강도 low/medium/high, 없으면 모델 기본값).
-요청 로그: SIOT_LOG_DIR (기본 data/logs).
+요청 로그: SIOT_LOG_DIR (기본 data/logs). 경로 캐시: SIOT_CACHE_FILE (기본 data/route_cache.json).
 집 위치: HOME_LAT, HOME_LON — HA 좌표를 소수 둘째 자리(약 1km)로 반올림한 값. 외부 날씨 API 에 정확한 좌표를 보내지 않는다.
 """
 from __future__ import annotations
@@ -46,6 +46,7 @@ class Settings:
     home_lat: float | None = None
     home_lon: float | None = None
     log_dir: Path = ROOT / "data" / "logs"
+    cache_file: Path = ROOT / "data" / "route_cache.json"
 
     @classmethod
     def load(cls, env_file: Path | None = None) -> "Settings":
@@ -56,4 +57,5 @@ class Settings:
                    openrouter_web_model=env.get("OPENROUTER_WEB_MODEL"),
                    openrouter_reasoning=env.get("OPENROUTER_REASONING") or None,
                    home_lat=_float(env.get("HOME_LAT")), home_lon=_float(env.get("HOME_LON")),
-                   log_dir=Path(env.get("SIOT_LOG_DIR") or ROOT / "data" / "logs"))
+                   log_dir=Path(env.get("SIOT_LOG_DIR") or ROOT / "data" / "logs"),
+                   cache_file=Path(env.get("SIOT_CACHE_FILE") or ROOT / "data" / "route_cache.json"))

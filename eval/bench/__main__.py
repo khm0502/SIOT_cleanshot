@@ -34,7 +34,7 @@ ha = HttpHAClient(s.ha_url, s.ha_token)
 t0 = perf_counter()
 fake = ScriptedLLM({}, default='{"handoff":"none","intent":"answer","speech":"측정용","as_of":"-"}')
 overrides = {PathId.P5: build_p5(Catalog.from_yaml(CONFIG_DIR / "devices.yaml"), Policy.from_yaml(CONFIG_DIR / "policy.yaml"),
-                                 s, ContextStore(ha), llm=fake, web_llm=fake)} if args.path == "P5" else None
+                                 s, ContextStore(ha), llm=fake)} if args.path == "P5" else None
 assistant = build_assistant(ha=ha, vlm=fake if args.path == "P4" else None, overrides=overrides)
 result = {"date": datetime.now().isoformat(timespec="seconds"), "path": args.path, "n": args.n,
           "build_ms": round((perf_counter() - t0) * 1000, 1), "cases": {}}

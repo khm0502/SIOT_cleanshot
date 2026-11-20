@@ -46,6 +46,7 @@ def assistant(ha):
 @pytest.fixture(autouse=True)
 def _isolated_env(request, tmp_path, monkeypatch):
     monkeypatch.setenv("SIOT_LOG_DIR", str(tmp_path / "logs"))
+    monkeypatch.setenv("SIOT_CACHE_FILE", str(tmp_path / "route_cache.json"))
     if request.node.get_closest_marker("live"):
         return
     monkeypatch.setenv("SIOT_ENV_FILE", str(tmp_path / "no.env"))

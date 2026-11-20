@@ -4,9 +4,12 @@
 흐름: 마이크 80ms 조각 → openWakeWord(채널마다) → 감지 → "네"(미리 합성해 둔 소리) → WebSocket assist_pipeline/run(stt→tts)로 감지한 채널 소리 전송
       → HA VAD(파이프라인 기본 0.7초)가 말 끝을 판정 → 응답 음성 재생 → (되묻기면 웨이크워드 없이 같은 대화로 다시 듣기) → 대기.
 Router 가 느린 경로(P3·P4·P5)에 들어가면(/status) 응답을 기다리는 동안 "잠시만 기다려주세요"(미리 합성)를 재생한다.
+응답이 먼저 오면 안내를 끊고 바로 응답을 재생한다 (2026-11-20, 전에는 안내 1.5초가 끝날 때까지 기다림).
 말 끝 0.3초 자체 판정은 아직 넣지 않았다(HA VAD 사용). 실제 목소리로 동작을 먼저 확인한 뒤 붙인다.
 XVF3800 은 2채널로 열리는데 어느 채널이 명령을 잘 받는지 아직 모른다 → 두 채널 모두 웨이크워드를 보고, 감지된 채널을 보낸다.
-녹음은 저장하지 않는다. 로그(data/logs/voice_terminal.log, git 제외)에 감지 점수·채널·받아쓴 문장·응답만 남긴다.
+녹음은 저장하지 않는다. 로그(data/logs/voice_terminal.log, git 제외)에 감지 점수·채널·받아쓴 문장·응답과 구간별 시각(턴마다 '구간' 한 줄)만 남긴다.
+구간 줄 (2026-11-20 추가): 기준점(웨이크워드 감지, 이어 듣기면 턴 시작)부터의 초 — 네끝(알림 재생 끝) · 연결(HA 파이프라인 시작) · 말시작(HA VAD 가 말 시작으로 판정)
+· 말끝(HA VAD 무음 판정) · 받아씀(STT 끝) · 응답(대화 에이전트 끝) · 음성URL(TTS 단계 끝) · 재생끝(응답 재생 끝). 분석: eval/e2e/terminal_marks.py
 실행 (.venv-kws): python -m voice_terminal [--thr 0.95] [--device plughw:0,0] [--out plughw:0,0]
 """
 from __future__ import annotations
@@ -16,6 +19,7 @@ import asyncio
 import json
 import logging
 import os
+import signal
 import subprocess
 import urllib.request
 import time
@@ -86,6 +90,17 @@ def cached_voice(s: Settings, text: str, name: str) -> bytes:
         return beep()
 
 
+async def _group_gone(pgid: int, timeout: float = 1.0) -> None:
+    """프로세스 그룹(ffmpeg·aplay)이 모두 끝날 때까지 기다린다."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        try:
+            os.killpg(pgid, 0)
+        except (ProcessLookupError, PermissionError):
+            return
+        await asyncio.sleep(0.02)
+
+
 def router_status() -> dict | None:
     try:
         return json.loads(urllib.request.urlopen(ROUTER + "/status", timeout=0.5).read())
@@ -118,8 +133,23 @@ class Terminal:
     async def play(self, pcm: bytes | None = None, url: str | None = None) -> None:
         src = ["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0"] if pcm else ["-i", url]
         cmd = f"ffmpeg -v quiet {' '.join(src)} -f wav - 2>/dev/null | aplay -q -D {self.out}"
-        p = await asyncio.create_subprocess_shell(cmd, stdin=asyncio.subprocess.PIPE if pcm else None)
-        await p.communicate(pcm)
+        for attempt in range(3):
+            p = await asyncio.create_subprocess_shell(cmd, stdin=asyncio.subprocess.PIPE if pcm else None, start_new_session=True)
+            try:
+                await p.communicate(pcm)
+            except asyncio.CancelledError:  # 재생 중단(대기 안내를 응답이 오면 끊을 때): ffmpeg·aplay 를 함께 멈춘다
+                try:
+                    os.killpg(p.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                await p.wait()
+                await _group_gone(p.pid)  # 셸만 끝나고 aplay 가 아직 장치를 잡고 있으면 다음 재생이 'Device busy' 로 실패한다
+                raise
+            if p.returncode == 0:
+                return
+            # 2026-11-20 실험: 대기 안내를 끊은 직후 응답 재생이 'audio open error: Device or resource busy' 로 0.1초 만에 실패 → 잠깐 뒤 다시
+            log.warning("재생 실패(코드 %s) — %d번째 다시 시도", p.returncode, attempt + 1)
+            await asyncio.sleep(0.15)
 
     async def wait_wake(self) -> int:
         for m in self.models:
@@ -132,8 +162,13 @@ class Terminal:
                     log.info("웨이크워드 감지 ch%d 점수 %.3f", c, s)
                     return c
 
-    async def converse(self, ch: int, conversation_id: str | None) -> tuple[str | None, bool]:
-        """명령 한 번: 마이크 소리를 파이프라인에 보내고, 응답을 재생한다. (conversation_id, 이어서 들을지) 를 돌려준다."""
+    async def converse(self, ch: int, conversation_id: str | None, base: float | None = None,
+                       ack_end: float | None = None) -> tuple[str | None, bool]:
+        """명령 한 번: 마이크 소리를 파이프라인에 보내고, 응답을 재생한다. (conversation_id, 이어서 들을지) 를 돌려준다.
+        base: 구간 시각의 기준점(웨이크워드 감지 시각). 없으면 턴 시작."""
+        base = base if base is not None else time.monotonic()
+        marks: dict[str, float] = {"네끝": ack_end - base} if ack_end is not None else {}
+        mark = lambda k: marks.setdefault(k, time.monotonic() - base)
         ws_url = self.s.ha_url.replace("http", "ws", 1) + "/api/websocket"
         async with websockets.connect(ws_url, max_size=None) as ws:
             await ws.recv()
@@ -155,6 +190,7 @@ class Terminal:
                     handler = ev["event"]["data"]["runner_data"]["stt_binary_handler_id"]
             stt_done = asyncio.Event()
             t0 = time.monotonic()
+            mark("연결")
             st0 = await asyncio.to_thread(router_status)
             seq0 = st0["seq"] if st0 else None
             waiting: list[asyncio.Task] = []  # "잠시만 기다려주세요" 재생 작업
@@ -190,6 +226,10 @@ class Terminal:
                     if ev.get("type") != "event":
                         continue
                     et, data = ev["event"]["type"], ev["event"].get("data") or {}
+                    key = {"stt-vad-start": "말시작", "stt-vad-end": "말끝", "stt-end": "받아씀", "intent-end": "응답",
+                           "tts-end": "음성URL"}.get(et)
+                    if key:
+                        mark(key)
                     if et == "stt-vad-end":
                         stt_done.set()
                     elif et == "stt-end":
@@ -206,10 +246,14 @@ class Terminal:
                         log.info("응답: %s (이어 듣기 %s)", speech, res["more"])
                     elif et == "tts-end":
                         url = (data.get("tts_output") or {}).get("url")
-                        for w in waiting:  # 대기 안내가 재생 중이면 끝난 뒤 응답을 재생
-                            await w
+                        for w in waiting:  # 대기 안내가 아직 재생 중이면 끊고 바로 응답을 재생 (2026-11-20)
+                            if not w.done():
+                                w.cancel()
+                                log.info("대기 안내 끊고 응답 재생")
+                        await asyncio.gather(*waiting, return_exceptions=True)
                         if url:
                             await self.play(url=url if url.startswith("http") else self.s.ha_url + url)
+                            mark("재생끝")
                     elif et == "error":
                         log.warning("파이프라인 오류: %s", data)
                         res["more"] = False
@@ -217,6 +261,7 @@ class Terminal:
                     elif et == "run-end":
                         break
             finally:
+                log.info("구간 %s", " ".join(f"{k}={v:.2f}" for k, v in marks.items()))
                 stt_done.set()
                 sender.cancel()
                 if watcher:
@@ -229,13 +274,15 @@ class Terminal:
         log.info("대기 시작 (임계값 %.2f, 입력 %s, 출력 %s)", self.thr, self.device, self.out)
         while True:
             ch = await self.wait_wake()
+            t_wake = time.monotonic()
             await self.play(pcm=self.ack)
+            t_ack = time.monotonic()
             self.drain()  # 알림음 재생 중 들어온 소리(웨이크워드 끝·알림음)는 버린다
             cid, more, turns = None, True, 0
             while more and turns < 3:
                 turns += 1
                 try:
-                    cid, more = await self.converse(ch, cid)
+                    cid, more = await self.converse(ch, cid, *((t_wake, t_ack) if turns == 1 else ()))
                 except Exception:
                     log.exception("명령 처리 실패")
                     more = False

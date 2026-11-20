@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+from router.llm.openrouter import usage_note
 from router.common.llm_gate import gate
 from router.common.validator import Validator
 from router.core.errors import CloudError, PathRejected
@@ -27,7 +28,9 @@ MAX_SIDE = 1024
 class CloudPrivacyPath:
     path_id = PathId.P4
 
-    def __init__(self, vlm_factory, pick_camera, masker: PrivacyMasker, validator: Validator):
+    def __init__(self, vlm_factory, pick_camera, masker: PrivacyMasker, validator: Validator,
+                 aliases: dict[str, tuple[str, ...]] | None = None):
+        self._aliases = aliases or {}  # 받아쓰기 오류 → 원래 단어 ('특볘' → '택배'), 모델에게 보내는 질문에만
         self._vlm_factory = vlm_factory
         self._pick_camera = pick_camera
         self._masker = masker
@@ -56,13 +59,21 @@ class CloudPrivacyPath:
             except Exception as e:
                 raise PathRejected(f"마스킹 실패 — 이미지를 보내지 않음: {e}") from e
             rec.note = str(report.counts())
-        with trace.stage("p4.encode"):
-            messages = build_messages(utt.request.text, cam.name, to_data_url(masked), report.counts())
-        with trace.stage("p4.vlm"):
+        with trace.stage("p4.encode") as rec:
+            question = utt.request.text
+            for word, wrong in self._aliases.items():
+                for w in wrong:
+                    question = question.replace(w, word)
+            if question != utt.request.text:
+                rec.note = f"질문 보정: {question}"
+            messages = build_messages(question, cam.name, to_data_url(masked), report.counts())
+        with trace.stage("p4.vlm") as rec:
             try:
-                raw_out = self._vlm_factory().chat_json(messages, SCHEMA)
+                vlm = self._vlm_factory()
+                raw_out = vlm.chat_json(messages, SCHEMA)
             except CloudError as e:
                 raise PathRejected(f"클라우드 VLM 실패: {e}") from e
+            rec.note = usage_note(vlm)
         with trace.stage("p4.gate"):
             result = gate(raw_out, self._validator)
         if not result.passed:

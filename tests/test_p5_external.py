@@ -13,7 +13,13 @@ from router.external.store import ExternalInfoStore
 NOW = datetime(2026, 11, 6, 13, 30, tzinfo=KST)
 
 
+YAHOO_005930 = {"chart": {"result": [{"meta": {"currency": "KRW", "symbol": "005930.KS", "regularMarketPrice": 198900.0,
+                                               "regularMarketChangePercent": 4.739, "regularMarketTime": 1794292219}}]}}
+
+
 def fake_open_meteo(url: str, params: dict) -> dict:
+    if "finance.yahoo.com" in url:
+        return YAHOO_005930
     hours = [(datetime(2026, 11, 6) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(48)]
     if url == AIR_URL:
         return {"current": {"time": "2026-11-06T13:00", "pm10": 95.0, "pm2_5": 40.0},
@@ -72,3 +78,12 @@ def test_store_failure_drops_stale_value(tmp_path):
     failing = ExternalInfoStore([AirQualityProvider(37.38, 126.67, Counting(fail=True))], path)
     assert failing.get(["air_quality"], NOW + timedelta(hours=2)) == {"air_quality": None}
     assert failing.get(["weather"], NOW) == {}
+
+
+def test_stock_provider_parses_price_and_change():
+    from router.external.providers.stock import StockProvider
+    now = datetime(2026, 11, 10, 20, 0, tzinfo=local("2026-11-10T20:00").tzinfo)
+    f = StockProvider("삼성전자", "005930.KS", fake_open_meteo).fetch(now)
+    assert f.topic == "stock:005930.KS" and f.values["price"] == 198900.0 and f.values["change_pct"] == 4.74
+    assert f.summary.startswith("삼성전자 주가 198,900원, 전일 대비 +4.74%") and "비공식" in f.source.title
+    assert f.is_fresh(now) and not f.is_fresh(now + timedelta(minutes=11))

@@ -53,3 +53,10 @@ def test_status_marks_cloud_path_as_slow(ha):
     c.post("/conversation", json={"text": "아무 말"})  # P1·P2 거절 → P5 (테스트에서는 클라우드 키가 없어 거절)
     st = c.get("/status").json()
     assert st["seq"] == 1 and st["slow"] and st["path"] == "P5"
+
+
+def test_status_not_slow_when_p5_answers_without_cloud(ha):
+    c = _client(build_assistant(ha=ha))
+    c.post("/conversation", json={"text": "오늘 뉴스 알려줘"})  # API 로 못 받는 정보 → LLM 없이 바로 답변
+    st = c.get("/status").json()
+    assert st["path"] == "P5" and not st["slow"]

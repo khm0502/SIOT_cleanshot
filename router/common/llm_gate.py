@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
@@ -22,6 +23,21 @@ class GateResult:
     @property
     def passed(self) -> bool:
         return self.output is not None and not self.reasons
+
+
+def bare_question_to_answer(raw: str) -> str:
+    """보류 동작 없는 clarify("어떤 뜻인지 다시 말씀해 주세요")는 되묻는 답(answer)으로 바꾼다.
+    clarify 는 '응' 하면 실행할 동작이 있어야 하는데, 모델은 뜻을 모를 때도 clarify 를 고른다.
+    그대로 두면 스키마에서 떨어져 "처리할 수 없어요"가 된다 (11/18 음성 시험 3건).
+    P5 게이트만 쓴다 — P3 평가(eval/p3)는 이것을 형식 오류로 세는 기준을 유지한다."""
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return raw
+    if isinstance(d, dict) and d.get("intent") == "clarify" and not d.get("actions") and d.get("speech"):
+        d["intent"] = "answer"
+        return json.dumps(d, ensure_ascii=False)
+    return raw
 
 
 def _parse(raw: str) -> tuple[RouteOutput | None, str | None]:

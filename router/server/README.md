@@ -1,5 +1,7 @@
 # router/server/ — Router HTTP 서버 (HA `siot_agent`가 발화를 보내고 답변 문장을 받는 입구)
 
+> **2026-11-10 변경**: "느린 요청" 판정이 경로가 아니라 단계 기준으로 바뀌었다. `/status`의 `slow`는 `P4.run` 또는 P5의 `p5.llm`(클라우드 LLM 호출) 단계가 시작될 때 켜진다 (`Trace(on_start=…)` → `Assistant.on_stage_start`). 그래서 P5가 모델을 부르지 않고 바로 답하는 질문(뉴스·환율 등 "확인할 수 없어요")과 캐시 적중에는 "잠시만 기다려주세요"가 나오지 않는다.
+
 ## 하는 일
 HA 커스텀 대화 에이전트 `siot_agent`가 받아 적은 문장을 `POST /conversation`으로 보내면, 이 서버가 `Assistant.handle`에 넘기고 답변 문장을 JSON으로 돌려준다(Agent.md §6.3, §6.4).
 그 밖에 연결 확인용 `GET /health`와, 지금 요청이 느린 경로(P3·P4·P5)에 들어갔는지 알려 주는 `GET /status`가 있다. 음성 단말은 `/status`를 보고 "잠시만 기다려주세요"를 먼저 말할지 정한다.

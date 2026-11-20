@@ -91,3 +91,16 @@ def test_reply_short_words_need_token(lex, catalog):
     p = Pending((Action(service="light.turn_off", entity_id="light.bedroom_bulb"),), PathId.P2, "turn_off", 1e9)
     assert classify("거실에서네", p, lex, catalog).kind == "other"
     assert classify("네", p, lex, catalog).kind == "yes"
+
+
+def test_choice_answer_picks_matching_verb(ha, catalog, policy, tmp_path):
+    """11/11 시험 1-6: "거실 커튼을 열까요, 닫을까요?" 에 '닫아줘' → 커튼을 닫아야 한다 (새 요청으로 처리돼 블라인드가 닫혔음)."""
+    from tests.test_cache import _assistant, j
+    from router.llm.scripted import ScriptedLLM
+    ask = j(intent="clarify", speech="거실 커튼을 열까요, 닫을까요?",
+            actions=[{"service": "cover.open_cover", "entity_id": "cover.virtual_living_curtain"},
+                     {"service": "cover.close_cover", "entity_id": "cover.virtual_living_curtain"}])
+    a = _assistant(ha, catalog, policy, tmp_path, ScriptedLLM({"커튼": ask}))
+    assert a.handle(Request("거실 커튼 다 들래", conversation_id="c")).speech == "거실 커튼을 열까요, 닫을까요?"
+    res = a.handle(Request("닫아줘", conversation_id="c"))
+    assert res.ok and [(c[1], c[2]["entity_id"]) for c in ha.calls] == [("close_cover", "cover.virtual_living_curtain")]

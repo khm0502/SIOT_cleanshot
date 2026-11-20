@@ -96,3 +96,12 @@ def test_raw_image_discarded_after_request(ha, monkeypatch, vlm):
     assert res.ok == (vlm is not None)
     (hold,) = holds
     assert hold.discarded and len(hold.buffer) > 0 and not any(hold.buffer)
+
+
+def test_stt_alias_fixes_question_sent_to_vlm(ha):
+    """2026-11-20 실제 음성: '택배' 가 '특별히'·'특볘' 로 받아써져 모델이 사람 얘기만 했다 → 모델에게는 '택배' 로 고쳐 보낸다."""
+    vlm = ScriptedLLM({"택배": ANSWER})
+    res = build_assistant(ha=ha, vlm=vlm).handle(Request("현관에 특별히 왔어?"))
+    assert res.path == PathId.P4 and res.speech == "현관 앞에 택배 상자가 하나 있어요."
+    assert "현관에 택배 왔어?" in vlm.calls[0][-1]["content"][0]["text"]
+    assert "질문 보정" in next(s.note for s in res.trace.stages if s.name == "p4.encode")

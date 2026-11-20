@@ -11,7 +11,7 @@ from router.routing.cascade import CascadeRouter
 from tests.test_p5_cloud_direct import API_ANSWER, _assistant
 
 R = CascadeRouter.from_yaml(CONFIG_DIR / "routing.yaml")
-LOCAL = [PathId.P1, PathId.P2, PathId.P3]
+LOCAL = [PathId.P1, PathId.P2, PathId.CACHE]
 
 
 def _route(text):
@@ -42,10 +42,18 @@ def test_p1_rejects_then_p2_handles(ha):
 def test_falls_through_to_p5(ha, catalog, policy, tmp_path):
     res = _assistant(ha, catalog, policy, tmp_path, llm=ScriptedLLM({"미세먼지": API_ANSWER})).handle(Request("오늘 미세먼지 어때?"))
     assert res.ok, res.error
-    assert res.path == PathId.P5 and _ran(res) == ["P1.run", "P2.run", "P5.run"]
+    assert res.path == PathId.P5 and _ran(res) == ["P1.run", "P2.run", "CACHE.run", "P5.run"]
 
 
 def test_vision_question_never_goes_to_p5(ha):
     res = build_assistant(ha=ha).handle(Request("현관에 택배 왔어?"))
     assert not res.ok and res.path == PathId.P4 and "P5.run" not in _ran(res)
     assert "P1:" in res.error and "P4: 클라우드 VLM 실패" in res.error
+
+
+def test_who_questions_without_a_visit_do_not_send_camera_images():
+    """11/20 시험 세트: '누구·누가' 단독이 사진 판정에 걸려 일반 질문에도 카메라 사진을 보냈다."""
+    for text in ["우리나라 초대 대통령이 누구야?", "다음 서울시장 누가 될 것 같아?"]:
+        assert PathId.P4 not in _route(text) and PathId.P5 in _route(text)
+    for text in ["현관에 누가 왔어?", "문 앞에 누구 있어?", "밖에 누가 서 있어?"]:
+        assert PathId.P4 in _route(text)

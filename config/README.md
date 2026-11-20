@@ -1,5 +1,7 @@
 # config/ — Router 가 읽는 설정 파일 (장치·어휘·정책·라우팅·카메라·외부 정보)
 
+> **2026-11-10 추가된 설정**: `routing.yaml` — `sensitive_topics`, `sensitive_reply`(민감 주제 거부). `external.yaml` — `stocks`, `stock_words`, `stock_hints`(주가 API), `unsupported_external`, `unsupported_reply`(API로 못 받는 외부 정보는 고정 문구). `lexicon_ko.yaml` — `correction`(캐시 처리 직후 정정 표현), 열기·닫기 어간 추가(열자·열래·올리·올릴·닫자·닫을·내리·내릴). 환경변수 `SIOT_CACHE_FILE`(경로 캐시 파일, 기본 `data/route_cache.json`).
+
 ## 하는 일
 
 이 폴더의 YAML 파일은 Router 의 "데이터" 부분이다. 어떤 장치를 다룰지, 한국어 발화에서 어떤 표현을 찾을지, 장치마다 어떤 동작을 허용할지, 마지막 단계를 P4 와 P5 중 어디로 보낼지, 어느 카메라를 쓸지, 클라우드에 무엇을 보내도 되는지를 코드 밖에서 정한다. 코드에는 이 값들을 하드코딩하지 않는다.

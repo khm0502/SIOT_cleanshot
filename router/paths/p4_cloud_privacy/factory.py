@@ -60,4 +60,4 @@ def build_p4(lexicon: Lexicon, catalog: Catalog, policy: Policy, settings: Setti
         return cache[0]
 
     return CloudPrivacyPath(vlm_factory, lambda text: select_camera(text, lexicon, cams, default),
-                            masker, Validator(catalog, policy))
+                            masker, Validator(catalog, policy), lexicon.stt_aliases)

@@ -76,3 +76,12 @@ def test_whole_home_device_matches_any_area(catalog):
     assert [d.entity_id for d in catalog.find("temperature")] == [temp]
     assert [d.entity_id for d in catalog.find("temperature", "침실")] == [temp]
     assert catalog.find("light", "주방") == []
+
+
+def test_unavailable_device_is_not_called_and_says_so(ha):
+    """HA 는 연결 안 된 장치에도 호출을 받아 준다 → 실행 전에 상태를 보고 '연결되어 있지 않아요' 라고 답한다 (11/11 시험 1-3)."""
+    from router.bootstrap import build_assistant
+    from router.core.types import Request
+    ha.states["switch.bath_fan"] = "unavailable"
+    res = build_assistant(ha=ha).handle(Request("환풍기 켜줘"))
+    assert not res.ok and res.speech == "환풍기가 지금 연결되어 있지 않아요." and ha.calls == []

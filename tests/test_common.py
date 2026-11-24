@@ -85,3 +85,38 @@ def test_unavailable_device_is_not_called_and_says_so(ha):
     ha.states["switch.bath_fan"] = "unavailable"
     res = build_assistant(ha=ha).handle(Request("환풍기 켜줘"))
     assert not res.ok and res.speech == "환풍기가 지금 연결되어 있지 않아요." and ha.calls == []
+
+
+def test_executor_calls_devices_concurrently_and_keeps_order():
+    """2026-11-23: 장치가 다르면 동시에 부른다. 같은 장치 안의 순서와 결과 순서는 그대로."""
+    import threading
+    import time as _t
+    from router.common.executor import Executor
+    from router.ha.memory import InMemoryHAClient
+    from router.schemas import Action, RouteOutput
+
+    class SlowHA(InMemoryHAClient):
+        def __init__(self, states):
+            super().__init__(states)
+            self.lock = threading.Lock()
+
+        def get_state(self, entity_id):
+            _t.sleep(0.05)
+            return super().get_state(entity_id)
+
+        def call_service(self, domain, service, data):
+            _t.sleep(0.05)
+            with self.lock:
+                super().call_service(domain, service, data)
+
+    ents = ["light.a", "light.b", "light.c"]
+    ha = SlowHA({e: "on" for e in ents})
+    acts = [Action(service="light.turn_off", entity_id=e) for e in ents] + [Action(service="light.turn_on", entity_id="light.a")]
+    t = _t.perf_counter()
+    rep = Executor(ha).execute(RouteOutput(handoff="none", intent="control", actions=acts))
+    took = _t.perf_counter() - t
+    assert [r.action.entity_id for r in rep.actions] == ["light.a", "light.b", "light.c", "light.a"]
+    assert all(r.ok for r in rep.actions)
+    assert took < 0.35  # 차례로 부르면 8 × 0.05 = 0.4초, 동시에 부르면 light.a 두 번 = 0.2초
+    a_calls = [c[1] for c in ha.calls if c[2]["entity_id"] == "light.a"]
+    assert a_calls == ["turn_off", "turn_on"] and ha.states["light.a"] == "on"

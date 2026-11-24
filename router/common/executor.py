@@ -5,16 +5,39 @@
 QueryResult.value: attribute 를 지정했으면 그 값, 아니면 state.
 제어 전에 상태를 읽어 HA 가 'unavailable'(플러그 빠짐 등)이라고 하면 호출하지 않고 UNAVAILABLE 오류로 남긴다.
 HA 는 연결 안 된 장치에도 서비스 호출을 받아 주기 때문에, 이 확인이 없으면 "켰어요"라고 거짓으로 답하게 된다.
+동시 실행 (2026-11-23): 장치가 여럿이면 장치별 호출(상태 확인 → 서비스 호출)을 동시에 보낸다. 전에는 하나씩 차례로 불러
+"켜져 있는 거 다 꺼줘"처럼 장치가 셋이면 HA 왕복이 여섯 번 줄을 섰다(운영 로그 실행 단계 p90 154 ms).
+같은 장치에 대한 동작은 순서가 중요할 수 있어(켜기 → 밝기) 그 장치 안에서는 원래 순서대로 부른다. 결과 순서도 원래 순서 그대로다.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from typing import Callable, TypeVar
 
 from router.core.errors import HAError
 from router.ha.client import HAClient
 from router.schemas import Action, Query, RouteOutput
 
 UNAVAILABLE = "연결 안 됨"
+T, R = TypeVar("T"), TypeVar("R")
+
+
+def _per_entity(items: list[T], run: Callable[[T], R]) -> list[R]:
+    """entity_id 가 다른 항목은 동시에, 같은 항목은 차례로 실행한다. 결과는 입력 순서대로."""
+    groups: dict[str, list[int]] = {}
+    for i, it in enumerate(items):
+        groups.setdefault(it.entity_id, []).append(i)
+    if len(groups) <= 1:
+        return [run(it) for it in items]
+    out: list = [None] * len(items)
+
+    def run_group(idx: list[int]) -> None:
+        for i in idx:
+            out[i] = run(items[i])
+    with ThreadPoolExecutor(max_workers=min(8, len(groups))) as pool:
+        list(pool.map(run_group, groups.values()))
+    return out
 
 
 @dataclass
@@ -81,5 +104,5 @@ class Executor:
             return QueryResult(q, error=str(e))
 
     def execute(self, out: RouteOutput) -> ExecutionReport:
-        return ExecutionReport([self._run_action(a) for a in out.actions],
-                               [self._run_query(q) for q in out.queries])
+        return ExecutionReport(_per_entity(list(out.actions), self._run_action),
+                               _per_entity(list(out.queries), self._run_query))

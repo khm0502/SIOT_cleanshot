@@ -5,7 +5,11 @@
 - [wyoming_stt.py](wyoming_stt.py): Wyoming 프로토콜로 STT 서버에 PCM 을 보내 텍스트를 받는 클라이언트다(측정·디버깅용).
 - [npu/](npu/): Qualcomm Whisper-Small-Quantized(w8a16)를 루빅파이 NPU(HTP V68)에서 돌리는 Wyoming STT 서버다. **실서비스 STT** 이며
   systemd `siot-stt-npu` 가 `python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v2` 로 띄운다(`deploy/siot-stt-npu.service`).
-  HA 는 `stt.faster_whisper` → `localhost:10300` 설정 그대로 이 서버를 쓴다. 전체 기록은 [Agent.md §6.2](../../Agent.md).
+  HA 는 `stt.faster_whisper` → `localhost:10300` 설정 그대로 이 서버를 쓴다.
+  **미리 받아쓰기 (2026-11-24)**: HA 는 말하는 동안 소리를 이 서버로 실시간으로 넘기고, 무음 0.7초가 되면 끝 신호를 보낸다. 서버는 HA 와 같은 VAD(`pymicro-vad` 1.0.1)로 무음 0.3초를 보면
+  그때까지의 소리로 받아쓰기를 미리 시작하고, 끝 신호까지 말소리가 다시 없으면 그 결과를 바로 돌려준다([npu/speculate.py](npu/speculate.py)). 말이 다시 나오면 버리고 예전처럼 전체를 받아쓴다.
+  HA·음성 단말은 그대로다. 녹음 114개 검증: 111개에서 미리 받아쓴 결과를 썼고 108개가 전체 결과와 같았으며, 끝 신호보다 중앙값 0.40초 먼저 시작했다(`eval/stt/speculate_sim.py`).
+  `.venv-npu` 에 `pymicro-vad` 가 없으면 자동으로 꺼진다(`--no-spec` 으로도 끔). 전체 기록은 [Agent.md §6.2](../../Agent.md).
 
 ## 동작 원리 — NPU Whisper (`npu/whisper.py`, `NpuWhisper`)
 ```

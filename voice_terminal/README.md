@@ -28,7 +28,7 @@
 Agent.md §6.1 에 따르면 분류기는 임베딩 16프레임 위의 작은 DNN(약 21만 파라미터, 0.86 MB)이고, 루빅파이 CPU 에서 80 ms 조각당 약 4.5 ms 가 걸린다.
 
 ### 3. "네" 대답 (`cached_voice`)
-- 안내 음성 "네"(`ack_ne.pcm`)와 "잠시만 기다려주세요."(`wait.pcm`)는 `data/voice_terminal/` 에 16 kHz mono s16 PCM 으로 저장해 둔다(git 제외).
+- 안내 음성 "네"(`ack_ne.pcm`)와 "잠시만 기다려주세요."(`wait.pcm`, 2026-11-24부터 `--wait-voice` 일 때만)는 `data/voice_terminal/` 에 16 kHz mono s16 PCM 으로 저장해 둔다(git 제외).
 - 파일이 없을 때만 한 번 합성한다. `_tts_url` 이 `assist_pipeline/run` 을 `start_stage=tts, end_stage=tts` 로 실행해 실제 응답과 같은 목소리(piper)의 URL 을 받고, `ffmpeg` 로 16 kHz mono s16 으로 바꾼다. 그다음 절댓값 500 을 넘는 첫·끝 샘플 기준으로 앞 80, 뒤 320 샘플만 남기고 무음을 잘라 바로 들리게 한다. docstring 은 매번 합성하면 0.4초 이상 늦어지기 때문이라고 설명한다. 합성에 실패하면 880 Hz 알림음(`beep()`)을 쓴다.
 - 재생은 `ffmpeg ... -f wav - | aplay -q -D plughw:0,0` 이다. 재생이 끝나면 `drain()` 으로 그동안 큐에 들어온 소리(웨이크워드 끝부분, 자기 알림음)를 버린다.
 
@@ -45,8 +45,9 @@ Agent.md §6.1 에 따르면 분류기는 임베딩 16프레임 위의 작은 DN
    - `error`: 경고를 남기고 이어 듣기를 끈다. `run-end`: 끝낸다.
 
 ### 5. 느린 경로 대기 안내 (`router_status`, `watch_slow`)
+- HA 가 `stt-vad-start`(말 시작)를 보내면 Router `POST /warm` 을 보낸다(2026-11-23). Router 가 그동안 클라우드 접속을 미리 열어, 클라우드 경로에서 접속 시간이 빠진다.
 - 시작할 때 Router `http://127.0.0.1:8300/status` 의 `seq` 를 기억해 둔다(0.5초 타임아웃).
-- `stt-end` 뒤에 0.1초마다 `/status` 를 다시 보고, `seq` 가 늘었고 `slow` 가 참이면 `wait.pcm` 을 한 번 재생한다. `router/server/app.py` 의 `SLOW_PATHS` 는 P3·P4·P5 이다. `intent-end` 가 오면 감시를 멈춘다.
+- `stt-end` 뒤에 0.1초마다 `/status` 를 다시 보고, `seq` 가 늘었고 `slow` 가 참이면 대기 소리를 재생한다. 2026-11-24부터 대기 소리는 "잠시만 기다려주세요" 대신 작은 맥박음(0.8초마다 '똥', `wait_pulse()`)을 응답이 올 때까지 반복한다(매번 같은 문장을 듣는 게 거슬린다는 의견). 응답(`tts-end`)이 오면 끊고, 오류로 끝나도 반드시 멈춘다. 예전 음성은 `--wait-voice` 로 되돌린다. `router/server/app.py` 의 `SLOW_PATHS` 는 P3·P4·P5 이다. `intent-end` 가 오면 감시를 멈춘다.
 
 ### 6. 이어 듣기 (`Terminal.run`)
 - 웨이크워드 한 번에 최대 3턴까지 대화한다. `continue_conversation` 이 참이면 660 Hz 알림음(`beep(660)`, 0.15초)을 울리고, 웨이크워드 없이 같은 `conversation_id` 로 `converse` 를 다시 부른다.
@@ -59,7 +60,7 @@ Agent.md §6.1 에 따르면 분류기는 임베딩 16프레임 위의 작은 DN
 
 | 파일 | 역할 | 구현 방식 |
 |---|---|---|
-| [`__main__.py`](__main__.py) | 음성 단말 전체 | asyncio. `arecord`/`aplay`/`ffmpeg` 하위 프로세스, `openwakeword.model.Model`, `websockets` 로 HA WebSocket API, `urllib` 로 Router `/status` |
+| [`__main__.py`](__main__.py) | 음성 단말 전체 | asyncio. `arecord`/`aplay`/`ffmpeg` 하위 프로세스, `openwakeword.model.Model`, `websockets` 로 HA WebSocket API, `urllib` 로 Router `/status`·`/warm` |
 | [`__init__.py`](__init__.py) | 패키지 표시 | 빈 파일 |
 
 필요한 데이터(모두 git 제외): `data/kws/{hey_kkobung,melspectrogram,embedding_model}.onnx`, `data/voice_terminal/{ack_ne,wait}.pcm`(없으면 처음 실행할 때 만든다). HA 주소·토큰은 `router.config.Settings`(`.env`)에서 읽는다.

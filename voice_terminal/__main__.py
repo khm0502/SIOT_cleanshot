@@ -3,8 +3,10 @@
 상태: 검증됨 — 2026-11-10 실제 목소리 17회(웨이크워드 17/17 감지, 받아쓰기 16/17, 되묻기 후 이어 듣기 확인). 부품 검증은 Agent.md §6.1(KWS), §6.4(파이프라인).
 흐름: 마이크 80ms 조각 → openWakeWord(채널마다) → 감지 → "네"(미리 합성해 둔 소리) → WebSocket assist_pipeline/run(stt→tts)로 감지한 채널 소리 전송
       → HA VAD(파이프라인 기본 0.7초)가 말 끝을 판정 → 응답 음성 재생 → (되묻기면 웨이크워드 없이 같은 대화로 다시 듣기) → 대기.
-Router 가 느린 경로(P3·P4·P5)에 들어가면(/status) 응답을 기다리는 동안 "잠시만 기다려주세요"(미리 합성)를 재생한다.
-응답이 먼저 오면 안내를 끊고 바로 응답을 재생한다 (2026-11-20, 전에는 안내 1.5초가 끝날 때까지 기다림).
+Router 가 느린 경로(P3·P4·P5)에 들어가면(/status) 응답을 기다리는 동안 대기 소리를 재생하고, 응답이 오면 끊고 바로 응답을 재생한다.
+대기 소리 (2026-11-24): 매번 "잠시만 기다려주세요"를 듣는 게 거슬린다는 의견이 있어, 작은 맥박음(0.8초마다 '똥')을 응답이 올 때까지 반복한다.
+  클라우드가 4~7초 걸려도 멈춘 게 아니라는 걸 알 수 있다. 예전 음성 안내는 data/voice_terminal/wait.pcm 에 남아 있다(--wait-voice 로 되돌림).
+HA VAD 가 말 시작을 알리면 Router 에 /warm 을 보내 클라우드 접속을 미리 열게 한다 (2026-11-23, 말하는 동안 접속이 끝남).
 말 끝 0.3초 자체 판정은 아직 넣지 않았다(HA VAD 사용). 실제 목소리로 동작을 먼저 확인한 뒤 붙인다.
 XVF3800 은 2채널로 열리는데 어느 채널이 명령을 잘 받는지 아직 모른다 → 두 채널 모두 웨이크워드를 보고, 감지된 채널을 보낸다.
 녹음은 저장하지 않는다. 로그(data/logs/voice_terminal.log, git 제외)에 감지 점수·채널·받아쓴 문장·응답과 구간별 시각(턴마다 '구간' 한 줄)만 남긴다.
@@ -49,6 +51,19 @@ def beep(freq: float = 880, sec: float = 0.15) -> bytes:
 
 VOICE_DIR = ROOT / "data" / "voice_terminal"  # 미리 합성해 둔 안내 음성 (16 kHz mono s16, git 제외)
 ACK_TEXT, WAIT_TEXT = "네", "잠시만 기다려주세요."
+WAIT_PULSE_MAX = 40.0  # 대기 소리 최대 길이(초). 응답·오류가 오면 그 전에 끊는다 (클라우드 시간 제한 30초보다 길게)
+
+
+def wait_pulse(period: float = 0.8, sec: float = WAIT_PULSE_MAX, freq: float = 523.3) -> bytes:
+    """대기 소리: 작은 '똥'(도, 0.35초, 빠르게 사라짐)을 period 초마다 반복한 PCM (16 kHz mono s16)."""
+    t = np.arange(int(RATE * 0.35)) / RATE
+    env = np.exp(-10 * t) * np.minimum(1, t * 200)
+    one = 0.22 * env * (np.sin(2 * np.pi * freq * t) + 0.25 * np.sin(4 * np.pi * freq * t) + 0.08 * np.sin(6 * np.pi * freq * t))
+    out = np.zeros(int(RATE * sec))
+    for k in range(int(sec / period)):
+        i = int(k * period * RATE)
+        out[i:i + len(one)] += one[:len(out) - i]
+    return (np.clip(out, -1, 1) * 32767 * 0.8).astype(np.int16).tobytes()
 ROUTER = "http://127.0.0.1:8300"
 
 
@@ -101,6 +116,14 @@ async def _group_gone(pgid: int, timeout: float = 1.0) -> None:
         await asyncio.sleep(0.02)
 
 
+def router_warm() -> None:
+    """곧 요청이 간다고 Router 에 알린다 → Router 가 클라우드 접속을 미리 연다. 실패해도 무시."""
+    try:
+        urllib.request.urlopen(urllib.request.Request(ROUTER + "/warm", method="POST"), timeout=0.5).read()
+    except Exception:
+        pass
+
+
 def router_status() -> dict | None:
     try:
         return json.loads(urllib.request.urlopen(ROUTER + "/status", timeout=0.5).read())
@@ -109,12 +132,12 @@ def router_status() -> dict | None:
 
 
 class Terminal:
-    def __init__(self, s: Settings, device: str, out: str, thr: float, pipeline: str | None):
+    def __init__(self, s: Settings, device: str, out: str, thr: float, pipeline: str | None, wait_voice: bool = False):
         self.s, self.device, self.out, self.thr, self.pipeline = s, device, out, thr, pipeline
         self.models = [load_kws() for _ in range(CH)]
         self.q: asyncio.Queue[np.ndarray] = asyncio.Queue(maxsize=400)
         self.ack = cached_voice(s, ACK_TEXT, "ack_ne")
-        self.wait = cached_voice(s, WAIT_TEXT, "wait")
+        self.wait = cached_voice(s, WAIT_TEXT, "wait") if wait_voice else wait_pulse()
 
     async def mic(self) -> None:
         proc = await asyncio.create_subprocess_exec("arecord", "-q", "-D", self.device, "-f", "S16_LE", "-r", str(RATE),
@@ -230,7 +253,9 @@ class Terminal:
                            "tts-end": "음성URL"}.get(et)
                     if key:
                         mark(key)
-                    if et == "stt-vad-end":
+                    if et == "stt-vad-start":
+                        waiting_warm = asyncio.create_task(asyncio.to_thread(router_warm))  # noqa: F841 (참조 유지)
+                    elif et == "stt-vad-end":
                         stt_done.set()
                     elif et == "stt-end":
                         stt_done.set()
@@ -266,6 +291,9 @@ class Terminal:
                 sender.cancel()
                 if watcher:
                     watcher.cancel()
+                for w in waiting:  # 응답 없이 끝나도(오류·시간 초과) 대기 소리는 반드시 멈춘다
+                    w.cancel()
+                await asyncio.gather(*waiting, return_exceptions=True)
             return res["cid"], res["more"]
 
     async def run(self) -> None:
@@ -297,13 +325,14 @@ def main() -> None:
     ap.add_argument("--device", default="plughw:0,0")
     ap.add_argument("--out", default="plughw:0,0")
     ap.add_argument("--thr", type=float, default=0.95)
+    ap.add_argument("--wait-voice", action="store_true", help="대기 소리 대신 예전 음성 안내('잠시만 기다려주세요')")
     ap.add_argument("--pipeline", default=None, help="HA 파이프라인 id (없으면 기본 파이프라인)")
     args = ap.parse_args()
     s = Settings.load()
     s.log_dir.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
                         handlers=[logging.FileHandler(s.log_dir / "voice_terminal.log"), logging.StreamHandler()])
-    asyncio.run(Terminal(s, args.device, args.out, args.thr, args.pipeline).run())
+    asyncio.run(Terminal(s, args.device, args.out, args.thr, args.pipeline, args.wait_voice).run())
 
 
 if __name__ == "__main__":

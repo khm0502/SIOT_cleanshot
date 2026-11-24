@@ -25,7 +25,7 @@ RouteOutput ─▶ Validator.validate ─▶ (오류 있음) 실행 안 함, MSG
    - `allows(device, service)`: 서비스를 `도메인.동작`으로 나눠, 도메인이 `homeassistant`이거나 장치 도메인과 같고, 동작이 `allowed_actions[device.kind]`에 있어야 참이다.
    - `service_for(device, action)`: 규칙 경로가 쓴다. 동작이 허용되면 `f"{device.domain}.{action}"`, 아니면 `None`.
    - 현재 설정: light/fan/heater/aircon/air_purifier/dehumidifier/humidifier는 `turn_on`·`turn_off`, curtain/blind는 `open_cover`·`close_cover`. window/presence/temperature/humidity는 조회만 가능하다. `risky_services`는 비어 있다.
-3. **실행** (`Executor.execute`): `actions`를 순서대로 `ha.call_service(domain, service, {"entity_id": ..., **data.to_ha()})`로 부르고, 이어서 `queries`를 `ha.get_state(entity_id)`로 읽는다. `HAError`가 나도 멈추지 않고 해당 결과에 `error`를 담아 다음 항목을 계속한다. `ExecutionReport.ok`는 모든 결과가 성공일 때만 참이다.
+3. **실행** (`Executor.execute`): `actions`를 장치(entity_id)별로 묶어 장치가 다르면 동시에, 같은 장치 안에서는 원래 순서대로(2026-11-23, 전에는 전부 차례로) `ha.call_service(domain, service, {"entity_id": ..., **data.to_ha()})`로 부르고, 이어서 `queries`를 같은 방식으로 `ha.get_state(entity_id)`로 읽는다. 결과 순서는 입력 순서 그대로다. `HAError`가 나도 멈추지 않고 해당 결과에 `error`를 담아 다음 항목을 계속한다. `ExecutionReport.ok`는 모든 결과가 성공일 때만 참이다.
 4. **응답** (`Responder.render`):
    - `out.speech`가 있으면(LLM·클라우드 경로) 그대로 쓴다.
    - 없으면 결과마다 템플릿 문장을 만들어 공백으로 잇는다. 아무것도 없으면 "완료했어요.".

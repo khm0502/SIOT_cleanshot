@@ -28,7 +28,7 @@
    `response_format`은 schema가 있을 때만, `reasoning`은 `reasoning_effort`를 줬을 때만 들어간다. `extra`로 본문에 옵션을 더할 수 있다(예: P5 웹 모드 `{"plugins": [{"id": "web"}]}`). strict 구조화 출력의 지원 여부는 모델마다 다르다.
    `max_tokens` 기본값이 1500인 이유는, 이 값이 보이지 않는 추론 토큰까지 포함하기 때문이다. gpt-6-luna 검증에서 400으로 두었더니 JSON이 잘렸다(2026-11-06). 쓴 만큼만 과금된다.
 3. 이미지(VLM, P4)는 메시지 content를 목록으로 만들어 `{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,..."}}`로 넣는다. data URL은 router/vision/image.py가 마스킹된 JPEG를 base64로 인코딩해 만든다.
-4. 헤더는 `Authorization: Bearer <키>`, `Content-Type: application/json`, `X-Title: SIOT`이다. 전송 함수 `post(url, headers, body) -> dict`는 기본이 urllib(`timeout` 기본 30초)이며 테스트에서 가짜 전송으로 바꿔 끼운다. HTTP 오류는 `CloudError("OpenRouter HTTP <코드>: <본문 앞 200바이트>")`, 연결 실패·타임아웃은 `CloudError("OpenRouter 연결 실패: …")`이다.
+4. 헤더는 `Authorization: Bearer <키>`, `Content-Type: application/json`, `X-Title: SIOT`이다. 전송 함수 `post(url, headers, body) -> dict`는 기본이 접속을 열어 두고 재사용하는 `KeepAlive`(`http.client`, `timeout` 기본 30초)이며 테스트에서 가짜 전송으로 바꿔 끼운다. P4·P5 가 같은 접속 하나를 쓰고, 서버가 쉬던 접속을 닫았으면 새로 접속해 한 번 다시 보낸다. `warm()` 은 접속을 미리 연다 — Router `POST /warm`(음성 단말이 말 시작에서 보냄)이 부른다 (2026-11-23, 접속 약 0.11초가 말하는 동안 끝남). HTTP 오류는 `CloudError("OpenRouter HTTP <코드>: <본문 앞 200바이트>")`, 연결 실패·타임아웃은 `CloudError("OpenRouter 연결 실패: …")`이다.
 5. 응답에서 `usage`(토큰 수·비용, `usage.include`로 요청)를 `last_usage`에, `choices[0].message.content`를 `last_raw`에 저장한 뒤 원문을 돌려준다. `choices`가 없는 응답이면 `CloudError("OpenRouter 응답 형식 오류: …")`이다. `last_raw`/`last_usage`는 eval/cloud/structured_check.py가 검증·기록에 쓴다.
 6. 사용처는 P4(router/paths/p4_cloud_privacy/factory.py)와 P5(router/paths/p5_cloud_direct/factory.py)이다. P5는 `CloudError`를 `PathRejected("클라우드 LLM 실패: …")`로 바꾼다.
 

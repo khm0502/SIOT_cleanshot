@@ -17,6 +17,7 @@ import numpy as np
 from transformers import WhisperFeatureExtractor, WhisperTokenizer
 
 from router.stt.npu.runtime import npu_session
+from router.stt.npu.speculate import Cancelled
 
 MODEL_DIR = Path(__file__).resolve().parents[3] / "data/npu/whisper_small_q"
 QUALCOMM = MODEL_DIR / "whisper_small_quantized-precompiled_qnn_onnx-w8a16-qualcomm_qcs6490"
@@ -47,13 +48,18 @@ class NpuWhisper:
         return {k: np.full(v["shape"], v["quantization_parameters"]["zero_point"], np.uint8)
                 for k, v in self._dec_in.items() if k.startswith(("k_cache_self", "v_cache_self"))}
 
-    def tokens(self, pcm: bytes) -> list[int]:
+    def tokens(self, pcm: bytes, cancel=None) -> list[int]:
+        """cancel: 부르면 참/거짓을 돌려주는 함수. 참이면 디코더 스텝 사이에서 Cancelled 로 멈춘다 (미리 받아쓰기용)."""
+        if cancel is not None and cancel():
+            raise Cancelled
         enc_names = [o.name for o in self._enc.get_outputs()]
         cross = dict(zip(enc_names, self._enc.run(None, {"input_features": self._features(pcm)})))
         cache, ids = self._self_cache(), list(self._prefix)
         mask = np.zeros((1, 1, 1, _MAX), np.uint16)
         out_names = [o.name for o in self._dec.get_outputs()]
         for n in range(_MAX - 1):
+            if cancel is not None and cancel():
+                raise Cancelled
             mask[..., _MAX - n - 1] = 65535
             feed = {"input_ids": np.array([[ids[n]]], np.int32), "position_ids": np.array([n], np.int32),
                     "attention_mask": mask, **cache, **cross}
@@ -67,5 +73,5 @@ class NpuWhisper:
             ids.append(nxt)
         return ids[len(self._prefix):]
 
-    def transcribe(self, pcm: bytes) -> str:
-        return self._tok.decode(self.tokens(pcm), skip_special_tokens=True).strip()
+    def transcribe(self, pcm: bytes, cancel=None) -> str:
+        return self._tok.decode(self.tokens(pcm, cancel), skip_special_tokens=True).strip()

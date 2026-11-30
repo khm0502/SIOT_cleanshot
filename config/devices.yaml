@@ -9,9 +9,10 @@ devices:
     kind: light
     area: 침실
 
-  # [검증용 가상 장치] HA 조명 그룹 헬퍼 — 멤버는 light.bedroom_bulb 하나.
+  # [검증용 가상 장치] HA 템플릿 조명 헬퍼 — 실제 전구 없이 input_boolean(전원)·input_number(밝기)만 바꾼다.
   # 원룸이라 조명이 하나뿐이어서, 위치 지정 경로를 검증하려고 만든 것.
-  # 실제 거실 조명이 생기면 이 항목과 HA 의 '거실 테스트 조명' 도우미를 삭제한다.
+  # 2026-11-30: 전에는 light.bedroom_bulb 하나만 든 조명 그룹이라 거실·침실 불이 늘 같이 켜지고 꺼졌다 (11/28 현장 시험).
+  # 실제 거실 조명이 생기면 이 항목과 HA 의 '거실 테스트 조명' 도우미(가상 거실 조명 전원·밝기 포함)를 삭제한다.
   - entity_id: light.living_test_light
     name: 거실 불
     kind: light

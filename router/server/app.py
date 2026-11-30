@@ -3,6 +3,7 @@
 상태: 검증됨 — tests/test_server.py
 Assistant 는 동기 코드(HA REST 호출)라 FastAPI 스레드풀에서 돈다. 집 하나에 요청이 겹칠 일이 드물고 장치 상태 경합을 피하려고 한 번에 하나씩 처리한다(lock).
 처리 중 예외가 나도 HA 에는 고정 오류 문구를 돌려준다(요청 로그에는 예외가 남는다, router/app.py).
+돌려주는 speech 는 읽어 줄 문장이라 숫자·단위를 한글로 바꾼다 (2026-11-28, router/common/speakable.py). 요청 로그에는 원래 문장이 남는다.
 GET /health: 살아 있는지 (siot_agent 설정 화면의 연결 확인용).
 GET /status: 지금 처리 중인 요청이 느린 단계(P4 전체, P5 의 클라우드 LLM 호출)에 들어갔는지. 음성 단말이 "잠시만 기다려주세요"를 말할지 정하는 데 쓴다.
   요청은 한 번에 하나씩 처리하므로 '지금 요청'이 하나뿐이다. seq 는 요청마다 1씩 늘어 단말이 자기 요청 이후의 상태인지 가린다.
@@ -21,6 +22,7 @@ from router.app import Assistant
 from router.llm import openrouter
 from router.core.types import PathId
 from router.common.responder import MSG_ERROR
+from router.common.speakable import speakable
 from router.core.types import Request
 from router.server.schemas import ConversationIn, ConversationOut
 
@@ -69,7 +71,7 @@ def create_app(assistant: Assistant, warm: Callable[[], None] = openrouter.warm)
         except Exception as e:
             log.exception("요청 처리 실패: %s", body.text)
             return ConversationOut(speech=MSG_ERROR, ok=False, error=f"{type(e).__name__}: {e}")
-        return ConversationOut(speech=res.speech, continue_conversation=res.continue_conversation, ok=res.ok,
+        return ConversationOut(speech=speakable(res.speech), continue_conversation=res.continue_conversation, ok=res.ok,
                                path=res.path.value if res.path else None, error=res.error)
 
     return app

@@ -8,6 +8,7 @@ HA 는 연결 안 된 장치에도 서비스 호출을 받아 주기 때문에, 
 동시 실행 (2026-11-23): 장치가 여럿이면 장치별 호출(상태 확인 → 서비스 호출)을 동시에 보낸다. 전에는 하나씩 차례로 불러
 "켜져 있는 거 다 꺼줘"처럼 장치가 셋이면 HA 왕복이 여섯 번 줄을 섰다(운영 로그 실행 단계 p90 154 ms).
 같은 장치에 대한 동작은 순서가 중요할 수 있어(켜기 → 밝기) 그 장치 안에서는 원래 순서대로 부른다. 결과 순서도 원래 순서 그대로다.
+기본 밝기 (2026-11-30): 밝기를 말하지 않은 조명 켜기는 100% 로 켠다 (service_data).
 """
 from __future__ import annotations
 
@@ -79,6 +80,18 @@ class ExecutionReport:
         return all(r.ok for r in [*self.actions, *self.queries])
 
 
+DEFAULT_BRIGHTNESS = 100
+
+
+def service_data(a: Action) -> dict:
+    """HA 에 넘길 값. 밝기를 말하지 않은 조명 켜기는 100% 로 켠다 —
+    전구가 마지막 밝기를 기억해서, 낮춰 둔 적이 있으면 1% 로 켜졌다 (2026-11-28 현장 시험)."""
+    data = a.data.to_ha()
+    if a.entity_id.startswith("light.") and a.service.endswith(".turn_on") and "brightness_pct" not in data:
+        data["brightness_pct"] = DEFAULT_BRIGHTNESS
+    return data
+
+
 class Executor:
     def __init__(self, ha: HAClient):
         self._ha = ha
@@ -91,7 +104,7 @@ class Executor:
         except HAError:
             pass  # 상태를 못 읽어도 호출은 해 본다 (호출이 실패하면 거기서 오류가 남는다)
         try:
-            self._ha.call_service(domain, service, {"entity_id": a.entity_id, **a.data.to_ha()})
+            self._ha.call_service(domain, service, {"entity_id": a.entity_id, **service_data(a)})
             return ActionResult(a)
         except HAError as e:
             return ActionResult(a, error=str(e))

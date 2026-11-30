@@ -11,7 +11,7 @@ HA VAD 가 말 시작을 알리면 Router 에 /warm 을 보내 클라우드 접�
 XVF3800 은 2채널로 열리는데 어느 채널이 명령을 잘 받는지 아직 모른다 → 두 채널 모두 웨이크워드를 보고, 감지된 채널을 보낸다.
 녹음은 저장하지 않는다. 로그(data/logs/voice_terminal.log, git 제외)에 감지 점수·채널·받아쓴 문장·응답과 구간별 시각(턴마다 '구간' 한 줄)만 남긴다.
 구간 줄 (2026-11-20 추가): 기준점(웨이크워드 감지, 이어 듣기면 턴 시작)부터의 초 — 네끝(알림 재생 끝) · 연결(HA 파이프라인 시작) · 말시작(HA VAD 가 말 시작으로 판정)
-· 말끝(HA VAD 무음 판정) · 받아씀(STT 끝) · 응답(대화 에이전트 끝) · 음성URL(TTS 단계 끝) · 재생끝(응답 재생 끝). 분석: eval/e2e/terminal_marks.py
+· 말끝(HA VAD 무음 판정) · 받아씀(STT 끝) · 응답(대화 에이전트 끝) · 음성URL(TTS 단계 끝) · 첫소리(응답 음성 첫 소리 준비, 11-28 추가) · 재생끝(응답 재생 끝). 분석: eval/e2e/terminal_marks.py
 실행 (.venv-kws): python -m voice_terminal [--thr 0.95] [--device plughw:0,0] [--out plughw:0,0]
 """
 from __future__ import annotations
@@ -174,6 +174,52 @@ class Terminal:
             log.warning("재생 실패(코드 %s) — %d번째 다시 시도", p.returncode, attempt + 1)
             await asyncio.sleep(0.15)
 
+    async def play_when_ready(self, url: str, before) -> float | None:
+        """응답 음성을 먼저 받아 풀기 시작하고, 첫 소리가 준비되면 before()(대기 소리 끊기)를 부른 뒤 바로 이어 재생한다.
+        2026-11-28 현장 시험: 대기 소리를 먼저 끊고 응답 주소를 받으러 가면, HA 가 그때부터 새 문장을 합성해(0.6~1.0초) 1초쯤 조용했다.
+        첫 소리가 준비된 시각(time.monotonic)을 돌려준다. 받지 못하면 None (그래도 before() 는 부른다)."""
+        dec = await asyncio.create_subprocess_exec("ffmpeg", "-v", "quiet", "-i", url, "-f", "s16le", "-ac", "1", "-ar", str(RATE), "-",
+                                                   stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, start_new_session=True)
+        ap = None
+        try:
+            first = await asyncio.wait_for(dec.stdout.read(CHUNK * 2), 15)
+            ready = time.monotonic() if first else None
+            await before()
+            if not first:
+                return None
+            for attempt in range(3):
+                ap = await asyncio.create_subprocess_exec("aplay", "-q", "-D", self.out, "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1",
+                                                          stdin=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, start_new_session=True)
+                try:
+                    ap.stdin.write(first)
+                    await ap.stdin.drain()
+                    await asyncio.wait_for(ap.wait(), 0.08)  # 장치를 못 열면 바로 끝난다 (Device busy)
+                except asyncio.TimeoutError:
+                    break  # 재생 중
+                except (BrokenPipeError, ConnectionResetError):
+                    await ap.wait()
+                log.warning("응답 재생 시작 실패(코드 %s) — %d번째 다시 시도", ap.returncode, attempt + 1)
+                ap = None
+                await asyncio.sleep(0.15)
+            if ap is None:
+                return ready
+            while chunk := await dec.stdout.read(8192):
+                ap.stdin.write(chunk)
+                await ap.stdin.drain()
+            ap.stdin.close()
+            await ap.wait()
+            return ready
+        except (BrokenPipeError, ConnectionResetError):
+            return None
+        finally:
+            for proc in (dec, ap):
+                if proc is not None and proc.returncode is None:
+                    try:
+                        os.killpg(proc.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                    await proc.wait()
+
     async def wait_wake(self) -> int:
         for m in self.models:
             m.reset()
@@ -271,14 +317,21 @@ class Terminal:
                         log.info("응답: %s (이어 듣기 %s)", speech, res["more"])
                     elif et == "tts-end":
                         url = (data.get("tts_output") or {}).get("url")
-                        for w in waiting:  # 대기 안내가 아직 재생 중이면 끊고 바로 응답을 재생 (2026-11-20)
-                            if not w.done():
-                                w.cancel()
-                                log.info("대기 안내 끊고 응답 재생")
-                        await asyncio.gather(*waiting, return_exceptions=True)
+
+                        async def stop_waiting() -> None:
+                            """대기 소리가 아직 나고 있으면 끊는다 (2026-11-20). 11-28부터는 응답 첫 소리가 준비된 뒤에 부른다."""
+                            for w in waiting:
+                                if not w.done():
+                                    w.cancel()
+                                    log.info("대기 안내 끊고 응답 재생")
+                            await asyncio.gather(*waiting, return_exceptions=True)
                         if url:
-                            await self.play(url=url if url.startswith("http") else self.s.ha_url + url)
+                            ready = await self.play_when_ready(url if url.startswith("http") else self.s.ha_url + url, stop_waiting)
+                            if ready is not None:
+                                marks.setdefault("첫소리", ready - base)
                             mark("재생끝")
+                        else:
+                            await stop_waiting()
                     elif et == "error":
                         log.warning("파이프라인 오류: %s", data)
                         res["more"] = False

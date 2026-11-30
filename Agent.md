@@ -144,7 +144,7 @@ flowchart TD
 - P2 vs P3: 조회 결과로 **결정적으로** 정해지는가, **추론**이 필요한가
 - P3 vs P5: 보내면 안 되는 데이터를 다루는가
 
-**검증용 가상 장치**: 원룸이라 조명이 하나뿐이다. 그래서 HA 조명 그룹 헬퍼 `light.living_test_light`(이름 "거실 테스트 조명", 영역 거실, 멤버는 `light.bedroom_bulb` 하나)를 만들어 "거실 불"을 검증한다. Router 정책은 바꾸지 않고 HA 쪽에만 둔 트릭이다. 실제 거실 조명이 생기면 HA 도우미와 `config/devices.yaml` 항목을 삭제한다.
+**검증용 가상 장치**: 원룸이라 조명이 하나뿐이다. 그래서 HA 템플릿 조명 헬퍼 `light.living_test_light`(이름 "거실 테스트 조명", 영역 거실)를 만들어 "거실 불"을 검증한다. 실제 전구 없이 `input_boolean.virtual_living_light_power`(전원)·`input_number.virtual_living_light_level`(밝기 0~255)만 바꾼다. 2026-11-30 전에는 `light.bedroom_bulb` 하나만 든 조명 그룹이어서 거실·침실 불이 늘 같이 켜지고 꺼졌다. Router 정책은 바꾸지 않고 HA 쪽에만 둔 트릭이다. 실제 거실 조명이 생기면 HA 도우미와 `config/devices.yaml` 항목을 삭제한다.
 
 ---
 

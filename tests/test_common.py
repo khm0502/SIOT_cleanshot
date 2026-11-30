@@ -49,6 +49,14 @@ def test_executor_calls_service_and_reads_state(ha):
     assert ha.states["light.bedroom_bulb"] == "off"
 
 
+def test_light_turn_on_defaults_to_full_brightness(ha):
+    Executor(ha).execute(out(intent="control", actions=[
+        {"service": "light.turn_on", "entity_id": "light.bedroom_bulb"},
+        {"service": "light.turn_on", "entity_id": "light.living_test_light", "data": {"brightness_pct": 30}}]))
+    assert ("light", "turn_on", {"entity_id": "light.bedroom_bulb", "brightness_pct": 100}) in ha.calls
+    assert ("light", "turn_on", {"entity_id": "light.living_test_light", "brightness_pct": 30}) in ha.calls
+
+
 def test_executor_reports_ha_error(ha):
     rep = Executor(ha).execute(out(
         intent="control", actions=[{"service": "light.turn_off", "entity_id": "light.ghost"}]))

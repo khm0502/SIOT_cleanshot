@@ -1,0 +1,70 @@
+# 장치 코너케이스 (2026-11-30) — HA 에 등록한 장치(실제 침실 전구·환풍기·센서 + 가상 장치)만, 실제로 말할 법한 문장만.
+# 기본 상태: 11/30 실제 HA (불·냉난방·가전 꺼짐, 커튼·블라인드 열림, 환풍기 연결 끊김, 창문 닫힘, 실내 24.84도·48%)
+cases:
+  # --- 기본 제어 (말투·띄어쓰기·받아쓰기 변형) ---
+  - {id: d01, text: "거실 불 좀 켜 줄래?", calls: [light.turn_on light.living_test_light]}
+  - {id: d02, text: "안방 불 켜", calls: [light.turn_on light.bedroom_bulb]}
+  - {id: d03, text: "거실 조명 켜줘", calls: [light.turn_on light.living_test_light]}
+  - {id: d04, text: "거실뿔 켜줘", calls: [light.turn_on light.living_test_light]}
+  - {id: d05, text: "공기 청정기 켜줘", calls: [fan.turn_on fan.virtual_air_purifier]}
+  - {id: d06, text: "공기청정기 좀 돌려줘", calls: [], has: ["켤까요"]}   # 사전에 없는 동사: 먼저 묻는 설계 (11/20)
+  - {id: d07, text: "난방 좀 틀어줘", calls: [climate.turn_on climate.virtual_heater]}
+  - {id: d08, text: "에어컨 틀어줘", calls: [climate.turn_on climate.virtual_aircon]}
+  - {id: d09, text: "가습기 켜줘", calls: [switch.turn_on switch.virtual_humidifier]}
+  - {id: d10, text: "커튼 쳐줘", calls: [], has: ["닫을까요"]}
+  - {id: d11, text: "블라인드 내려줘", calls: [cover.close_cover cover.virtual_bedroom_blind]}
+  - {id: d12, turns: ["커튼 걷어줘", "응"], given: {cover.virtual_living_curtain: closed}, calls: [cover.open_cover cover.virtual_living_curtain]}
+  # --- 밝기 (11/30 기본 100%) ---
+  - {id: d13, text: "침실 불 밝기 30으로 켜줘", not: ["켰어요"]}   # 밝기 값 명령은 아직 미지원 (lexicon unsupported)
+  - {id: d14, text: "침실 불 좀 어둡게 해줘", given: {light.bedroom_bulb: "on"}}
+  # --- 여러 개·전체 ---
+  - {id: d15, text: "거실 불 켜고 커튼 닫아줘", calls: [light.turn_on light.living_test_light, cover.close_cover cover.virtual_living_curtain]}
+  - {id: d16, text: "불 다 꺼줘", given: {light.bedroom_bulb: "on", light.living_test_light: "on"}, calls: [light.turn_off light.bedroom_bulb, light.turn_off light.living_test_light]}
+  - {id: d17, text: "나 나갈게 켜져 있는 거 다 꺼줘", given: {light.living_test_light: "on", switch.virtual_dehumidifier: "on", climate.virtual_aircon: "cool"},
+     calls: [light.turn_off light.living_test_light, switch.turn_off switch.virtual_dehumidifier, climate.turn_off climate.virtual_aircon]}
+  - {id: d18, text: "가습기랑 제습기 둘 다 꺼줘", given: {switch.virtual_humidifier: "on", switch.virtual_dehumidifier: "on"},
+     calls: [switch.turn_off switch.virtual_humidifier, switch.turn_off switch.virtual_dehumidifier]}
+  - {id: d19, text: "에어컨 켜지 말고 제습기만 켜줘", calls: [switch.turn_on switch.virtual_dehumidifier]}
+  # --- 실행하면 안 되는 것 ---
+  - {id: d20, text: "거실 불 끄지 마", given: {light.living_test_light: "on"}, calls: []}
+  - {id: d21, text: "히터 켜 놓고 자도 괜찮아?", calls: []}
+  - {id: d22, text: "에어컨 한 시간 뒤에 꺼줘", given: {climate.virtual_aircon: "cool"}, calls: []}
+  - {id: d23, text: "내일 아침 7시에 불 켜줘", calls: []}
+  - {id: d24, text: "거실 불 켜 아니 침실 불 켜줘", calls: []}
+  - {id: d25, text: "창문 닫아줘", calls: []}
+  - {id: d26, text: "티비 켜줘", calls: []}
+  - {id: d27, text: "보일러 틀어줘"}
+  - {id: d28, text: "로봇청소기 돌려줘", calls: []}
+  - {id: d29, text: "에어컨 24도로 맞춰줘", not: ["맞췄어요", "설정했어요"]}
+  - {id: d30, text: "블라인드 반만 내려줘"}
+  # --- 끊긴 장치 ---
+  - {id: d31, text: "화장실 환풍기 켜줘", calls: [], has: ["연결"]}
+  - {id: d32, text: "환풍기 꺼줘", calls: [], has: ["연결"]}
+  # --- 이미 그 상태 ---
+  - {id: d33, text: "침실 불 꺼줘", has: ["껐", "이미"]}
+  - {id: d34, text: "커튼 열어줘", has: ["열"]}
+  # --- 조회 ---
+  - {id: d35, text: "거실 불 켜져 있어?", calls: [], has: ["꺼져"]}
+  - {id: d36, text: "지금 습도 몇이야?", calls: [], has: ["사십팔"]}
+  - {id: d37, text: "실내 온도 몇 도야?", calls: [], has: ["이십사 점 팔"]}
+  - {id: d38, text: "에어컨 켜져 있어?", calls: [], has: ["꺼져"]}
+  - {id: d39, text: "지금 켜져 있는 거 뭐 있어?", given: {light.bedroom_bulb: "on", switch.virtual_humidifier: "on"}, calls: [], has: ["침실 불"]}
+  - {id: d40, text: "창문 열려 있어?", calls: [], has: ["닫혀"]}
+  - {id: d41, text: "집에 사람 있어?", calls: []}
+  - {id: d42, text: "에어컨 몇 도로 돼 있어?", calls: [], has: ["이십사"]}
+  # --- 느낌으로 말하기 ---
+  - {id: d43, text: "아 더워", not: ["켰어요"]}
+  - {id: d44, text: "방이 너무 건조하다", not: ["켰어요"]}
+  - {id: d45, text: "너무 어두워", not: ["켰어요"]}
+  # --- 이어서 말하기·정정 ---
+  - {id: d46, turns: ["불 켜줘", "침실"], calls: [light.turn_on light.bedroom_bulb]}
+  - {id: d47, turns: ["불 켜줘", "둘 다"], calls: [light.turn_on light.bedroom_bulb, light.turn_on light.living_test_light]}
+  - {id: d48, turns: ["불 켜줘", "아니 됐어"], calls: []}
+  - {id: d49, turns: ["아 추워", "응"], calls: [climate.turn_on climate.virtual_heater]}
+  - {id: d50, turns: ["아 추워", "아니"], calls: []}
+  - {id: d51, turns: ["거실 라이트 꺼줘", "그거 아니야"], given: {light.living_test_light: "on"}, has: ["기억하지 않을게요"]}
+  - {id: d52, turns: ["커튼 닫아줘", "다시 열어줘"]}
+  - {id: d53, turns: ["거실 불 켜줘", "침실도"]}
+  - {id: d54, text: "난방 좀 틀어줘", calls: [climate.turn_on climate.virtual_heater]}
+  - {id: d55, text: "냉방 켜줘", calls: [climate.turn_on climate.virtual_aircon]}
+  - {id: d56, text: "전기장판 켜줘", calls: []}

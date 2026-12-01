@@ -31,7 +31,7 @@ ExternalInfoStore([WeatherProvider, AirQualityProvider], data/external_cache.jso
    - `current = temperature_2m, relative_humidity_2m, weather_code, wind_speed_10m`, `hourly = temperature_2m, precipitation_probability`.
    - 오늘 강수확률은 **지금 시각 이후** 시간만의 최댓값이다(지난 새벽 비가 섞여 100% 로 나왔던 문제, 2026-11-06). 내일은 내일 날짜 시간들의 기온 최소·최대, 강수확률 최대.
    - `values`: `temp, humidity, weather(한국어), wind, rain_prob_today_max, tomorrow_min, tomorrow_max, rain_prob_tomorrow_max`.
-   - 요약 형식(숫자는 예시): `현재 바깥 기온 12.3°C, 습도 60%, 흐림, 바람 8km/h. 오늘 남은 시간 최고 강수확률 30%. 내일 기온 8~15°C, 최고 강수확률 20%.`
+   - 요약 형식(숫자는 예시, 2026-11-30 바람은 'km/h' 대신 '시속 …km' — 모델이 한글로 옮기며 '초속'으로 잘못 씀): `현재 바깥 기온 12.3°C, 습도 60%, 흐림, 바람 시속 8km. 오늘 남은 시간 최고 강수확률 30%. 내일 기온 8~15°C, 최고 강수확률 20%.`
 6. **미세먼지** (`AirQualityProvider`, `https://air-quality-api.open-meteo.com/v1/air-quality`):
    - `current = pm10,pm2_5`, `hourly = pm10,pm2_5`. 내일 최댓값을 함께 낸다. 값은 관측소가 아니라 **CAMS 예측 모델 값**이다.
    - 요약 예: `현재 미세먼지(PM10) 95.0㎍/㎥ 나쁨, 초미세먼지(PM2.5) ... (예측 모델 값, 환경부 등급 기준)`.

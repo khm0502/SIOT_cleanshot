@@ -128,3 +128,9 @@ def test_executor_calls_devices_concurrently_and_keeps_order():
     assert took < 0.35  # 차례로 부르면 8 × 0.05 = 0.4초, 동시에 부르면 light.a 두 번 = 0.2초
     a_calls = [c[1] for c in ha.calls if c[2]["entity_id"] == "light.a"]
     assert a_calls == ["turn_off", "turn_on"] and ha.states["light.a"] == "on"
+
+
+def test_ko_datetime_has_year_and_weekday():
+    from datetime import datetime
+    from router.core.clock import ko_datetime
+    assert ko_datetime(datetime(2026, 11, 30, 19, 5)) == "2026년 11월 30일 월요일 오후 7시 5분"

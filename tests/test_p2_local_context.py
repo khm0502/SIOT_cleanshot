@@ -123,3 +123,18 @@ def test_bare_command_asks_instead_of_executing(catalog, given, speech):
 def test_bare_command_with_nothing_on_answers(catalog):
     res = build_assistant(ha=_house(catalog, {})).handle(Request("꺼줘"))
     assert res.path == PathId.P2 and res.speech == "켜져 있는 장치가 없어요."
+
+
+def test_area_only_command_with_no_matching_device_goes_to_cloud(lex, catalog, policy):
+    """2026-12-01 현장 시험: '난방 좀 틀어줘'가 '안방 좀 틀어줘'로 받아써져 "꺼져 있는 장치가 없어요" 라고 단정했다."""
+    import pytest
+    from router.core.errors import PathRejected
+    from router.core.trace import Trace
+    from router.core.types import Request, Utterance
+    from router.context.store import ContextStore
+    from router.ha.memory import InMemoryHAClient
+    from router.paths.p2_local_context.path import LocalContextPath
+    ha = InMemoryHAClient({"light.bedroom_bulb": "on", "cover.virtual_bedroom_blind": "open"})
+    path = LocalContextPath(lex, catalog, policy, ContextStore(ha))
+    with pytest.raises(PathRejected):
+        path.run(Utterance(Request("안방 좀 틀어줘"), "안방 좀 틀어줘"), Trace())

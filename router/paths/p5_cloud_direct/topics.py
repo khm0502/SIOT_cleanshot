@@ -4,6 +4,7 @@
 표현 목록은 config/external.yaml (api_topics, stocks, stock_words, stock_hints, unsupported_external). 띄어쓰기를 무시하고 찾는다.
 웹 검색은 하지 않는다(2026-11-10). API 주제가 없고 unsupported_external 이나 주가 표현(종목 미등록)이 있으면 unsupported —
 P5 는 클라우드 모델을 부르지 않고 고정 문구로 답한다.
+단, judgement_words(사도 돼·오를까 같은 판단·예측 표현, 2026-11-30)가 있으면 unsupported 로 보지 않고 모델에 넘겨 민감 주제로 거부하게 한다.
 """
 from __future__ import annotations
 
@@ -38,4 +39,6 @@ def stock_topics_in(text: str, cfg: dict) -> list[str]:
 
 def unsupported(text: str, cfg: dict) -> bool:
     t = compact(text)
+    if _has(t, cfg.get("judgement_words")):
+        return False
     return _has(t, cfg.get("unsupported_external")) or _has(t, cfg.get("stock_words"))

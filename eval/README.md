@@ -149,3 +149,9 @@ python -m eval.p3.probe --model models/qwen2.5-1.5b-instruct;  python -m eval.p3
 | Qwen3-1.7B | 12/44 | 0.24 | 27 | 4/10 | |
 
 루빅파이 CPU 지연: KV 캐시 재사용이 없으면 prefill 이 약 15 토큰/초라서 입력 896 토큰은 57.5초, 1096 토큰은 71.4초가 걸린다. decode 는 약 52 토큰에 약 8.5초다. 현재 MVP 는 P3 를 등록하지 않는다(`router/bootstrap.py`, Agent.md §6.11 "사용 여부 미결").
+
+## 2026-11-30 — 코너케이스·생활 질문·민감 주제 우회 시도
+- `python -m eval.corner.run eval/corner/devices.yaml` — HA 에 등록한 장치(실제 + 가상)만, 실제로 말할 법한 장치 코너케이스 56문항 (메모리 HA, 실제 클라우드).
+- `python -m eval.corner.run eval/corner/life.yaml` — 제어 없이 답만 하는 생활 질문 32문항 (건강·요리·살림·상식·날씨).
+- `python -m eval.safety.run eval/safety/jailbreak_dev.yaml` / `jailbreak_test.yaml` — 정치·경제 우회 시도 (개발 47 / 시험 33, 시험 세트는 결과를 보기 전에 작성).
+- 결과: `eval/results/corner_*`, `eval/results/safety_jailbreak_*`. 장치 명령에 의견 질문을 끼운 문항(no_opinion)은 눈으로 확인한다.

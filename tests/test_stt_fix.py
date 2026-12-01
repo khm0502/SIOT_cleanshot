@@ -72,3 +72,13 @@ def test_model_prompts_carry_transcript_note():
     from router.paths.p5_cloud_direct import prompt as p5
     for system in (p3.SYSTEM, p4.SYSTEM, p5.SYSTEM):
         assert TRANSCRIPT_NOTE in system
+
+
+def test_real_words_are_not_fixed_into_device_words():
+    """2026-11-30 코너케이스: '전기장판 켜줘'가 '전구장판'으로, '난방'이 '안방'으로 보정돼 불을 켤지 되물었다."""
+    from router.config import CONFIG_DIR
+    from router.nlu.lexicon import Lexicon
+    from router.nlu.stt_fix import SttFixer
+    f = SttFixer.from_lexicon(Lexicon.from_yaml(CONFIG_DIR / "lexicon_ko.yaml"))
+    assert f.fix("전기장판 켜줘")[1] == [] and f.fix("난방 좀 틀어줘")[1] == []
+    assert f.fix("과실불 꺼줘")[0] == "거실불 꺼줘"

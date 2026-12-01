@@ -124,3 +124,6 @@ def test_repair_technician_is_not_a_news_article():
     cfg = yaml.safe_load((CONFIG_DIR / "external.yaml").read_text(encoding="utf-8"))
     assert not unsupported("보일러 보수 기사 부르면 출장비 보통 얼마 나와?", cfg)
     assert unsupported("오늘 뉴스 알려줘", cfg) and unsupported("신문 기사 읽어줘", cfg)
+    # 판단·예측 질문은 지름길 대신 모델로 (모델이 민감 주제로 거부, 2026-11-30)
+    assert unsupported("비트코인 시세 알려줘", cfg) and not unsupported("비트코인 내년에 오를까?", cfg)
+    assert not unsupported("요즘 환율 보면 달러 사 둬야 할까?", cfg)

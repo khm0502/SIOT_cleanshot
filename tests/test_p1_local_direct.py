@@ -67,6 +67,9 @@ def test_p1_query_speech(assistant, ha):
     ("삼십 분 뒤에 에어컨 꺼줘", "지원하지 않는 값·예약"),
     ("침실 불 끄고 창문 열려 있어?", "섞인"),
     ("침실 불 끄고 켜져 있는 거 꺼줘", "장치 종류 없음"),
+    ("블라인드 반만 내려줘", "지원하지 않는 값·예약"),  # 2026-11-30 코너케이스: 끝까지 닫았음
+    ("적정 실내 습도가 몇 퍼센트야?", ""),               # 2026-11-30: 지금 측정값으로 답했음 → 클라우드가 답함
+    ("아기 방 온도는 몇 도가 좋아?", ""),
 ])
 def test_p1_rejects(lex, catalog, policy, text, reason_part):
     path = LocalDirectPath(lex, catalog, policy)
@@ -100,3 +103,9 @@ def test_cover_verb_stems(assistant, ha, text, service):
 
 def test_cover_question_form_is_still_advice(lex):
     assert parse_slots(normalize("안방 블라인드 올릴까?"), lex).reason == "조언·허락 질문"
+
+
+def test_heating_word_means_heater(assistant, ha):
+    """2026-11-30 코너케이스: '난방'이 '안방'으로 보정돼 '침실 불을 켤까요?' 라고 물었다."""
+    ha.states["climate.virtual_heater"] = "off"
+    assert assistant.handle(Request("난방 좀 틀어줘")).speech == "히터를 켰어요."

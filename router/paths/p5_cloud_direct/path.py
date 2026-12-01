@@ -13,7 +13,7 @@ from typing import Callable
 from router.common.validator import Validator
 from router.context.store import ContextStore
 from router.core.catalog import Device
-from router.core.clock import now
+from router.core.clock import ko_datetime, now
 from router.core.errors import CloudError, PathRejected
 from router.core.trace import Trace
 from router.core.types import PathId, Utterance
@@ -45,9 +45,10 @@ class CloudDirectPath:
         self._cfg = ext_cfg or {}
 
     def _context(self, topics: list[str]) -> str:
-        parts = [self._device_list, home_text(self._devices, self._home.current_states(self._devices))]
+        # 지금 날짜·시각은 늘 넣는다 (2026-11-30 생활 질문 점검: "오늘 무슨 요일이야?"에 '2026년 8월 21일 금요일'이라고 지어냄)
+        parts = [f"[지금] {ko_datetime(now())}", self._device_list, home_text(self._devices, self._home.current_states(self._devices))]
         if topics:
-            parts.insert(0, facts_text(self._store.get(topics, now()), now()))
+            parts.insert(1, facts_text(self._store.get(topics, now()), now()))
         return "\n\n".join(parts)
 
     def run(self, utt: Utterance, trace: Trace) -> RouteOutput:

@@ -52,7 +52,7 @@ class WeatherProvider(_Base):
                   "wind": c["wind_speed_10m"], "rain_prob_today_max": rain_today,
                   "tomorrow_min": min(tm["temperature_2m"] or [None]), "tomorrow_max": max(tm["temperature_2m"] or [None]),
                   "rain_prob_tomorrow_max": max(tm["precipitation_probability"] or [0])}
-        summary = (f"현재 바깥 기온 {values['temp']}°C, 습도 {values['humidity']}%, {values['weather']}, 바람 {values['wind']}km/h. "
+        summary = (f"현재 바깥 기온 {values['temp']}°C, 습도 {values['humidity']}%, {values['weather']}, 바람 시속 {values['wind']}km. "
                    f"오늘 남은 시간 최고 강수확률 {rain_today}%. 내일 기온 {values['tomorrow_min']}~{values['tomorrow_max']}°C, "
                    f"최고 강수확률 {values['rain_prob_tomorrow_max']}%.")
         return self._fact(self.topic, summary, values, WEATHER_URL, d, now)

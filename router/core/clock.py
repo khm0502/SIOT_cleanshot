@@ -25,3 +25,9 @@ def local(iso: str) -> datetime:
 def ko_time(t: datetime) -> str:
     ampm = "오전" if t.hour < 12 else "오후"
     return f"{t.month}월 {t.day}일 {ampm} {t.hour % 12 or 12}시 {t.minute}분"
+
+
+def ko_datetime(t: datetime) -> str:
+    """'2026년 11월 30일 월요일 오후 7시 35분' — 클라우드 모델이 날짜·요일을 지어내지 않게 (2026-11-30)."""
+    ampm = "오전" if t.hour < 12 else "오후"
+    return f"{t.year}년 {t.month}월 {t.day}일 {'월화수목금토일'[t.weekday()]}요일 {ampm} {t.hour % 12 or 12}시 {t.minute}분"

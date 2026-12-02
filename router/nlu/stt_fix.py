@@ -21,6 +21,7 @@ class SttFixer:
     def __init__(self, vocab: list[str], keep: list[str] = ()):
         self._vocab = sorted({w for w in vocab if len(w) >= 2 and " " not in w})
         self._keep = tuple(sorted({w for w in keep if len(w) >= 2}))
+        self._memo: dict[str, tuple[str, str] | None] = {}  # 어절 → 결과. P1·P2 가 같은 문장을 각각 보정해서 (2026-12-01)
 
     @classmethod
     def from_lexicon(cls, lex: Lexicon, extra: tuple[str, ...] = ("집안",)) -> "SttFixer":
@@ -32,6 +33,13 @@ class SttFixer:
         return 1 if len(word) <= 3 else 2
 
     def _fix_token(self, tok: str) -> tuple[str, str] | None:
+        if tok not in self._memo:
+            if len(self._memo) > 5000:
+                self._memo.clear()
+            self._memo[tok] = self._fix_token_uncached(tok)
+        return self._memo[tok]
+
+    def _fix_token_uncached(self, tok: str) -> tuple[str, str] | None:
         if any(w in tok for w in self._vocab) or tok.startswith(self._keep):
             return None
         best: dict[str, int] = {}

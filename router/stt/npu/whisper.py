@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 from transformers import WhisperFeatureExtractor, WhisperTokenizer
 
+from router.stt.npu.mel import LogMel
 from router.stt.npu.runtime import npu_session
 from router.stt.npu.speculate import Cancelled
 
@@ -32,6 +33,7 @@ class NpuWhisper:
         self._enc = npu_session(bundle / "encoder.onnx")
         self._dec = npu_session(bundle / "decoder.onnx")
         self._fe = WhisperFeatureExtractor.from_pretrained(model_dir / "hf")
+        self._mel = LogMel(self._fe.mel_filters)  # HF 와 같은 결과를 약 7ms 에 (HF 는 약 80ms, router/stt/npu/mel.py)
         self._tok = WhisperTokenizer.from_pretrained(model_dir / "hf")
         t = self._tok.convert_tokens_to_ids
         self._eot = self._tok.eos_token_id
@@ -40,7 +42,7 @@ class NpuWhisper:
 
     def _features(self, pcm: bytes) -> np.ndarray:
         audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
-        mel = self._fe(audio[:16000 * 30], sampling_rate=16000, return_tensors="np")["input_features"]
+        mel = self._mel(audio[:16000 * 30])
         q = np.round(mel / self._in_q["scale"]) + self._in_q["zero_point"]
         return np.clip(q, 0, 65535).astype(np.uint16)
 

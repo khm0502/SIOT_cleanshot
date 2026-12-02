@@ -138,3 +138,34 @@ def test_area_only_command_with_no_matching_device_goes_to_cloud(lex, catalog, p
     path = LocalContextPath(lex, catalog, policy, ContextStore(ha))
     with pytest.raises(PathRejected):
         path.run(Utterance(Request("안방 좀 틀어줘"), "안방 좀 틀어줘"), Trace())
+
+
+def test_context_store_reads_states_in_one_call_and_falls_back():
+    """HTTP 클라이언트처럼 get_states 가 있으면 한 번에 읽고(2026-12-01), 실패하면 하나씩 다시 읽는다. unavailable 은 None."""
+    from router.context.store import ContextStore
+    from router.core.catalog import Device
+    from router.core.errors import HAError
+    from router.ha.memory import InMemoryHAClient
+
+    devs = [Device("light.a", "a", "light", "거실"), Device("light.b", "b", "light", "침실"), Device("light.c", "c", "light", "침실")]
+
+    class Bulk(InMemoryHAClient):
+        bulk_calls = 0
+        fail = False
+
+        def get_states(self, ids):
+            Bulk.bulk_calls += 1
+            if self.fail:
+                raise HAError("x")
+            return {i: {"state": self.states[i]} for i in ids if i in self.states}
+
+        def get_state(self, entity_id):
+            if not self.fail:
+                raise AssertionError("하나씩 읽으면 안 됨")
+            return super().get_state(entity_id)
+
+    ha = Bulk({"light.a": "on", "light.b": "unavailable"})
+    assert ContextStore(ha).current_states(devs) == {"light.a": "on", "light.b": None, "light.c": None}
+    assert Bulk.bulk_calls == 1
+    ha.fail = True
+    assert ContextStore(ha).current_states(devs) == {"light.a": "on", "light.b": None, "light.c": None}

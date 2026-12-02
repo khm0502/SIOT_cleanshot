@@ -22,7 +22,19 @@ class ContextStore:
             s = self._ha.get_state(entity_id).get("state")
         except HAError:
             return None
-        return None if s in _UNKNOWN else s
+        return self._clean(s)
 
     def current_states(self, devices: list[Device]) -> dict[str, str | None]:
+        bulk = getattr(self._ha, "get_states", None)  # HTTP 클라이언트: 한 번에 읽기 (P2·P5 문맥, 2026-12-01)
+        if bulk is not None:
+            try:
+                got = bulk([d.entity_id for d in devices])
+            except HAError:
+                got = None  # 한 번에 읽기 실패 → 하나씩 다시 (장치별 실패는 None)
+            if got is not None:
+                return {d.entity_id: self._clean((got.get(d.entity_id) or {}).get("state")) for d in devices}
         return {d.entity_id: self._state(d.entity_id) for d in devices}
+
+    @staticmethod
+    def _clean(s: str | None) -> str | None:
+        return None if s in _UNKNOWN else s

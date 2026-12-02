@@ -13,7 +13,7 @@
 
 ## 동작 원리 — NPU Whisper (`npu/whisper.py`, `NpuWhisper`)
 ```
-PCM int16 16kHz ─▶ float32(/32768) ─▶ 앞 30초만 ─▶ WhisperFeatureExtractor: log-mel [1,80,3000]
+PCM int16 16kHz ─▶ float32(/32768) ─▶ 앞 30초만 ─▶ LogMel(npu/mel.py, HF 와 같은 값): log-mel [1,80,3000]
   ─▶ 양자화 uint16 ─▶ 인코더(NPU) ─▶ 교차 KV 캐시 24개 (k/v × 12층, uint8)
   ─▶ 디코더(NPU) 1토큰씩 반복: [input_id, position, mask, 자기 KV, 교차 KV] ─▶ logits uint16 → argmax
   ─▶ EOT 까지 토큰 모음 ─▶ WhisperTokenizer.decode ─▶ 텍스트
@@ -24,7 +24,8 @@ PCM int16 16kHz ─▶ float32(/32768) ─▶ 앞 30초만 ─▶ WhisperFeature
 2. **시작 토큰 고정**: `_prefix = [<|startoftranscript|>, <|ko|>, <|transcribe|>, <|notimestamps|>]`. 모델이 언어를 고르지 않게 하고, 타임스탬프 없이 받아 적게 한다.
    초기 프롬프트가 있으면 앞에 `<|startofprev|>` + `" " + 프롬프트` 토큰을 붙인다. 단 프롬프트 토큰도 디코더를 한 번씩 돌리므로 토큰 수만큼 지연이 는다(독스트링 약 25ms/토큰, Agent.md 실측 약 35ms/토큰). 실서비스는 프롬프트 없이 돈다.
 3. **특징 추출** (`_features`): 16bit PCM 을 `int16 → float32 / 32768.0` 로 [-1, 1] 범위로 바꾸고, 앞 `16000 × 30` 샘플(30초)만 남긴다.
-   `WhisperFeatureExtractor` 가 30초 고정 길이로 채워 log-mel `[1, 80, 3000]`(80 mel 대역 × 10ms 프레임 3000개)을 만든다.
+   30초 고정 길이로 채운 log-mel `[1, 80, 3000]`(80 mel 대역 × 10ms 프레임 3000개)을 만든다. 2026-12-01부터 `npu/mel.py`의 `LogMel`이 만든다:
+   `WhisperFeatureExtractor`와 비트까지 같은 값이지만, 프레임을 한 번에 FFT 하고 말소리 뒤 0만 있는 프레임은 계산하지 않아 약 80ms → 7ms(`tests/test_stt_mel.py`, .venv-npu).
    그다음 인코더 입력 양자화: `q = round(mel / scale) + zero_point` 를 0~65535 로 잘라 `uint16` 으로 만든다(qat_v2 묶음 값: scale ≈ 4.66e-5, zero_point 32172).
 4. **인코더(NPU 1회)**: 출력은 디코더가 쓸 **교차 어텐션 KV 캐시** 24개(`k_cache_cross_0..11`, `v_cache_cross_0..11`)다.
    metadata 기준 모양은 k `[12, 1, 64, 1500]`, v `[12, 1, 1500, 64]`(12 헤드 × 64 차원 × 오디오 위치 1500), dtype `uint8`.

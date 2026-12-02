@@ -17,7 +17,8 @@ import urllib.request
 
 from router.common.executor import UNAVAILABLE, ActionResult, ExecutionReport, QueryResult
 from router.common.policy import Policy
-from router.common.responder import MSG_ERROR, MSG_INVALID, MSG_NO_PATH, MSG_REJECTED, Responder, _STATE_TEXT
+from router.common.responder import MSG_ERROR, MSG_INVALID, MSG_NO_PATH, MSG_REJECTED, Responder, _STATE_TEXT, _VALUE_TEXT
+from router.common.speakable import speakable
 from router.config import Settings
 from router.core.catalog import Catalog
 from router.schemas import RouteOutput
@@ -28,11 +29,15 @@ log = logging.getLogger("siot.tts_warm")
 
 def fixed() -> list[str]:
     """경로와 상관없이 글자가 정해진 문구 (민감 주제 거부·상담 안내·API 없는 외부 정보 포함)."""
-    from router.app import MSG_RETRY
+    from router.app import MSG_FORGOT, MSG_RETRY
+    from router.common.responder import MSG_CONFIRM
     from router.common.safety import HELP_REPLY, SENSITIVE_REPLY
+    from router.dialog.followup import MSG_CANCELLED
     from router.external.factory import load_external_config
+    from router.paths.p2_local_context.planner import _NONE_TEXT
     return [MSG_REJECTED, MSG_INVALID, MSG_NO_PATH, MSG_ERROR, MSG_RETRY, "완료했어요.", SENSITIVE_REPLY, HELP_REPLY,
-            load_external_config().get("unsupported_reply") or "그 정보는 지금 확인할 수 없어요."]
+            load_external_config().get("unsupported_reply") or "그 정보는 지금 확인할 수 없어요.",
+            MSG_FORGOT, MSG_CANCELLED, MSG_CONFIRM, *_NONE_TEXT.values()]  # 2026-12-01 추가: 로그에서 자주 나온 P2·캐시·되묻기 문구
 
 
 def sentences(catalog: Catalog, policy: Policy) -> list[str]:
@@ -50,7 +55,32 @@ def sentences(catalog: Catalog, policy: Policy) -> list[str]:
         q = Query(entity_id=d.entity_id)
         for state in [*_STATE_TEXT.get(d.kind, {}), "unavailable"]:
             out.append(say(ExecutionReport(queries=[QueryResult(q, state=state)])))
-    return list(dict.fromkeys(out + fixed()))
+    out += group_sentences(catalog, policy, say)
+    # HA 가 받는 글자는 speakable 을 거친 문장이다 (router/server/app.py) — 그 글자로 합성해야 캐시에 적중한다
+    return list(dict.fromkeys(speakable(t) for t in out + fixed()))
+
+
+def group_sentences(catalog: Catalog, policy: Policy, say) -> list[str]:
+    """같은 종류 장치를 한꺼번에 다루는 P2 문장 (2026-12-01): '불 다 꺼줘'의 결과와 '불 켜줘'의 되묻기.
+    11/20~12/1 로그에서 '침실 불을 껐어요. 거실 불을 껐어요.'(47회), '침실 불, 거실 불이 켜져 있어요. 모두 끌까요?'(20회)가
+    미리 합성되지 않아 매번 새로 합성했다. 장치 순서는 P2 와 같은 장치 목록 순서."""
+    from router.paths.p2_local_context.parser import ContextRequest
+    from router.paths.p2_local_context.planner import question
+    out: list[str] = []
+    kinds: dict[str, list] = {}
+    for d in catalog:
+        kinds.setdefault(d.kind, []).append(d)
+    for kind, devs in kinds.items():
+        if len(devs) < 2:
+            continue
+        for act in sorted(policy.allowed_actions.get(kind, ())):
+            acts = [Action(service=f"{d.domain}.{act}", entity_id=d.entity_id) for d in devs]
+            out.append(say(ExecutionReport(actions=[ActionResult(a) for a in acts])))
+            try:
+                out.append(question(ContextRequest(action=act, kind=kind), devs))
+            except KeyError:  # P2 가 묻지 않는 동작
+                pass
+    return out
 
 
 def _synthesize(s: Settings, text: str) -> None:
@@ -89,5 +119,45 @@ def warm(s: Settings, texts: list[str]) -> dict:
 
 def start_background(catalog: Catalog, policy: Policy, s: Settings) -> threading.Thread:
     th = threading.Thread(target=warm, args=(s, sentences(catalog, policy)), name="tts-warm", daemon=True)
+    th.start()
+    return th
+
+
+def value_sentences(catalog: Catalog, states: dict[str, dict]) -> list[str]:
+    """지금 센서 값으로 만든 조회 응답 ('실내 온도는 이십오 점 이 도예요.') — 값이 바뀌어 미리 만들 수 없는 문장."""
+    r = Responder(catalog)
+    empty = RouteOutput(handoff="none", intent="answer", speech="-").model_copy(update={"speech": None})  # sentences() 와 같은 방식
+    out = []
+    for d in catalog:
+        st = states.get(d.entity_id)
+        if d.kind in _VALUE_TEXT and st:
+            q = QueryResult(Query(entity_id=d.entity_id), state=st.get("state"))
+            out.append(speakable(r.render(empty, ExecutionReport(queries=[q]))))
+    return out
+
+
+def watch_values(catalog: Catalog, s: Settings, interval: float = 20.0, stop: threading.Event | None = None) -> None:
+    """센서 값 조회 응답을 값이 바뀔 때마다 미리 합성한다 (2026-12-01).
+    '지금 실내 온도 몇 도야?'(데모 4번)는 숫자가 들어가 시작 때 미리 만들 수 없어 매번 새로 합성했다(첫 소리 약 0.6초 → 저장된 문장 0.08초).
+    20초마다 온도·습도를 읽어(한 번에 읽기 약 3ms) 처음 보는 문장만 합성한다. 값은 몇 분에 한 번 바뀌어 합성(약 0.4초)도 그만큼만 한다."""
+    from router.ha.client import HttpHAClient
+    ha, done = HttpHAClient(s.ha_url, s.ha_token), set()
+    ids = [d.entity_id for d in catalog if d.kind in _VALUE_TEXT]
+    stop = stop or threading.Event()
+    while not stop.is_set():
+        try:
+            for text in value_sentences(catalog, ha.get_states(ids)):
+                if text not in done:
+                    _synthesize(s, text)
+                    done.add(text)
+            if len(done) > 2000:
+                done.clear()
+        except Exception as e:  # HA 가 잠시 꺼져 있어도 다음 주기에 다시
+            log.debug("센서 응답 미리 합성 건너뜀: %r", e)
+        stop.wait(interval)
+
+
+def start_value_watch(catalog: Catalog, s: Settings) -> threading.Thread:
+    th = threading.Thread(target=watch_values, args=(catalog, s), name="tts-values", daemon=True)
     th.start()
     return th

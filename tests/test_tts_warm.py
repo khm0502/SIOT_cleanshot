@@ -27,3 +27,37 @@ def test_fixed_replies_included_and_no_duplicates():
     texts = sentences(CAT, POL)
     assert len(texts) == len(set(texts))
     assert MSG_REJECTED in texts and SENSITIVE_REPLY in texts
+
+
+def test_warmed_text_is_what_ha_receives():
+    """서버는 speakable 을 거친 문장을 HA 에 준다 → 미리 합성도 그 글자로 (2026-12-01: 상담 안내의 '109'가 캐시에 안 맞았음)."""
+    from router.common.speakable import speakable
+    texts = sentences(CAT, POL)
+    assert all(speakable(t) == t for t in texts)
+    assert any("일공구" in t for t in texts)
+
+
+def test_group_and_p2_phrases_warmed():
+    """로그에서 자주 나온 P2 문장: 불 두 개를 한꺼번에 끄고 켠 결과, 되묻기, 대상 없음 안내, 캐시 정정."""
+    from router.app import MSG_FORGOT
+    texts = set(sentences(CAT, POL))
+    lights = [d for d in CAT if d.kind == "light"]
+    assert len(lights) >= 2
+    r = Responder(CAT)
+    acts = [Action(service="light.turn_off", entity_id=d.entity_id) for d in lights]
+    out = RouteOutput(handoff="none", intent="control", actions=acts)
+    assert r.render(out, ExecutionReport(actions=[ActionResult(a) for a in acts])) in texts
+    assert any(t.endswith("모두 끌까요?") for t in texts) and any(t.endswith("모두 켤까요?") for t in texts)
+    assert {"켜져 있는 장치가 없어요.", "꺼져 있는 장치가 없어요.", MSG_FORGOT} <= texts
+
+
+def test_value_sentences_match_query_reply():
+    from router.common.executor import QueryResult
+    from router.common.speakable import speakable
+    from router.common.tts_warm import value_sentences
+    from router.schemas.action import Query
+    temp = next(d for d in CAT if d.kind == "temperature")
+    got = value_sentences(CAT, {temp.entity_id: {"state": "25.22"}})
+    out = RouteOutput(handoff="none", intent="query", queries=[Query(entity_id=temp.entity_id)])
+    want = speakable(Responder(CAT).render(out, ExecutionReport(queries=[QueryResult(Query(entity_id=temp.entity_id), state="25.22")])))
+    assert got == [want] == ["실내 온도는 이십오 점 이 도예요."]

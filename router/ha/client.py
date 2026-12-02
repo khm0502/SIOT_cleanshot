@@ -47,5 +47,11 @@ class HttpHAClient:
     def get_state(self, entity_id: str) -> dict:
         return self._request("GET", f"/api/states/{entity_id}")
 
+    def get_states(self, entity_ids: list[str]) -> dict[str, dict]:
+        """여러 장치 상태를 한 번에 (GET /api/states). 2026-12-01 측정: 장치 14개를 하나씩 읽으면 40~54ms, 한 번에 2~4ms.
+        HA 에 없는 엔티티는 결과에서 빠진다."""
+        want = set(entity_ids)
+        return {s["entity_id"]: s for s in self._request("GET", "/api/states") or [] if s.get("entity_id") in want}
+
     def call_service(self, domain: str, service: str, data: dict) -> None:
         self._request("POST", f"/api/services/{domain}/{service}", data)

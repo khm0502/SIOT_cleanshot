@@ -13,7 +13,7 @@ import uvicorn
 
 from router.bootstrap import build_assistant
 from router.common.policy import Policy
-from router.common.tts_warm import start_background
+from router.common.tts_warm import start_background, start_value_watch
 from router.config import CONFIG_DIR, Settings
 from router.core.catalog import Catalog
 from router.server.app import create_app
@@ -26,7 +26,9 @@ def main() -> None:
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO)
     # 템플릿 응답 문장을 HA TTS 캐시에 미리 넣어 둔다 (첫 소리 0.61 → 0.08초, router/common/tts_warm.py)
-    start_background(Catalog.from_yaml(CONFIG_DIR / "devices.yaml"), Policy.from_yaml(CONFIG_DIR / "policy.yaml"), Settings.load())
+    catalog, settings = Catalog.from_yaml(CONFIG_DIR / "devices.yaml"), Settings.load()
+    start_background(catalog, Policy.from_yaml(CONFIG_DIR / "policy.yaml"), settings)
+    start_value_watch(catalog, settings)  # 온도·습도 조회 응답은 값이 바뀔 때마다 (2026-12-01)
     uvicorn.run(create_app(build_assistant()), host=args.host, port=args.port, log_level="info")
 
 

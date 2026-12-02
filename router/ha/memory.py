@@ -22,6 +22,10 @@ class InMemoryHAClient:
             raise HAError(f"엔티티 없음: {entity_id}")
         return {"entity_id": entity_id, "state": self.states[entity_id], "attributes": {}}
 
+    def get_states(self, entity_ids: list[str]) -> dict[str, dict]:
+        """HttpHAClient.get_states 와 같은 꼴 (없는 엔티티는 빠짐). get_state 를 거쳐 하위 클래스가 붙인 속성도 같이 온다."""
+        return {e: self.get_state(e) for e in entity_ids if e in self.states}
+
     def call_service(self, domain: str, service: str, data: dict) -> None:
         self.calls.append((domain, service, data))
         entity_id = data.get("entity_id")

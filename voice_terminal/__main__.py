@@ -154,10 +154,17 @@ class Terminal:
             self.q.get_nowait()
 
     async def play(self, pcm: bytes | None = None, url: str | None = None) -> None:
-        src = ["-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "pipe:0"] if pcm else ["-i", url]
-        cmd = f"ffmpeg -v quiet {' '.join(src)} -f wav - 2>/dev/null | aplay -q -D {self.out}"
+        # PCM(알림 '네'·대기 소리·삐 소리)은 aplay 로 바로 재생한다 (2026-12-01). 전에는 셸 → ffmpeg(wav 로 감싸기) → aplay 를
+        # 거쳐 매번 0.08~0.3초가 더 들었다 (무음 0.32초 재생: 0.46~0.69초 → 0.38초). 응답 재생(play_when_ready)과 같은 방식.
+        if pcm:
+            argv = ["aplay", "-q", "-D", self.out, "-t", "raw", "-f", "S16_LE", "-r", str(RATE), "-c", "1"]
+            spawn = lambda: asyncio.create_subprocess_exec(*argv, stdin=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+                                                           start_new_session=True)
+        else:
+            cmd = f"ffmpeg -v quiet -i {url} -f wav - 2>/dev/null | aplay -q -D {self.out}"
+            spawn = lambda: asyncio.create_subprocess_shell(cmd, start_new_session=True)
         for attempt in range(3):
-            p = await asyncio.create_subprocess_shell(cmd, stdin=asyncio.subprocess.PIPE if pcm else None, start_new_session=True)
+            p = await spawn()
             try:
                 await p.communicate(pcm)
             except asyncio.CancelledError:  # 재생 중단(대기 안내를 응답이 오면 끊을 때): ffmpeg·aplay 를 함께 멈춘다

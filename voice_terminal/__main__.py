@@ -35,6 +35,8 @@ from router.config import ROOT, Settings
 
 RATE, CH, CHUNK = 16000, 2, 1280  # 80 ms
 MAX_LISTEN = 12.0  # 명령 최대 길이(초). HA VAD 가 말 끝을 못 잡아도 여기서 끊는다.
+FOLLOW_LISTEN = 4.0  # 되묻기 뒤 턴: 이때까지 HA 가 말 시작을 못 잡으면 들어온 소리를 그대로 받아쓰게 보낸다 (2026-12-02)
+FOLLOW_GRACE = 1.5   # 그 시점에 소리가 크면(말하는 중일 수 있음) HA 가 말 시작을 판정하도록 이만큼 더 기다린다
 KWS = ROOT / "data" / "kws"
 log = logging.getLogger("voice_terminal")
 
@@ -51,6 +53,7 @@ def beep(freq: float = 880, sec: float = 0.15) -> bytes:
 
 VOICE_DIR = ROOT / "data" / "voice_terminal"  # 미리 합성해 둔 안내 음성 (16 kHz mono s16, git 제외)
 ACK_TEXT, WAIT_TEXT = "네", "잠시만 기다려주세요."
+NO_SPEECH_TEXT = "음성이 감지되지 않았어요."  # 2026-12-02: 웨이크워드 뒤 말이 없으면 (STT 가 빈 글자 → HA 'stt-no-text-recognized')
 WAIT_PULSE_MAX = 40.0  # 대기 소리 최대 길이(초). 응답·오류가 오면 그 전에 끊는다 (클라우드 시간 제한 30초보다 길게)
 
 
@@ -138,6 +141,7 @@ class Terminal:
         self.q: asyncio.Queue[np.ndarray] = asyncio.Queue(maxsize=400)
         self.ack = cached_voice(s, ACK_TEXT, "ack_ne")
         self.wait = cached_voice(s, WAIT_TEXT, "wait") if wait_voice else wait_pulse()
+        self.no_speech = cached_voice(s, NO_SPEECH_TEXT, "no_speech")
 
     async def mic(self) -> None:
         proc = await asyncio.create_subprocess_exec("arecord", "-q", "-D", self.device, "-f", "S16_LE", "-r", str(RATE),
@@ -285,20 +289,50 @@ class Terminal:
 
             watcher: asyncio.Task | None = None
 
+            speech_started = asyncio.Event()
+            first_turn = conversation_id is None
+
             async def send() -> None:
+                # 되묻기 뒤 짧은 "응"은 HA 말 시작 기준(누적 0.3초)을 못 넘어 MAX_LISTEN(12초)을 다 기다렸다 (12/01 3회·12/02 1회, 받아쓰기는 매번 '응').
+                # 그 턴은 FOLLOW_LISTEN 까지 말 시작이 없으면 끝 신호를 보낸다. 말 시작이 잡혔으면(긴 대답) 그대로 HA 말 끝까지 듣는다.
+                # 소리 크기로 단말이 직접 판정하는 방법도 시험했으나, piper "응"의 말소리 구간이 0.1초 남짓이라 잡음 튐과 구분되지 않아 접었다.
+                # 4초 직전에 말을 시작하면 HA 가 말 시작(0.3초 필요)을 잡기 전에 끊길 수 있다 → 마지막 0.24초 중 한 조각이라도 이 턴의 조용한 구간보다
+                # 확실히 크면 FOLLOW_GRACE 까지 미룬다. 잡음을 말로 잘못 봐도 조금 늦어질 뿐이다.
+                levels: list[float] = []
                 while not stt_done.is_set() and time.monotonic() - t0 < MAX_LISTEN:
+                    el = time.monotonic() - t0
+                    if not first_turn and not speech_started.is_set() and el >= FOLLOW_LISTEN:
+                        thr = max(1000.0, 4 * float(np.percentile(levels, 20))) if len(levels) > 8 else float("inf")
+                        loud = any(v > thr for v in levels[-3:])
+                        if not loud or el >= FOLLOW_LISTEN + FOLLOW_GRACE:
+                            log.info("되묻기 뒤 %.1f초 동안 말 시작 판정 없음 — 들어온 소리로 받아쓰기", el)
+                            break
                     try:
                         a = await asyncio.wait_for(self.q.get(), 0.5)
                     except asyncio.TimeoutError:
                         continue
-                    await ws.send(bytes([handler]) + a[:, ch].tobytes())
+                    x = a[:, ch]
+                    levels.append(float(np.sqrt(np.mean(x.astype(np.float32) ** 2))))
+                    await ws.send(bytes([handler]) + x.tobytes())
+                if first_turn and not speech_started.is_set() and not stt_done.is_set():
+                    # 말소리 없음 (2026-12-02): 웨이크워드 뒤 MAX_LISTEN 동안 HA VAD 가 말 시작을 못 잡았으면 받아쓰지 않고 끝낸다.
+                    # 그대로 보내면 Whisper 가 잡음을 '감사합니다'·'박준영 박준영…'으로 지어내 "천만에요" 등으로 답했다.
+                    # 첫 턴만: 되묻기 뒤 짧은 "응"은 HA 말 시작 기준(0.3초)을 못 넘는 일이 잦아 그대로 받아쓴다.
+                    res["no_speech"] = True
+                    await ws.close()
+                    return
                 await ws.send(bytes([handler]))  # 스트림 끝
 
-            sender = asyncio.create_task(send())
             res: dict = {"cid": conversation_id, "more": False}
+            sender = asyncio.create_task(send())
             try:
                 while True:
-                    ev = json.loads(await asyncio.wait_for(ws.recv(), MAX_LISTEN + 20))
+                    try:
+                        ev = json.loads(await asyncio.wait_for(ws.recv(), MAX_LISTEN + 20))
+                    except websockets.ConnectionClosed:
+                        if res.get("no_speech"):
+                            break
+                        raise
                     if ev.get("type") != "event":
                         continue
                     et, data = ev["event"]["type"], ev["event"].get("data") or {}
@@ -307,6 +341,7 @@ class Terminal:
                     if key:
                         mark(key)
                     if et == "stt-vad-start":
+                        speech_started.set()
                         waiting_warm = asyncio.create_task(asyncio.to_thread(router_warm))  # noqa: F841 (참조 유지)
                     elif et == "stt-vad-end":
                         stt_done.set()
@@ -342,10 +377,14 @@ class Terminal:
                     elif et == "error":
                         log.warning("파이프라인 오류: %s", data)
                         res["more"] = False
+                        if data.get("code") == "stt-no-text-recognized":  # 말소리 없음 → 조용히 끝내지 않고 알려 준다
+                            await self.play(pcm=self.no_speech)
                         break
                     elif et == "run-end":
                         break
             finally:
+                if res.get("no_speech"):
+                    log.info("말소리 없음 — 받아쓰지 않고 끝냄")
                 log.info("구간 %s", " ".join(f"{k}={v:.2f}" for k, v in marks.items()))
                 stt_done.set()
                 sender.cancel()
@@ -354,6 +393,8 @@ class Terminal:
                 for w in waiting:  # 응답 없이 끝나도(오류·시간 초과) 대기 소리는 반드시 멈춘다
                     w.cancel()
                 await asyncio.gather(*waiting, return_exceptions=True)
+            if res.get("no_speech"):
+                await self.play(pcm=self.no_speech)
             return res["cid"], res["more"]
 
     async def run(self) -> None:

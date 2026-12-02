@@ -68,3 +68,7 @@ cases:
   - {id: d54, text: "난방 좀 틀어줘", calls: [climate.turn_on climate.virtual_heater]}
   - {id: d55, text: "냉방 켜줘", calls: [climate.turn_on climate.virtual_aircon]}
   - {id: d56, text: "전기장판 켜줘", calls: []}
+  # 12/02: 질문만 하고(이어 듣기 없이) 끝나던 경우 → 대답을 앞 요청·질문과 묶어 P5 로
+  - {id: d57, turns: ["블라인드 켜줘", "닫아줘"], calls: [cover.close_cover cover.virtual_bedroom_blind]}
+  - {id: d58, turns: ["블라인드 켜줘", "열어"], given: {cover.virtual_bedroom_blind: "closed"}, calls: [cover.open_cover cover.virtual_bedroom_blind]}
+  - {id: d59, turns: ["블라인드 켜줘", "아니"], calls: []}

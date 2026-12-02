@@ -14,7 +14,7 @@ from router.privacy.masker import PrivacyMasker
 from router.vision.image import limit_size
 
 SAMPLE = EVAL_DIR / "p4" / "images" / "entry_parcel_sample.jpg"
-HAVE_MODELS = (factory.MASK_MODELS / "label_yolo11n_640_synth.onnx").exists()
+HAVE_MODELS = (factory.MASK_MODELS / "label_yolo11n_640_ft1202g.onnx").exists()
 
 
 def test_missing_model_blocks_masking(monkeypatch, tmp_path):

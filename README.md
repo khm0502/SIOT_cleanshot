@@ -209,7 +209,7 @@ topics (p5.topics)          날씨·미세먼지 표현, 등록 종목+주가 �
 | 무엇 | 명령 | 가상환경 |
 |---|---|---|
 | Router 서버 | `python -m router.server --port 8300` (`deploy/siot-router.service`) | `.venv` |
-| NPU STT 서버 | `python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v2` | `.venv-npu` |
+| NPU STT 서버 | `python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v3` | `.venv-npu` |
 | 음성 단말 | `python -m voice_terminal --thr 0.95` | `.venv-kws` |
 | 발화 하나 시험 | `python -m router.cli --dry-run "침실 불 꺼줘"` | `.venv` |
 | 단위 테스트 | `python -m pytest -q` (실제 HA 테스트는 `-m live`) | `.venv` |

@@ -77,12 +77,16 @@ class Assistant:
         trace = Trace(on_start=self.on_stage_start)
         with trace.stage("normalize"):
             utt = Utterance(request, normalize(request.text))
+        fu = None
         if self._followup:
             with trace.stage("followup"):
                 fu = self._followup.resolve(request, utt.text)
             if fu and fu.cancelled:
                 return Response(MSG_CANCELLED, ok=True, path=fu.path, trace=trace)
-            if fu:
+            if fu and fu.context:  # 질문만 했던 경우: 대답을 앞 요청·질문과 묶어 P5 로
+                request = Request(fu.context, conversation_id=request.conversation_id, device_id=request.device_id)
+                utt = Utterance(request, normalize(fu.context))
+            elif fu:
                 return self._finish(fu.output, fu.path, request, trace, confirmed=True, text=fu.save_text)
 
         correction = self._correction_kind(utt.text) if self._cache is not None else None
@@ -103,6 +107,8 @@ class Assistant:
 
         with trace.stage("route"):
             candidates = [p for p in self._router.route(utt) if p in self._paths]
+            if fu and fu.context and PathId.P5 in self._paths:
+                candidates = [PathId.P5]
         if not candidates:
             return Response(MSG_NO_PATH, ok=False, error="경로를 정하지 못함", trace=trace)
 
@@ -118,7 +124,7 @@ class Assistant:
                 rejected.append(f"{path_id.value}: {e.reason}")
         else:
             return Response(MSG_REJECTED, ok=False, path=candidates[-1], error="; ".join(rejected), trace=trace)
-        return self._finish(out, path_id, request, trace, text=utt.text)
+        return self._finish(out, path_id, request, trace, text=None if fu and fu.context else utt.text)  # 맥락 묶음 문장은 캐시에 저장하지 않는다
 
     def _self_corrected(self, text: str) -> bool:
         """말하다 고친 발화면 아무것도 실행하지 않는다: 첫 단어가 아닌 자리에 단독 '아니'가 있고, 그 앞에 장치·동작 단어가 있을 때.
@@ -181,7 +187,8 @@ class Assistant:
             save_text = text
         if out.intent == Intent.CLARIFY:
             if self._followup:
-                self._followup.ask(request.conversation_id, out.actions, path_id, save_text)
+                self._followup.ask(request.conversation_id, out.actions, path_id, save_text,
+                                   question=out.speech, asked=request.text)
             return Response(out.speech, ok=True, path=path_id, output=out, trace=trace,
                             continue_conversation=bool(self._followup and request.conversation_id))
 
@@ -196,5 +203,12 @@ class Assistant:
             self._last_cached = (text, monotonic())
         with trace.stage("respond"):
             speech = self._responder.render(out, report)
-        return Response(speech, ok=report.ok, path=path_id, output=out, trace=trace,
+        # 동작 없이 질문으로 끝난 답("블라인드를 열까요, 닫을까요?")은 이어 듣는다 (2026-12-02): 모델이 intent=clarify 를 빠뜨리면
+        # (3회 중 1회) 이어 듣기가 꺼져, 사용자가 바로 대답해도 단말이 듣지 않았다. clarify 는 동작이 있어야 하므로 intent 는 그대로 두고
+        # 같은 대화(conversation_id)로 다음 말을 받는다 — 대답은 대화 맥락과 함께 보통 요청처럼 처리된다.
+        ask_back = bool(self._followup and request.conversation_id and not out.actions
+                        and (speech or "").rstrip().endswith("?"))
+        if ask_back:
+            self._followup.ask_question(request.conversation_id, request.text, speech, path_id)
+        return Response(speech, ok=report.ok, path=path_id, output=out, trace=trace, continue_conversation=ask_back,
                         error=None if report.ok else "일부 실행 실패")

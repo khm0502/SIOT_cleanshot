@@ -42,7 +42,7 @@ def _load(make):
 
 
 def build_detectors() -> list:
-    return [_load(lambda: LabelDetector(MASK_MODELS / "label_yolo11n_640_synth.onnx")),
+    return [_load(lambda: LabelDetector(MASK_MODELS / "label_yolo11n_640_ft1202g.onnx")),
             _load(lambda: FaceDetector(MASK_MODELS / "face_detection_yunet_2023mar.onnx")),
             CodeDetector()]
 

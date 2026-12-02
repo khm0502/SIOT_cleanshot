@@ -4,12 +4,13 @@
 - [prompt.py](prompt.py): 어휘 사전(위치·장치·동작)으로 Whisper 초기 프롬프트 문자열을 만든다.
 - [wyoming_stt.py](wyoming_stt.py): Wyoming 프로토콜로 STT 서버에 PCM 을 보내 텍스트를 받는 클라이언트다(측정·디버깅용).
 - [npu/](npu/): Qualcomm Whisper-Small-Quantized(w8a16)를 루빅파이 NPU(HTP V68)에서 돌리는 Wyoming STT 서버다. **실서비스 STT** 이며
-  systemd `siot-stt-npu` 가 `python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v2` 로 띄운다(`deploy/siot-stt-npu.service`).
+  systemd `siot-stt-npu` 가 `python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v3` 로 띄운다(`deploy/siot-stt-npu.service`, 2026-12-02 qat_v2 → qat_v3).
   HA 는 `stt.faster_whisper` → `localhost:10300` 설정 그대로 이 서버를 쓴다.
   **미리 받아쓰기 (2026-11-24)**: HA 는 말하는 동안 소리를 이 서버로 실시간으로 넘기고, 무음 0.7초가 되면 끝 신호를 보낸다. 서버는 HA 와 같은 VAD(`pymicro-vad` 1.0.1)로 무음 0.3초를 보면
   그때까지의 소리로 받아쓰기를 미리 시작하고, 끝 신호까지 말소리가 다시 없으면 그 결과를 바로 돌려준다([npu/speculate.py](npu/speculate.py)). 말이 다시 나오면 버리고 예전처럼 전체를 받아쓴다.
   HA·음성 단말은 그대로다. 녹음 114개 검증: 111개에서 미리 받아쓴 결과를 썼고 108개가 전체 결과와 같았으며, 끝 신호보다 중앙값 0.40초 먼저 시작했다(`eval/stt/speculate_sim.py`).
-  `.venv-npu` 에 `pymicro-vad` 가 없으면 자동으로 꺼진다(`--no-spec` 으로도 끔). 전체 기록은 [Agent.md §6.2](../../Agent.md).
+  `.venv-npu` 에 `pymicro-vad` 가 없으면 자동으로 꺼진다(`--no-spec` 으로도 끔).
+  **말소리 없음 거르기 (2026-12-02)**: 끝 신호까지 VAD 가 말 시작을 못 봤고 받아쓴 글이 잡음에서 지어내는 문구('감사합니다', 괄호로 감싼 글 등, `no_speech_text`)면 빈 글자를 돌려준다. 짧은 "응"은 말 시작이 안 잡혀도 그대로 둔다. 전체 기록은 [Agent.md §6.2](../../Agent.md).
 
 ## 동작 원리 — NPU Whisper (`npu/whisper.py`, `NpuWhisper`)
 ```
@@ -20,7 +21,7 @@ PCM int16 16kHz ─▶ float32(/32768) ─▶ 앞 30초만 ─▶ LogMel(npu/mel
 ```
 1. **준비(생성자)**: 모델 묶음(bundle) 폴더의 `metadata.json` 에서 입력·출력 텐서의 모양과 양자화 파라미터(`scale`, `zero_point`)를 읽는다.
    `encoder.onnx`·`decoder.onnx`(EPContext 래퍼 + `.bin` 컨텍스트 바이너리)를 `npu_session()` 으로 NPU 에 올린다.
-   mel 설정·토크나이저는 `data/npu/whisper_small_q/hf`(openai/whisper-small)에서 읽는다. 기본 묶음은 Qualcomm 배포본, 실서비스는 `data/npu/qat_v2`(한국어 명령문으로 QAT 한 묶음).
+   mel 설정·토크나이저는 `data/npu/whisper_small_q/hf`(openai/whisper-small)에서 읽는다. 기본 묶음은 Qualcomm 배포본, 실서비스는 `data/npu/qat_v3`(한국어 명령문 + 현장 낯선 단어·발음 문장으로 QAT 한 묶음, 2026-12-02. 이전 `qat_v2`).
 2. **시작 토큰 고정**: `_prefix = [<|startoftranscript|>, <|ko|>, <|transcribe|>, <|notimestamps|>]`. 모델이 언어를 고르지 않게 하고, 타임스탬프 없이 받아 적게 한다.
    초기 프롬프트가 있으면 앞에 `<|startofprev|>` + `" " + 프롬프트` 토큰을 붙인다. 단 프롬프트 토큰도 디코더를 한 번씩 돌리므로 토큰 수만큼 지연이 는다(독스트링 약 25ms/토큰, Agent.md 실측 약 35ms/토큰). 실서비스는 프롬프트 없이 돈다.
 3. **특징 추출** (`_features`): 16bit PCM 을 `int16 → float32 / 32768.0` 로 [-1, 1] 범위로 바꾸고, 앞 `16000 × 30` 샘플(30초)만 남긴다.
@@ -72,6 +73,12 @@ PCM int16 16kHz ─▶ float32(/32768) ─▶ 앞 30초만 ─▶ LogMel(npu/mel
 - 서버의 추론 중 예외 처리는 따로 없다(코드에서 확인하지 못함: 예외 시 클라이언트가 받는 응답).
 
 ## 검증 상태
+- **qat-v3 (2026-12-02 실서비스)**: v2 데이터 + 현장에서 틀린 낯선 단어(약·경제·외래어·기념일·단위·정당 이름)·발음(실내·미세먼지·블라인드·택배·전기세…)·자주 쓰는 말 합성 5,000문장
+  (5090 `whisper-ko-npu/scripts/gen_v3.py`, 평가 문장 360개는 학습에서 뺌, Qwen3-TTS 음성복제). FLEURS 0.068 → 0.066.
+  루빅파이 NPU 실측: 김현민 58문장 CER 0.066 → **0.051**(완벽 41 → 44, P1 유지 14/15 → 15/15), 정동채 56조각 0.065 → **0.057**(완벽 40 → 41), 지연 같음(p50 0.9초).
+  학습 안 쓴 평가 문장 360개를 piper 로 읽힌 것(`eval/stt/tts_heldout.py`): 0.142 → **0.116**(완벽 139 → 157).
+  새로 맞힘 예: 실내 온도(←실려운도), 타이레놀(←타일의 놀), 택배 왔어(←투표 있어), 곰팡이, 연말정산, 부가세. 새로 틀림 예: 냉방→냉장고, 누진세→뉴딘세, 트럼프→트러블드.
+  결과 `eval/results/stt_npu-v{2,3}-*-1202_*.json`, `stt_tts-heldout_20261202_0420.json`, `stt_ha-npu-qat-v3_*.json`.
 - NPU 인코더 실행 270~290ms (QCS6490, HTP V68, 2026-11-06, `runtime.py` 독스트링).
 - qat-v2 묶음, 녹음 58문장, HA 경유: CER 0.066(완벽 41/58), 지연 p50 0.90초 / p95 1.16초(이전 CPU faster-whisper 5.39초 대비 약 6배). 다른 화자(정동채) 57조각 CER 0.065.
   지연은 출력 글자 수에 비례한다(디코더 토큰당 약 35ms + 인코더 약 0.3초). 이 지연에는 말 끝 감지(VAD) 대기가 빠져 있다.

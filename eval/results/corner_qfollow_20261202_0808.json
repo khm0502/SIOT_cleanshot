@@ -1,0 +1,243 @@
+{
+ "summary": {
+  "total": 8,
+  "pass": 7,
+  "fail": [],
+  "review": [
+   "q8"
+  ]
+ },
+ "rows": [
+  {
+   "id": "q1",
+   "turns": [
+    "블라인드 좀 만져줘",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 만져줘",
+     "speech": "안방 블라인드를 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 1699,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "안방 블라인드를 닫았어요.",
+     "path": "P5",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "turns": [
+    "커튼 좀 어떻게 해줘",
+    "닫아"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 좀 어떻게 해줘",
+     "speech": "거실 커튼을 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 2120,
+     "error": null
+    },
+    {
+     "text": "닫아",
+     "speech": "거실 커튼을 닫았어요.",
+     "path": "P5",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "turns": [
+    "블라인드 좀 해줘",
+    "내려줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 해줘",
+     "speech": "안방 블라인드를 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 1497,
+     "error": null
+    },
+    {
+     "text": "내려줘",
+     "speech": "안방 블라인드를 닫았어요.",
+     "path": "P5",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "turns": [
+    "커튼 켜줘",
+    "닫아"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 켜줘",
+     "speech": "커튼을 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 1108,
+     "error": null
+    },
+    {
+     "text": "닫아",
+     "speech": "거실 커튼을 닫았어요.",
+     "path": "P5",
+     "ms": 2816,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "turns": [
+    "에어컨 좀 어떻게 해봐",
+    "켜줘"
+   ],
+   "calls": [
+    "climate.turn_on climate.virtual_aircon"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_on climate.virtual_aircon"
+   ],
+   "log": [
+    {
+     "text": "에어컨 좀 어떻게 해봐",
+     "speech": "에어컨을 켤까요, 끌까요?",
+     "path": "P5",
+     "ms": 2270,
+     "error": null
+    },
+    {
+     "text": "켜줘",
+     "speech": "에어컨을 켰어요.",
+     "path": "P5",
+     "ms": 2176,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "turns": [
+    "불 좀 어떻게 해줘",
+    "거실만 켜줘"
+   ],
+   "calls": [
+    "light.turn_on light.living_test_light"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "불 좀 어떻게 해줘",
+     "speech": "침실 불과 거실 불 중 어느 불을 어떻게 해드릴까요?",
+     "path": "P5",
+     "ms": 2858,
+     "error": null
+    },
+    {
+     "text": "거실만 켜줘",
+     "speech": "거실 불을 켰어요.",
+     "path": "P5",
+     "ms": 1114,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "turns": [
+    "블라인드 좀 손봐줘",
+    "아니 됐어"
+   ],
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "블라인드 좀 손봐줘",
+     "speech": "사진에서는 블라인드가 보이지 않아요. 어느 블라인드를 말씀하시는지 알려주시겠어요?",
+     "path": "P4",
+     "ms": 3336,
+     "error": null
+    },
+    {
+     "text": "아니 됐어",
+     "speech": "알겠어요, 그대로 둘게요.",
+     "path": "P4",
+     "ms": 0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "turns": [
+    "커튼 좀 봐줘",
+    "응"
+   ],
+   "ok": null,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "커튼 좀 봐줘",
+     "speech": "커튼인지 확실하진 않지만, 왼쪽에 갈색 큰 직사각형이 보여요. 주름은 보이지 않습니다.",
+     "path": "P4",
+     "ms": 2848,
+     "error": null
+    },
+    {
+     "text": "응",
+     "speech": "어떤 동작에 동의하시는지 알려 주세요.",
+     "path": "P5",
+     "ms": 982,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

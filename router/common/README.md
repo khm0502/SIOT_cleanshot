@@ -26,10 +26,11 @@ RouteOutput ─▶ Validator.validate ─▶ (오류 있음) 실행 안 함, MSG
    - `service_for(device, action)`: 규칙 경로가 쓴다. 동작이 허용되면 `f"{device.domain}.{action}"`, 아니면 `None`.
    - 현재 설정: light/fan/heater/aircon/air_purifier/dehumidifier/humidifier는 `turn_on`·`turn_off`, curtain/blind는 `open_cover`·`close_cover`. window/presence/temperature/humidity는 조회만 가능하다. `risky_services`는 비어 있다.
 3. **실행** (`Executor.execute`): `actions`를 장치(entity_id)별로 묶어 장치가 다르면 동시에, 같은 장치 안에서는 원래 순서대로(2026-11-23, 전에는 전부 차례로) `ha.call_service(domain, service, {"entity_id": ..., **data.to_ha()})`로 부르고, 이어서 `queries`를 같은 방식으로 `ha.get_state(entity_id)`로 읽는다. 결과 순서는 입력 순서 그대로다. `HAError`가 나도 멈추지 않고 해당 결과에 `error`를 담아 다음 항목을 계속한다. `ExecutionReport.ok`는 모든 결과가 성공일 때만 참이다.
+   - **이미 그 상태 (2026-12-02)**: 제어 전에 읽은 상태(연결 끊김 확인용으로 이미 읽던 값)가 목표 상태와 같으면 `ActionResult.already`를 켠다(`already_in_target`: turn_on은 off·unknown이 아니면, turn_off는 off, open/close_cover는 open/closed). 조명 켜기는 밝기도 목표(기본 100%)와 같을 때만 '이미'다. **호출은 그대로 보낸다** — HA 상태가 실제와 어긋났을 때도 다시 말하면 동작해야 하기 때문이다.
 4. **응답** (`Responder.render`):
-   - `out.speech`가 있으면(LLM·클라우드 경로) 그대로 쓴다.
+   - `out.speech`가 있고 제어가 모두 성공했으며 '이미 그 상태'인 것이 없으면(LLM·클라우드 경로) 그대로 쓴다.
    - 없으면 결과마다 템플릿 문장을 만들어 공백으로 잇는다. 아무것도 없으면 "완료했어요.".
-   - 제어: 서비스 이름의 뒷부분을 `_DONE`(turn_on→켰어요, turn_off→껐어요, open_cover→열었어요, close_cover→닫았어요, 그 밖→실행했어요)으로 바꾸고 `josa(이름, "을", "를")`을 붙인다 → "침실 불을 껐어요." 실패면 "○○ 제어에 실패했어요."
+   - 제어: 서비스 이름의 뒷부분을 `_DONE`(turn_on→켰어요, turn_off→껐어요, open_cover→열었어요, close_cover→닫았어요, 그 밖→실행했어요)으로 바꾸고 `josa(이름, "을", "를")`을 붙인다 → "침실 불을 껐어요." 실패면 "○○ 제어에 실패했어요." 이미 그 상태였으면 `josa(이름, "은", "는")` + "이미 켜져/꺼져/열려/닫혀 있어요." → "거실 불은 이미 켜져 있어요." (미리 합성 목록에도 들어 있다)
    - 조회: 실패했거나 값이 `None/unavailable/unknown`이면 "○○는 지금 상태를 확인할 수 없어요." temperature·humidity는 "{v}도예요"/"{v}%예요", 그 밖은 장치 종류별 `_STATE_TEXT`(예: window on→"열려 있어요"), 표에 없는 값은 "'값' 상태예요."
 5. **LLM 출력 게이트** (`gate(raw, validator)`, P3·P4가 사용):
    1. `RouteOutput.model_validate_json(raw.strip())`. 실패하면 오류 종류가 `json_invalid`이면 "JSON 파싱 실패", 아니면 "스키마 위반"으로 사유를 붙인다.

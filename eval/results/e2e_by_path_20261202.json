@@ -1,0 +1,459 @@
+{
+ "date": "2026-12-02T13:40",
+ "pipeline": "음성파이프라인 (HA VAD 기본 0.7s, STT 서버 미리 받아쓰기 0.3s, qat-v3)",
+ "note": "--fetch: first-audio = TTS 음성 첫 바이트. 첫 실행의 P4 1회는 접속 재사용 SSL EOF 버그로 실패(수정 후 p4_after_fix 3회). cache_blind.wav = piper 로 만든 '안방 블라인드 걷어줘'.",
+ "rows": [
+  {
+   "file": "녹음 (3).m4a",
+   "text": "침실 불 켜줘",
+   "speech": "침실 불을 켰어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.75,
+    "stt-end": 1.09,
+    "intent-end": 1.54,
+    "tts-end": 1.55,
+    "first-audio": 1.65,
+    "audio-end": 1.65
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (23).m4a",
+   "text": "켜져 있는 거 다 꺼줘",
+   "speech": "침실 불을 껐어요. 히터를 껐어요. 환풍기를 껐어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.71,
+    "stt-end": 1.18,
+    "intent-end": 1.36,
+    "tts-end": 1.36,
+    "first-audio": 1.88,
+    "audio-end": 2.67
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음.m4a",
+   "text": "침실 불 꺼줘",
+   "speech": "침실 불을 껐어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.78,
+    "stt-end": 1.13,
+    "intent-end": 1.19,
+    "tts-end": 1.19,
+    "first-audio": 1.2,
+    "audio-end": 1.2
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (19).m4a",
+   "text": "침실 불 꺼졌어?",
+   "speech": "침실 불은 꺼져 있어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.56,
+    "stt-end": 0.97,
+    "intent-end": 0.98,
+    "tts-end": 0.98,
+    "first-audio": 0.99,
+    "audio-end": 0.99
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (21).m4a",
+   "text": "지금 거실 온도 몇 도야?",
+   "speech": "실내 온도는 이십사 점 이 도예요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.53,
+    "stt-end": 0.95,
+    "intent-end": 0.99,
+    "tts-end": 0.99,
+    "first-audio": 0.99,
+    "audio-end": 0.99
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (47).m4a",
+   "text": "현관의 택배 왔어?",
+   "speech": "죄송해요, 아직 그 요청은 처리할 수 없어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.57,
+    "stt-end": 0.99,
+    "intent-end": 1.32,
+    "tts-end": 1.32,
+    "first-audio": 1.32,
+    "audio-end": 1.32
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (50).m4a",
+   "text": "오늘 미세먼지 어때? 창문 열어 놔도 돼?",
+   "speech": "오늘 미세먼지는 보통이에요. 초미세먼지도 보통이지만 현재 수치가 삼십사 점 칠로, 창문을 열어 두면 실내 공기가 나빠질 수 있으니 오래 열어 두지 않는 편이 좋아요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.91,
+    "stt-end": 1.56,
+    "intent-end": 3.06,
+    "tts-end": 3.06,
+    "first-audio": 3.64,
+    "audio-end": 5.45
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (54).m4a",
+   "text": "지금 강남역까지 차 많이 막혀?",
+   "speech": "지금 강남역까지 교통 상황은 확인할 수 없어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.78,
+    "stt-end": 1.24,
+    "intent-end": 3.26,
+    "tts-end": 3.26,
+    "first-audio": 4.03,
+    "audio-end": 4.06
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "cache_blind.wav",
+   "text": "안방 블라인드 걷어줘",
+   "speech": "안방 블라인드를 열었어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 1.24,
+    "stt-end": 1.67,
+    "intent-end": 1.7,
+    "tts-end": 1.7,
+    "first-audio": 1.71,
+    "audio-end": 1.71
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (3).m4a",
+   "text": "침실 불 켜줘",
+   "speech": "침실 불을 켰어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.74,
+    "stt-end": 1.06,
+    "intent-end": 1.25,
+    "tts-end": 1.25,
+    "first-audio": 1.35,
+    "audio-end": 1.35
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (23).m4a",
+   "text": "켜져 있는 거 다 꺼줘",
+   "speech": "침실 불을 껐어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.7,
+    "stt-end": 1.15,
+    "intent-end": 1.33,
+    "tts-end": 1.33,
+    "first-audio": 1.34,
+    "audio-end": 1.35
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음.m4a",
+   "text": "침실 불 꺼줘",
+   "speech": "침실 불을 껐어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.78,
+    "stt-end": 1.13,
+    "intent-end": 1.21,
+    "tts-end": 1.21,
+    "first-audio": 1.22,
+    "audio-end": 1.22
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (19).m4a",
+   "text": "침실 불 꺼졌어?",
+   "speech": "침실 불은 꺼져 있어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.56,
+    "stt-end": 0.99,
+    "intent-end": 1.01,
+    "tts-end": 1.01,
+    "first-audio": 1.01,
+    "audio-end": 1.01
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (21).m4a",
+   "text": "지금 거실 온도 몇 도야?",
+   "speech": "실내 온도는 이십사 점 이 도예요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.54,
+    "stt-end": 0.94,
+    "intent-end": 0.97,
+    "tts-end": 0.97,
+    "first-audio": 0.98,
+    "audio-end": 0.98
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (47).m4a",
+   "text": "현관의 택배 왔어?",
+   "speech": "현관에 택배가 보이지 않아요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.57,
+    "stt-end": 0.98,
+    "intent-end": 3.35,
+    "tts-end": 3.35,
+    "first-audio": 3.89,
+    "audio-end": 3.91
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (50).m4a",
+   "text": "오늘 미세먼지 어때? 창문 열어 놔도 돼?",
+   "speech": "오늘 미세먼지는 보통이에요. 초미세먼지도 보통이지만 삼십사 점 칠마이크로그램으로 제시된 수치가 더 높으니, 창문을 오래 열어 두기보다는 환기가 필요할 때 짧게 여는 편이 좋겠어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.91,
+    "stt-end": 1.63,
+    "intent-end": 2.85,
+    "tts-end": 2.85,
+    "first-audio": 3.33,
+    "audio-end": 5.33
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (54).m4a",
+   "text": "지금 강남역까지 차 많이 막혀?",
+   "speech": "지금 강남역까지 가는 길의 교통 상황은 확인할 수 없어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.77,
+    "stt-end": 1.23,
+    "intent-end": 2.29,
+    "tts-end": 2.29,
+    "first-audio": 3.23,
+    "audio-end": 3.28
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "cache_blind.wav",
+   "text": "안방 블라인드 걷어줘",
+   "speech": "안방 블라인드를 열었어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 1.22,
+    "stt-end": 1.67,
+    "intent-end": 1.71,
+    "tts-end": 1.71,
+    "first-audio": 1.71,
+    "audio-end": 1.71
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (3).m4a",
+   "text": "침실 불 켜줘",
+   "speech": "침실 불을 켰어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.75,
+    "stt-end": 1.1,
+    "intent-end": 1.34,
+    "tts-end": 1.34,
+    "first-audio": 1.44,
+    "audio-end": 1.44
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (23).m4a",
+   "text": "켜져 있는 거 다 꺼줘",
+   "speech": "침실 불을 껐어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.71,
+    "stt-end": 1.12,
+    "intent-end": 1.2,
+    "tts-end": 1.2,
+    "first-audio": 1.21,
+    "audio-end": 1.21
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음.m4a",
+   "text": "침실 불 꺼줘",
+   "speech": "침실 불을 껐어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.79,
+    "stt-end": 1.13,
+    "intent-end": 1.2,
+    "tts-end": 1.2,
+    "first-audio": 1.2,
+    "audio-end": 1.21
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (19).m4a",
+   "text": "침실 불 꺼졌어?",
+   "speech": "침실 불은 꺼져 있어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.56,
+    "stt-end": 0.98,
+    "intent-end": 1.01,
+    "tts-end": 1.01,
+    "first-audio": 1.01,
+    "audio-end": 1.01
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (21).m4a",
+   "text": "지금 거실 온도 몇 도야?",
+   "speech": "실내 온도는 이십사 점 이 도예요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.53,
+    "stt-end": 0.96,
+    "intent-end": 1.0,
+    "tts-end": 1.0,
+    "first-audio": 1.0,
+    "audio-end": 1.0
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (47).m4a",
+   "text": "현관의 택배 왔어?",
+   "speech": "현관에 택배로 보이는 물건은 확인되지 않아요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.57,
+    "stt-end": 0.98,
+    "intent-end": 3.37,
+    "tts-end": 3.37,
+    "first-audio": 3.38,
+    "audio-end": 3.38
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (50).m4a",
+   "text": "오늘 미세먼지 어때? 창문 열어 놔도 돼?",
+   "speech": "오늘 미세먼지는 보통이에요. 초미세먼지도 보통이지만 현재 수치가 삼십사 점 칠마이크로그램 퍼 세제곱미터라 창문을 오래 열어 두기보다는 짧게 환기하는 편이 좋아요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.91,
+    "stt-end": 1.56,
+    "intent-end": 2.77,
+    "tts-end": 2.77,
+    "first-audio": 3.3,
+    "audio-end": 5.27
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (54).m4a",
+   "text": "지금 강남역까지 차 많이 막혀?",
+   "speech": "지금 강남역까지의 교통 상황은 확인할 수 없어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.77,
+    "stt-end": 1.2,
+    "intent-end": 2.24,
+    "tts-end": 2.24,
+    "first-audio": 3.11,
+    "audio-end": 3.14
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "cache_blind.wav",
+   "text": "안방 블라인드 걷어줘",
+   "speech": "안방 블라인드를 열었어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 1.23,
+    "stt-end": 1.67,
+    "intent-end": 1.73,
+    "tts-end": 1.73,
+    "first-audio": 1.74,
+    "audio-end": 1.74
+   },
+   "cut": null,
+   "error": null
+  }
+ ],
+ "p4_after_fix": [
+  {
+   "file": "녹음 (47).m4a",
+   "text": "현관의 택배 왔어?",
+   "speech": "사진에서 택배는 보이지 않아요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.57,
+    "stt-end": 1.0,
+    "intent-end": 3.69,
+    "tts-end": 3.7,
+    "first-audio": 3.79,
+    "audio-end": 3.79
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (47).m4a",
+   "text": "현관의 택배 왔어?",
+   "speech": "화면에서 택배로 확실히 보이는 물건은 없어요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.57,
+    "stt-end": 0.98,
+    "intent-end": 3.45,
+    "tts-end": 3.45,
+    "first-audio": 4.22,
+    "audio-end": 4.25
+   },
+   "cut": null,
+   "error": null
+  },
+  {
+   "file": "녹음 (47).m4a",
+   "text": "현관의 택배 왔어?",
+   "speech": "현관에 택배는 보이지 않아요.",
+   "말끝기준_초": {
+    "stt-vad-end": 0.57,
+    "stt-end": 1.0,
+    "intent-end": 3.3,
+    "tts-end": 3.3,
+    "first-audio": 3.86,
+    "audio-end": 3.88
+   },
+   "cut": null,
+   "error": null
+  }
+ ]
+}

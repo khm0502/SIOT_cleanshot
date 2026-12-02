@@ -9,6 +9,9 @@ HA 는 연결 안 된 장치에도 서비스 호출을 받아 주기 때문에, 
 "켜져 있는 거 다 꺼줘"처럼 장치가 셋이면 HA 왕복이 여섯 번 줄을 섰다(운영 로그 실행 단계 p90 154 ms).
 같은 장치에 대한 동작은 순서가 중요할 수 있어(켜기 → 밝기) 그 장치 안에서는 원래 순서대로 부른다. 결과 순서도 원래 순서 그대로다.
 기본 밝기 (2026-11-30): 밝기를 말하지 않은 조명 켜기는 100% 로 켠다 (service_data).
+이미 그 상태 (2026-12-02): 호출 전에 읽은 상태가 이미 목표 상태면 ActionResult.already 를 켠다 → 응답이 "거실 불은 이미 켜져 있어요."
+  호출은 그대로 보낸다 — HA 가 아는 상태가 실제와 어긋났을 때(벽 스위치 등) 다시 말하면 동작해야 하고, 켜진 조명도 밝기는 100% 로 맞춘다.
+  조명 켜기는 밝기까지 목표와 같을 때만 '이미'다 (어둡게 켜져 있던 불을 100% 로 올렸으면 '켰어요').
 """
 from __future__ import annotations
 
@@ -45,6 +48,7 @@ def _per_entity(items: list[T], run: Callable[[T], R]) -> list[R]:
 class ActionResult:
     action: Action
     error: str | None = None
+    already: bool = False  # 호출 전에 이미 목표 상태였음 (응답만 바뀐다, 호출은 했음)
 
     @property
     def ok(self) -> bool:
@@ -81,6 +85,8 @@ class ExecutionReport:
 
 
 DEFAULT_BRIGHTNESS = 100
+_TARGET = {"turn_off": {"off"}, "open_cover": {"open"}, "close_cover": {"closed"}}
+_NOT_ON = {"off", "unavailable", "unknown", None}
 
 
 def service_data(a: Action) -> dict:
@@ -92,20 +98,39 @@ def service_data(a: Action) -> dict:
     return data
 
 
+def already_in_target(a: Action, st: dict) -> bool:
+    """호출 전 상태 st 가 이미 이 동작의 목표 상태인지. 모르면 False."""
+    service = a.service.split(".", 1)[1]
+    state = st.get("state")
+    if service == "turn_on":
+        if state in _NOT_ON:  # 냉난방기는 켜지면 heat/cool 등 → off 가 아니면 켜진 것
+            return False
+        if a.entity_id.startswith("light."):
+            want = service_data(a).get("brightness_pct")
+            b = (st.get("attributes") or {}).get("brightness")
+            if want is not None and b is not None and round(int(b) * 100 / 255) != int(want):
+                return False
+        return True
+    return state in _TARGET.get(service, ())
+
+
 class Executor:
     def __init__(self, ha: HAClient):
         self._ha = ha
 
     def _run_action(self, a: Action) -> ActionResult:
         domain, service = a.service.split(".", 1)
+        already = False
         try:
-            if self._ha.get_state(a.entity_id).get("state") == "unavailable":
+            st = self._ha.get_state(a.entity_id) or {}
+            if st.get("state") == "unavailable":
                 return ActionResult(a, error=UNAVAILABLE)
+            already = already_in_target(a, st)
         except HAError:
             pass  # 상태를 못 읽어도 호출은 해 본다 (호출이 실패하면 거기서 오류가 남는다)
         try:
             self._ha.call_service(domain, service, {"entity_id": a.entity_id, **service_data(a)})
-            return ActionResult(a)
+            return ActionResult(a, already=already)
         except HAError as e:
             return ActionResult(a, error=str(e))
 

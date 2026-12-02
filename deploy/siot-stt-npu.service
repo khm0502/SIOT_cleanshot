@@ -9,7 +9,7 @@ After=network-online.target
 [Service]
 User=ubuntu
 WorkingDirectory=/home/ubuntu/SIOT_cleanshot
-ExecStart=/home/ubuntu/SIOT_cleanshot/.venv-npu/bin/python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v2
+ExecStart=/home/ubuntu/SIOT_cleanshot/.venv-npu/bin/python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v3
 Restart=on-failure
 RestartSec=5
 

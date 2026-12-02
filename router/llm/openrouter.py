@@ -19,6 +19,7 @@ from __future__ import annotations
 import http.client
 import json
 import logging
+import ssl
 import threading
 import time
 from typing import Callable
@@ -29,7 +30,8 @@ from router.core.errors import CloudError
 Post = Callable[[str, dict, dict], dict]
 log = logging.getLogger("siot.openrouter")
 _STALE = (http.client.RemoteDisconnected, http.client.CannotSendRequest, http.client.ResponseNotReady,
-          BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
+          BrokenPipeError, ConnectionResetError, ConnectionAbortedError,
+          ssl.SSLEOFError)  # 2026-12-02: 오래 쉰 접속을 서버가 TLS 단에서 닫으면 이 오류 → 다시 접속 (E2E 측정 중 P4 1/3 실패로 발견)
 
 
 class KeepAlive:

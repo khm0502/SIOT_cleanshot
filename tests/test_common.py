@@ -67,7 +67,8 @@ def test_responder_control_and_query(catalog, ha):
     o = out(intent="control", actions=[
         {"service": "light.turn_off", "entity_id": "light.bedroom_bulb"},
         {"service": "switch.turn_on", "entity_id": "switch.bath_fan"}])
-    assert Responder(catalog).render(o, Executor(ha).execute(o)) == "침실 불을 껐어요. 환풍기를 켰어요."
+    # 픽스처에서 환풍기는 이미 켜져 있다 → '이미' 문장 (2026-12-02)
+    assert Responder(catalog).render(o, Executor(ha).execute(o)) == "침실 불을 껐어요. 환풍기는 이미 켜져 있어요."
 
     q = out(intent="query", queries=[{"entity_id": "binary_sensor.living_window"},
                                      {"entity_id": "sensor.temp_sensor_1_temperature"}])

@@ -25,6 +25,8 @@ class Pending:
     action: str | None
     expires: float
     save_text: str | None = None
+    question: str | None = None  # 동작 없이 질문만 한 경우 (2026-12-02): 그 질문과
+    asked: str | None = None     # 질문을 부른 사용자 발화 — 대답과 묶어 P5 로 다시 보낸다 (router/dialog/followup.py)
 
 
 class PendingStore:
@@ -33,8 +35,8 @@ class PendingStore:
         self._items: dict[str, Pending] = {}
 
     def put(self, conv_id: str, actions: list[Action], path: PathId | None, action: str | None = None,
-            save_text: str | None = None) -> None:
-        self._items[conv_id] = Pending(tuple(actions), path, action, self._clock() + self._ttl, save_text)
+            save_text: str | None = None, question: str | None = None, asked: str | None = None) -> None:
+        self._items[conv_id] = Pending(tuple(actions), path, action, self._clock() + self._ttl, save_text, question, asked)
 
     def pop(self, conv_id: str) -> Pending | None:
         p = self._items.pop(conv_id, None)

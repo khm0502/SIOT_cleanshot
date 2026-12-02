@@ -176,7 +176,7 @@ flowchart TD
     - **팀원 실제 녹음 테스트 요청 (미검증)**: 테스트 키트(모델 + run.py + 안내)를 팀원에게 전달 — 꼬붕/꼬붕이 각 10회 이상(1m·3m, 조용함·TV), 대화·TV 5–10분(오탐), 지난번 TTS 위치 밀기 실험 재실행. 결과 받으면 여기 기록.
 
 ### 6.2 STT
-- **실서비스 (2026-11-06 10:37 교체)**: NPU Whisper qat-v2 — systemd `siot-stt-npu` (`deploy/siot-stt-npu.service`, `router/stt/npu/server.py --port 10300 --bundle data/npu/qat_v2`). HA 설정(`stt.faster_whisper` → localhost:10300)은 그대로.
+- **실서비스 (2026-12-02 qat-v3 로 교체, 이전 2026-11-06 qat-v2)**: NPU Whisper qat-v3 — systemd `siot-stt-npu` (`deploy/siot-stt-npu.service`, `router/stt/npu/server.py --port 10300 --bundle data/npu/qat_v3`). HA 설정(`stt.faster_whisper` → localhost:10300)은 그대로.
   - 이전 CPU 컨테이너 `whisper`(faster-whisper small int8, CPU 6스레드)는 **멈춰만 둠** (compose.yaml 미수정). 되돌리기: `sudo systemctl disable --now siot-stt-npu && sudo docker start whisper`. ⚠ `~/home-iot` 에서 `docker compose up -d` 하면 whisper 가 다시 :10300 을 잡으려다 충돌 — 그 전에 compose 정리 필요.
   - **HA 경유 실측 (HA REST STT → Wyoming → NPU, 58문장)**: CER 0.066 (완벽 41/58), **지연 p50 0.90초 / p95 1.16초** (최소 0.64, 최대 1.23; P1 문장 p50 0.89초). 이전 CPU 5.39초 대비 약 6배 빠름. HA 경유 오버헤드는 측정 오차 수준(직접 호출 p50 0.90초와 같음). 지연은 출력 글자 수에 비례(디코더 토큰당 약 35ms + 인코더 약 0.3초). `eval/results/stt_ha-npu-qat-v2_20261106_1039.json`, 도구 `python -m eval.stt.run --ha stt.faster_whisper`.
   - **다른 화자 검증 — 정동채 녹음 (2026-11-06, HA 경유, 학습에 안 쓴 화자)**: 5파일을 무음으로 잘라 57조각(`eval/stt/segment.py`, `python -m eval.stt.run_long`) → CER **0.065** (완벽 40/56), 지연 p50 0.89초 / p95 1.13초 — 김현민(0.066)과 같은 수준. `eval/results/stt_ha-npu-qat-v2-dongchae_20261106_1110.json`

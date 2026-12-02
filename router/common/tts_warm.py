@@ -48,7 +48,8 @@ def sentences(catalog: Catalog, policy: Policy) -> list[str]:
     for d in catalog:
         for act in sorted(policy.allowed_actions.get(d.kind, ())):
             a = Action(service=f"{d.domain}.{act}", entity_id=d.entity_id)
-            out += [say(ExecutionReport(actions=[ActionResult(a)])), say(ExecutionReport(actions=[ActionResult(a, error="x")]))]
+            out += [say(ExecutionReport(actions=[ActionResult(a)])), say(ExecutionReport(actions=[ActionResult(a, error="x")])),
+                    say(ExecutionReport(actions=[ActionResult(a, already=True)]))]  # '이미 켜져 있어요' (2026-12-02)
         if policy.allowed_actions.get(d.kind):
             a = Action(service=f"{d.domain}.{sorted(policy.allowed_actions[d.kind])[0]}", entity_id=d.entity_id)
             out.append(say(ExecutionReport(actions=[ActionResult(a, error=UNAVAILABLE)])))

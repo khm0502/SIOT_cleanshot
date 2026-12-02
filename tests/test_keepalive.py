@@ -3,6 +3,7 @@
 상태: 검증됨 (전부 통과)
 """
 import http.client
+import ssl
 
 import pytest
 from fastapi.testclient import TestClient
@@ -21,13 +22,14 @@ class FakeResp:
 
 
 class FakeConn:
-    def __init__(self, log, fail_first=False):
+    def __init__(self, log, fail_first=False, error=None):
         self.log, self.fail_first, self.closed, self.sent = log, fail_first, False, 0
+        self.error = error or http.client.RemoteDisconnected("서버가 닫음")
 
     def request(self, method, path, body=None, headers=None):
         self.sent += 1
         if self.fail_first and self.sent == 1:
-            raise http.client.RemoteDisconnected("서버가 닫음")
+            raise self.error
 
     def getresponse(self):
         return FakeResp()
@@ -37,13 +39,13 @@ class FakeConn:
 
 
 class FakePool(KeepAlive):
-    def __init__(self, stale_first=False):
+    def __init__(self, stale_first=False, error=None):
         super().__init__("example.invalid", 1.0)
         self.opened: list[FakeConn] = []
-        self._stale_first = stale_first
+        self._stale_first, self._error = stale_first, error
 
     def _open(self):
-        c = FakeConn(self.opened, fail_first=self._stale_first and not self.opened)
+        c = FakeConn(self.opened, fail_first=self._stale_first and not self.opened, error=self._error)
         self.opened.append(c)
         return c
 
@@ -68,6 +70,14 @@ def test_warm_opens_connection_before_first_call():
 
 def test_stale_connection_is_reopened_and_sent_once_more():
     p = FakePool(stale_first=True)
+    p.warm()
+    assert p.post("/x", {}, b"{}") == (200, b"{}")
+    assert len(p.opened) == 2 and p.opened[0].closed
+
+
+def test_stale_tls_eof_is_reopened():
+    """2026-12-02 운영: 쉬던 접속에서 'EOF occurred in violation of protocol' (ssl.SSLEOFError) 로 P4 가 실패했다."""
+    p = FakePool(stale_first=True, error=ssl.SSLEOFError(8, "EOF occurred in violation of protocol"))
     p.warm()
     assert p.post("/x", {}, b"{}") == (200, b"{}")
     assert len(p.opened) == 2 and p.opened[0].closed

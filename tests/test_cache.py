@@ -37,7 +37,7 @@ def test_first_time_p5_then_cache_hit_without_cloud(ha, catalog, policy, tmp_pat
     assert next(s.note for s in first.trace.stages if s.name == "cache.store") == "saved"
     again = build_assistant(ha=ha, overrides={PathId.P5: build_p5(catalog, policy, Settings(ha_url="", ha_token=None),
                                                                      ContextStore(ha), llm=llm)}).handle(Request("거실 형광등 꺼 줘?"))
-    assert again.ok and again.path == PathId.CACHE and again.speech == "거실 불을 껐어요."  # 문장은 실행 결과로 다시 만든다
+    assert again.ok and again.path == PathId.CACHE and again.speech == "거실 불은 이미 꺼져 있어요."  # 문장은 실행 결과로 다시 만든다 (첫 요청에서 이미 껐음)
     assert len(llm.calls) == 1  # 두 번째는 클라우드를 부르지 않음
 
 
@@ -235,3 +235,42 @@ def test_conditional_question_is_not_a_command(ha, catalog, policy, tmp_path):
                  "에어컨 켜트면 전기세 많이 나와?", "에어컨 켜는 전기세 많이 나와?", "에어컨 켜져 정비 새 많이 나와?"]:
         res = a.handle(Request(text))
         assert res.path == PathId.P5 and ha.calls == []
+
+
+def test_question_without_clarify_keeps_listening(ha, catalog, policy, tmp_path):
+    """2026-12-02: 모델이 intent=clarify 없이 질문만 내도("열까요, 닫을까요?") 이어 듣기를 켠다. 일반 답변은 그대로."""
+    ask_only = j(intent="answer", actions=[], speech="블라인드를 열까요, 닫을까요?")
+    plain = j(intent="answer", actions=[], speech="블라인드는 열려 있어요.")
+    a = _assistant(ha, catalog, policy, tmp_path, ScriptedLLM({"블라인드 켜": ask_only, "블라인드 상태": plain}))
+    r = a.handle(Request("블라인드 켜줘", conversation_id="c"))
+    assert r.speech == "블라인드를 열까요, 닫을까요?" and r.continue_conversation and ha.calls == []
+    r = a.handle(Request("블라인드 상태 알려줘", conversation_id="d"))
+    assert not r.continue_conversation
+
+
+def test_answer_to_question_goes_to_p5_with_context(ha, catalog, policy, tmp_path):
+    """질문만 한 뒤의 대답("닫아줘")은 앞 요청·질문과 묶여 P5 로 간다. '아니'는 취소."""
+    ask_only = j(intent="answer", actions=[], speech="블라인드를 열까요, 닫을까요?")
+    close = j(intent="control", actions=[{"service": "cover.close_cover", "entity_id": "cover.virtual_bedroom_blind"}])
+    llm = ScriptedLLM({"되물었다": close, "블라인드 켜": ask_only})
+    a = _assistant(ha, catalog, policy, tmp_path, llm)
+    a.handle(Request("블라인드 켜줘", conversation_id="c"))
+    r = a.handle(Request("닫아줘", conversation_id="c"))
+    sent = llm.calls[-1][-1]["content"]
+    assert r.path == PathId.P5 and "블라인드를 열까요, 닫을까요?" in sent and sent.endswith("닫아줘")
+    assert ha.calls[-1][2]["entity_id"] == "cover.virtual_bedroom_blind"
+    a.handle(Request("블라인드 켜줘", conversation_id="d"))
+    n = len(llm.calls)
+    assert a.handle(Request("아니", conversation_id="d")).speech == "알겠어요, 그대로 둘게요." and len(llm.calls) == n
+
+
+def test_counter_answer_to_clarify_uses_context(ha, catalog, policy, tmp_path):
+    """"커튼을 열까요?" → "닫아": 장치 없이 다른 동작으로 답하면 맥락과 묶어 P5 로 (P2 가 '모두 닫을까요?'로 다시 묻지 않게). 묶음 문장은 캐시에 안 남는다."""
+    ask = j(intent="clarify", actions=[{"service": "cover.open_cover", "entity_id": "cover.virtual_living_curtain"}], speech="커튼을 열까요?")
+    close = j(intent="control", actions=[{"service": "cover.close_cover", "entity_id": "cover.virtual_living_curtain"}])
+    llm = ScriptedLLM({"되물었다": close, "커튼 켜": ask})
+    a = _assistant(ha, catalog, policy, tmp_path, llm)
+    a.handle(Request("커튼 켜줘", conversation_id="c"))
+    r = a.handle(Request("닫아", conversation_id="c"))
+    assert r.path == PathId.P5 and ha.calls[-1][1] == "close_cover"
+    assert all(s.name != "cache.store" for s in r.trace.stages)

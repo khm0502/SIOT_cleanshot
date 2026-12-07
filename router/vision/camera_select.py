@@ -12,7 +12,7 @@ import yaml
 
 from router.config import Settings
 from router.nlu.lexicon import Lexicon, find_keys
-from router.vision.camera import CameraSource, FileCamera, HACamera
+from router.vision.camera import CameraSource, FileCamera, HACamera, LiveQmmfCamera, QmmfCamera
 
 
 def load_cameras(path: Path, settings: Settings) -> tuple[dict[str, CameraSource], str | None]:
@@ -23,6 +23,9 @@ def load_cameras(path: Path, settings: Settings) -> tuple[dict[str, CameraSource
             cams[area] = FileCamera(c.get("name", area), c["path"])
         elif c["source"] == "ha":
             cams[area] = HACamera(c.get("name", area), c["entity_id"], settings.ha_url, settings.ha_token)
+        elif c["source"] == "qmmf":
+            cls = LiveQmmfCamera if c.get("always_on") else QmmfCamera
+            cams[area] = cls(c.get("name", area), int(c.get("camera_id", 0)))
         else:
             raise ValueError(f"cameras.yaml: 모르는 source {c['source']}")
     return cams, raw.get("default")

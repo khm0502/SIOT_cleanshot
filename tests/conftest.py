@@ -4,7 +4,13 @@
 요청 로그는 테스트마다 임시 폴더로 보낸다 — 실제 data/logs 를 더럽히지 않게.
 단위 테스트는 빈 설정 파일을 본다 (_isolated_env) — 실제 HA 토큰·OpenRouter 키를 읽거나 유료 API 를 부르지 않게. live 테스트만 예외.
 """
+import os
+from pathlib import Path
+
 import pytest
+
+# 테스트는 실제 보드 카메라를 열지 않고 샘플 사진을 카메라로 쓴다 (2026-12-04, config/cameras.yaml 은 qmmf)
+os.environ.setdefault("SIOT_CAMERAS", str(Path(__file__).parent / "data" / "cameras_file.yaml"))
 
 from router.bootstrap import build_assistant
 from router.common.policy import Policy

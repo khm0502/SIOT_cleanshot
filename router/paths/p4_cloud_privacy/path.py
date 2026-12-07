@@ -6,6 +6,7 @@
 원본 이미지는 인코딩 단계에 들어가지 않는다. 마스킹 중 오류가 나면 전송하지 않고 거절한다.
 원본 보관: 메모리에서만, 요청이 끝나면(성공·실패 모두) 0 으로 덮어 폐기 (router/privacy/retention.py).
 가린 영역 수는 trace 의 p4.mask 기록(note)에 남긴다.
+보낸 마스킹본은 같은 바이트를 마스킹 화면으로도 내보낸다(메모리 1장, router/privacy/preview.py, :8301).
 """
 from __future__ import annotations
 
@@ -17,10 +18,11 @@ from router.core.trace import Trace
 from router.core.types import PathId, Utterance
 from router.paths.p4_cloud_privacy.prompt import SCHEMA, build_messages
 from router.privacy.masker import PrivacyMasker
+from router.privacy.preview import LAST, MaskedPreview
 from router.privacy.retention import RawImageHold
 from router.schemas import RouteOutput
 from router.vision.camera import CameraSource
-from router.vision.image import decode, limit_size, to_data_url
+from router.vision.image import decode, encode_jpeg, jpeg_data_url, limit_size
 
 MAX_SIDE = 1024
 
@@ -29,12 +31,13 @@ class CloudPrivacyPath:
     path_id = PathId.P4
 
     def __init__(self, vlm_factory, pick_camera, masker: PrivacyMasker, validator: Validator,
-                 aliases: dict[str, tuple[str, ...]] | None = None):
+                 aliases: dict[str, tuple[str, ...]] | None = None, preview: MaskedPreview = LAST):
         self._aliases = aliases or {}  # 받아쓰기 오류 → 원래 단어 ('특볘' → '택배'), 모델에게 보내는 질문에만
         self._vlm_factory = vlm_factory
         self._pick_camera = pick_camera
         self._masker = masker
         self._validator = validator
+        self._preview = preview  # 데모 화면용: 보낸 마스킹본 1장 (router/privacy/preview.py)
 
     def _snapshot(self, text: str) -> tuple[CameraSource, bytes]:
         cam = self._pick_camera(text)
@@ -66,7 +69,9 @@ class CloudPrivacyPath:
                     question = question.replace(w, word)
             if question != utt.request.text:
                 rec.note = f"질문 보정: {question}"
-            messages = build_messages(question, cam.name, to_data_url(masked), report.counts())
+            jpeg = encode_jpeg(masked)
+            self._preview.set(jpeg, cam.name, report.counts())
+            messages = build_messages(question, cam.name, jpeg_data_url(jpeg), report.counts())
         with trace.stage("p4.vlm") as rec:
             try:
                 vlm = self._vlm_factory()

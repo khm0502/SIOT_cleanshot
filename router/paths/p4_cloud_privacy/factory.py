@@ -8,6 +8,9 @@ VLM 은 첫 호출 때 만든다 → 키·모델이 없어도 다른 경로는 �
 """
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 from router.common.policy import Policy
 from router.common.validator import Validator
 from router.config import CONFIG_DIR, ROOT, Settings
@@ -49,7 +52,7 @@ def build_detectors() -> list:
 
 def build_p4(lexicon: Lexicon, catalog: Catalog, policy: Policy, settings: Settings,
              vlm: LocalLLM | None = None) -> CloudPrivacyPath:
-    cams, default = load_cameras(CONFIG_DIR / "cameras.yaml", settings)
+    cams, default = load_cameras(Path(os.environ.get("SIOT_CAMERAS", CONFIG_DIR / "cameras.yaml")), settings)  # 테스트는 파일 카메라
     masker = PrivacyMasker(build_detectors())
     cache: list[LocalLLM] = [vlm] if vlm else []
 

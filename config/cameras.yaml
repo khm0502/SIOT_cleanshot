@@ -1,14 +1,21 @@
 # 위치(area)별 카메라 (router/vision/camera_select.py). area 키는 config/lexicon_ko.yaml 의 areas 와 같다.
 # source: file → 이미지 파일을 카메라처럼 사용 (실제 카메라가 없는 지금의 검증용, Agent.md 결정 15)
-# source: ha   → HA 카메라 엔티티 (실제 카메라를 붙이면 이것으로 교체)
+# source: ha   → HA 카메라 엔티티
+# source: qmmf → Rubik Pi 보드 카메라 (router/vision/camera.py). 2026-12-04 부터 현관에 사용
 
 default: 현관
 
 cameras:
   현관:
-    name: 현관 카메라 (검증용 이미지)
-    source: file
-    path: eval/p4/images/entry_parcel_sample.jpg
+    name: 현관 카메라
+    source: qmmf
+    camera_id: 0
+    always_on: true    # 계속 켜 두고 요청 뒤 프레임 1장만 넘김, 나머지는 즉시 0 으로 덮음 (LiveQmmfCamera)
+    # always_on 이 없으면 요청 때 열고 노출이 맞을 때까지(약 1.2초) 기다린 뒤 1장
+  # 현관:   # 실제 카메라 없이 검증할 때
+  #   name: 현관 카메라 (검증용 이미지)
+  #   source: file
+  #   path: eval/p4/images/entry_parcel_sample.jpg
   # 현관:
   #   name: 현관 카메라
   #   source: ha

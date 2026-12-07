@@ -1,0 +1,7 @@
+# 단위 테스트용 카메라 — 실제 보드 카메라 대신 샘플 사진 (tests/conftest.py 가 SIOT_CAMERAS 로 지정)
+default: 현관
+cameras:
+  현관:
+    name: 현관 카메라 (검증용 이미지)
+    source: file
+    path: eval/p4/images/entry_parcel_sample.jpg

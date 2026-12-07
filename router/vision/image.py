@@ -25,11 +25,19 @@ def limit_size(img: np.ndarray, max_side: int) -> np.ndarray:
     return img if scale >= 1 else cv2.resize(img, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
 
 
-def to_data_url(img: np.ndarray, quality: int = 85) -> str:
+def encode_jpeg(img: np.ndarray, quality: int = 85) -> bytes:
     ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])
     if not ok:
         raise ValueError("JPEG 인코딩 실패")
-    return "data:image/jpeg;base64," + base64.b64encode(buf.tobytes()).decode()
+    return buf.tobytes()
+
+
+def jpeg_data_url(jpeg: bytes) -> str:
+    return "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()
+
+
+def to_data_url(img: np.ndarray, quality: int = 85) -> str:
+    return jpeg_data_url(encode_jpeg(img, quality))
 
 
 def from_data_url(url: str) -> np.ndarray:

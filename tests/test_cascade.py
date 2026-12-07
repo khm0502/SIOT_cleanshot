@@ -57,3 +57,31 @@ def test_who_questions_without_a_visit_do_not_send_camera_images():
         assert PathId.P4 not in _route(text) and PathId.P5 in _route(text)
     for text in ["현관에 누가 왔어?", "문 앞에 누구 있어?", "밖에 누가 서 있어?"]:
         assert PathId.P4 in _route(text)
+
+
+def test_p5_vision_handoff_goes_to_p4(ha, catalog, policy, tmp_path):
+    """12/07 시험: '사진에 사람이 있어?'는 카메라 단어 목록에 없어 P5 로 갔고, P5 의 handoff=vision 이 게이트에서 실패했다 → P4 로 넘긴다."""
+    from router.config import Settings
+    from router.context.store import ContextStore
+    from router.paths.p5_cloud_direct.factory import build_p5
+    from tests.test_p5_cloud_direct import j
+    from tests.test_p5_external import fake_open_meteo
+    text = "사진에 사람이 있어?"
+    assert PathId.P4 not in _route(text)
+    llm = ScriptedLLM({"사람": j(handoff="vision")})
+    vlm = ScriptedLLM({"사람": '{"handoff": "none", "intent": "answer", "speech": "현관에 사람이 한 명 서 있어요."}'})
+    p5 = build_p5(catalog, policy, Settings(ha_url="", ha_token=None, home_lat=37.38, home_lon=126.67), ContextStore(ha),
+                  llm=llm, get=fake_open_meteo, cache=tmp_path / "c.json")
+    res = build_assistant(ha=ha, vlm=vlm, overrides={PathId.P5: p5}).handle(Request(text))
+    assert res.ok and res.path == PathId.P4, res.error
+    assert _ran(res)[-2:] == ["P5.run", "P4.run"] and res.speech.startswith("현관에 사람이")
+    assert len(vlm.calls) == 1
+
+
+def test_p5_vision_handoff_reports_both_reasons_when_p4_fails(ha, catalog, policy, tmp_path):
+    """P4 도 실패하면(여기서는 VLM 키 없음) 두 경로의 사유를 모두 남긴다. P4 는 한 번만 시도한다."""
+    from tests.test_p5_cloud_direct import j
+    res = _assistant(ha, catalog, policy, tmp_path, llm=ScriptedLLM({"사람": j(handoff="vision")})).handle(Request("사진에 사람이 있어?"))
+    assert not res.ok and res.path == PathId.P4
+    assert "P5: P5 출력 handoff=vision → P4" in res.error and "P4: 클라우드 VLM 실패" in res.error
+    assert _ran(res).count("P4.run") == 1

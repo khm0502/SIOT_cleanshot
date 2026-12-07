@@ -5,6 +5,7 @@
 P5(클라우드 LLM)가 만든 제어·조회가 실행까지 모두 성공하면 캐시에 저장한다(router/cache) — 같은 발화는 다음부터 캐시 경로가 처리한다.
 캐시로 저장·처리한 직후 60초 안에 "그거 아니야" 같은 정정(lexicon correction)이 오면 그 항목을 지운다 (실행한 동작을 되돌리지는 않는다).
 확인 질문(intent=clarify, 또는 검증기가 확인 필요라고 본 동작)은 실행하지 않고 보류 동작으로 저장한 뒤 질문을 돌려준다(continue_conversation).
+경로가 HandoffTo 로 다른 경로를 지목하면(P5 handoff=vision → P4) 아직 시도하지 않은 그 경로를 이어서 시도한다.
 경로별 처리만 경로마다 다르고 나머지는 공통. 모든 요청은 성공·실패·예외와 관계없이 요청 로그에 남는다(router/core/request_log.py). 경로 추가는 bootstrap 의 paths 에 DataPath 를 넣는다.
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ from typing import Callable
 from router.common.executor import Executor
 from router.common.responder import MSG_CONFIRM, MSG_INVALID, MSG_NO_PATH, MSG_REJECTED, Responder
 from router.common.validator import Validator
-from router.core.errors import PathRejected
+from router.core.errors import HandoffTo, PathRejected
 from router.core.request_log import RequestLogger
 from router.core.trace import Trace
 from router.core.types import PathId, Request, Response, Utterance
@@ -113,7 +114,9 @@ class Assistant:
             return Response(MSG_NO_PATH, ok=False, error="경로를 정하지 못함", trace=trace)
 
         rejected: list[str] = []
-        for path_id in candidates:
+        tried: list[PathId] = []
+        for path_id in candidates:  # HandoffTo 가 뒤에 경로를 더할 수 있다
+            tried.append(path_id)
             if self.on_path_start:
                 self.on_path_start(path_id)
             try:
@@ -122,8 +125,10 @@ class Assistant:
                 break
             except PathRejected as e:
                 rejected.append(f"{path_id.value}: {e.reason}")
+                if isinstance(e, HandoffTo) and e.path in self._paths and e.path not in tried and e.path not in candidates:
+                    candidates.append(e.path)
         else:
-            return Response(MSG_REJECTED, ok=False, path=candidates[-1], error="; ".join(rejected), trace=trace)
+            return Response(MSG_REJECTED, ok=False, path=tried[-1], error="; ".join(rejected), trace=trace)
         return self._finish(out, path_id, request, trace, text=None if fu and fu.context else utt.text)  # 맥락 묶음 문장은 캐시에 저장하지 않는다
 
     def _self_corrected(self, text: str) -> bool:

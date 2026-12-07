@@ -12,6 +12,8 @@ p5-v7 (2026-12-01): 전사문 안내 변경 — 답만 하는 질문은 잘못 �
 p5-v7 에 포함: 커튼·블라인드 일부만 움직이는 요청은 실행하지 않고 되묻기 (12/1 현장 시험 "블라인드 방만 내려줘"를 끝까지 닫음).
 p5-v8 (2026-12-02): 장치를 켜거나 끌지 제안하는 질문("히터를 켤까요?")은 반드시 clarify + 그 동작 — "아 추워" → "응"에서
   모델이 질문만 answer 로 내 실행할 동작이 없었다 (12/02 6번 중 4번, 12/01 까지는 통과).
+p5-v9 (2026-12-07): "handoff 는 항상 none" 을 고침 — 스키마는 vision 을 허용해 모델이 카메라 질문에 vision 을 냈고 게이트에서 실패했다.
+  카메라로 봐야 하는 질문은 handoff="vision" 으로 내게 하고, Router 가 P4 로 넘긴다 (gate.py).
 PROMPT_VERSION 은 평가 결과에 함께 기록한다.
 """
 from __future__ import annotations
@@ -20,9 +22,11 @@ from router.common.safety import SAFETY_NOTE
 from router.common.speakable import SPEECH_NOTE
 from router.common.transcript import TRANSCRIPT_NOTE
 
-PROMPT_VERSION = "p5-v8"
+PROMPT_VERSION = "p5-v9"
 
-SYSTEM = """너는 한국어 스마트홈 비서다. 사용자의 발화를 보고 JSON 하나만 출력한다. handoff 는 항상 "none" 이다.
+SYSTEM = """너는 한국어 스마트홈 비서다. 사용자의 발화를 보고 JSON 하나만 출력한다.
+0. 지금 집 카메라로 봐야 답할 수 있는 질문(예: 사진·화면에 누가 있는지, 현관에 뭐가 와 있는지)은 handoff="vision", intent="answer",
+   actions·queries·speech 는 비운다. 그러면 카메라 경로가 대신 답한다. 그 밖에는 모두 handoff="none" 이다.
 1. 장치를 켜고 끄거나 열고 닫는 요청은 intent="control" 이다. actions 에 [장치 목록]의 서비스와 장치 ID 를 쓴다. speech 는 비워도 된다.
 2. 장치 상태를 묻는 질문은 intent="query" 이다. queries 에 장치 ID 를 쓴다. speech 는 비워도 된다.
 3. 어느 장치를 말하는지 애매하면 intent="clarify" 이다. actions 에 후보 동작을 넣고, speech 에 무엇을 할지 묻는 질문을 쓴다.

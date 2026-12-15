@@ -40,4 +40,4 @@ P4 경로([router/paths/p4_cloud_privacy](../paths/p4_cloud_privacy/README.md))�
 
 ## 검증 상태
 - 검증됨: `FileCamera`, `camera_select`, `image` — `tests/test_p4_privacy.py`(이미지 왕복·축소, 카메라 선택 3가지), `tests/test_p4_cloud_privacy.py`(끝까지 실행).
-- 미검증: `HACamera` — 실제 카메라 연결 후 확인 예정.
+- `HACamera` 는 시연 구성에서 쓰지 않는다. 시연에서는 보드 CSI 카메라(QmmfCamera/LiveQmmfCamera)를 쓴다.

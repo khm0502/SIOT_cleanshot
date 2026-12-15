@@ -71,7 +71,7 @@
 - **`rescore.py`**: 저장된 원문을 현재 채점 기준으로 다시 채점한다(모델 재실행 없음) → `<원본>.rescored.jsonl`.
 - **`probe.py` (층별 선형 프로빙)**: `probe_set.yaml`(평가셋과 겹치지 않는 문장, dev fixture `dev_weekday_left` 하나로 고정)을 실제 P3 프롬프트에 넣고, `transformers` 로 `output_hidden_states=True` 를 켜 **각 층의 마지막 토큰 은닉 상태**를 모은다. 층마다 `StandardScaler + LogisticRegression(C=0.1)` 을 `StratifiedKFold(5, shuffle, random_state=0)` 교차검증하고, 발화 글자 n-gram(1–3, TF-IDF) 분류기를 표면 단서 기준선으로 비교한다. 과제는 '넘김 종류'(local/vision/external)와 '장치 존재'(있음/없음). 해석: 출력은 틀리는데 중간층 정확도가 높고 기준선보다 확실히 높으면 "정보는 있는데 안 쓰는" 방해물(편집 후보), 층 정확도가 낮으면 능력 부족.
 - **`decision.py` (출력 결정)**: 강제 접두사 뒤 선택지별 로그확률 합을 비교한다. handoff 는 `{"handoff": "` 뒤에 `none`/`vision`/`external`, device_exists 는 `{"handoff": "none", "intent": "` 뒤에 `control`/`answer`. 생성 형식과 무관하게 결정만 본다.
-- `BASELINE.md`: Qwen2.5-1.5B 기준선·진단 기록. `edit/ASTRA_PROMPT.md`: 가중치 직접 편집(weight-space programming) 작업을 맡기는 지시문(5090 서버 `/work/siot` 기준).
+- `BASELINE.md`: Qwen2.5-1.5B 기준선·진단 기록. `edit/ASTRA_PROMPT.md`: 가중치 직접 편집(weight-space programming) 실험 지시문. P3 제외로 진행하지 않았고 기록으로만 남겼다.
 
 ### 그 밖
 - `scenarios.yaml`: 경로별 대표 시나리오(Agent.md §5). 항목마다 `id`, `path`(정답 경로), `text`, `why`, `expect`(RouteOutput), `variants`. `tests/test_p1_local_direct.py`·`test_p2_local_context.py` 와 `routing/cascade_check.py` 가 읽는다.

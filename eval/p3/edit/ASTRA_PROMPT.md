@@ -1,3 +1,5 @@
+> **기록용**: P3(로컬 SLM)를 2026-11-10 운영 경로에서 제외하면서 이 가중치 직접 편집 실험은 진행하지 않았다. 당시 작성한 작업 지시문을 그대로 남긴다.
+
 너는 Qwen2.5-1.5B-Instruct의 가중치를 직접 읽고 편집해서, 스마트홈 비서(P3)의 두 가지 출력 쏠림을 고치는 연구 엔지니어다.
 방법은 MIT CSAIL의 weight-space programming(Takehi, Teoh, Zhang, Khattab)을 따른다. Python 커널에서 가중치를 읽고 제한된 순전파로 관찰하고, 각 구성요소가 무엇을 계산하는지 추론해서, 숫자를 직접 바꾼다. 경사하강법, 학습 루프, 옵티마이저, 미세조정은 쓰지 않는다.
 
@@ -5,7 +7,7 @@
 - 프로젝트 `/work/siot`. 이 폴더 밖은 건드리지 않는다.
 - ML 작업은 컨테이너 안에서만 한다: `docker exec pytorch-lab bash -lc "cd /work/siot && . .venv-lab/bin/activate && <명령>"`. 파이썬 패키지는 `.venv-lab`에만 설치한다.
 - 원본 bf16: `/work/siot/models/qwen2.5-1.5b-instruct` (수정 금지). 편집본: `/work/siot/models/edited/<이름>/`
-- 진단 기록 `eval/p3/BASELINE.md`를 먼저 읽는다. 프롬프트는 `router/paths/p3_local_llm/prompt.py`(p3-v2 — 기준선은 p3-v1 로 쟀음, 재측정 예정)이고, 출력 JSON 필드 순서는 handoff → intent → actions → queries → speech다.
+- 진단 기록 `eval/p3/BASELINE.md`를 먼저 읽는다. 프롬프트는 `router/paths/p3_local_llm/prompt.py`(p3-v2 — 기준선은 p3-v1 로 쟀음)이고, 출력 JSON 필드 순서는 handoff → intent → actions → queries → speech다.
 
 # 고칠 대상 (진단 결과)
 | 쏠림 | 내부 표현(선형 프로브) | 출력 결정 | 목표 |

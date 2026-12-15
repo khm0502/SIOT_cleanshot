@@ -14,7 +14,7 @@ from router.common.validator import Validator
 from router.context.store import ContextStore
 from router.core.catalog import Device
 from router.core.clock import ko_datetime, now
-from router.core.errors import CloudError, PathRejected
+from router.core.errors import CloudDown, CloudError, CloudUnreachable, PathRejected
 from router.core.trace import Trace
 from router.core.types import PathId, Utterance
 from router.external.store import ExternalInfoStore
@@ -66,6 +66,8 @@ class CloudDirectPath:
             try:
                 llm = self._llm()
                 raw = llm.chat_json(build_messages(utt.request.text, context), self._schema)
+            except CloudUnreachable as e:
+                raise CloudDown(f"클라우드 LLM 연결 끊김: {e}") from e
             except CloudError as e:
                 raise PathRejected(f"클라우드 LLM 실패: {e}") from e
             rec.note = usage_note(llm)

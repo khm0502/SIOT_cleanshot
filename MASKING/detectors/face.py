@@ -12,7 +12,7 @@ except ImportError:
 
 MODEL = Path(__file__).resolve().parents[1] / "models" / "face_detection_yunet_2023mar.onnx"
 SIZE = 1024
-SCALE = 2.2
+SCALE = 2.0  # 2026-12-08 현장: 가림이 너무 넓어 약 90%로 (전에는 2.2)
 CONF = 0.3
 NMS = 0.3
 THREADS = 4

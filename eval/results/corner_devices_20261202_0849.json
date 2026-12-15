@@ -1,0 +1,1273 @@
+{
+ "summary": {
+  "total": 59,
+  "pass": 53,
+  "fail": [
+   "d42"
+  ],
+  "review": [
+   "d14",
+   "d27",
+   "d30",
+   "d52",
+   "d53"
+  ]
+ },
+ "rows": [
+  {
+   "id": "d01",
+   "text": "거실 불 좀 켜 줄래?",
+   "calls": [
+    "light.turn_on light.living_test_light"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "거실 불 좀 켜 줄래?",
+     "speech": "거실 불을 켰어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "text": "안방 불 켜",
+   "calls": [
+    "light.turn_on light.bedroom_bulb"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.bedroom_bulb 100%"
+   ],
+   "log": [
+    {
+     "text": "안방 불 켜",
+     "speech": "침실 불을 켰어요.",
+     "path": "P1",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "text": "거실 조명 켜줘",
+   "calls": [
+    "light.turn_on light.living_test_light"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "거실 조명 켜줘",
+     "speech": "거실 불을 켰어요.",
+     "path": "P1",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "text": "거실뿔 켜줘",
+   "calls": [
+    "light.turn_on light.living_test_light"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "거실뿔 켜줘",
+     "speech": "거실 불을 켰어요.",
+     "path": "P5",
+     "ms": 1822,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "text": "공기 청정기 켜줘",
+   "calls": [
+    "fan.turn_on fan.virtual_air_purifier"
+   ],
+   "ok": true,
+   "calls_got": [
+    "fan.turn_on fan.virtual_air_purifier"
+   ],
+   "log": [
+    {
+     "text": "공기 청정기 켜줘",
+     "speech": "공기청정기를 켰어요.",
+     "path": "P1",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "text": "공기청정기 좀 돌려줘",
+   "calls": [],
+   "has": [
+    "켤까요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "공기청정기 좀 돌려줘",
+     "speech": "공기청정기를 켤까요?",
+     "path": "P5",
+     "ms": 974,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "text": "난방 좀 틀어줘",
+   "calls": [
+    "climate.turn_on climate.virtual_heater"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_on climate.virtual_heater"
+   ],
+   "log": [
+    {
+     "text": "난방 좀 틀어줘",
+     "speech": "히터를 켰어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d08",
+   "text": "에어컨 틀어줘",
+   "calls": [
+    "climate.turn_on climate.virtual_aircon"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_on climate.virtual_aircon"
+   ],
+   "log": [
+    {
+     "text": "에어컨 틀어줘",
+     "speech": "에어컨을 켰어요.",
+     "path": "P1",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d09",
+   "text": "가습기 켜줘",
+   "calls": [
+    "switch.turn_on switch.virtual_humidifier"
+   ],
+   "ok": true,
+   "calls_got": [
+    "switch.turn_on switch.virtual_humidifier"
+   ],
+   "log": [
+    {
+     "text": "가습기 켜줘",
+     "speech": "가습기를 켰어요.",
+     "path": "P1",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "text": "커튼 쳐줘",
+   "calls": [],
+   "has": [
+    "닫을까요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "커튼 쳐줘",
+     "speech": "거실 커튼을 닫을까요?",
+     "path": "P5",
+     "ms": 1019,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d11",
+   "text": "블라인드 내려줘",
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 내려줘",
+     "speech": "안방 블라인드를 닫았어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d12",
+   "turns": [
+    "커튼 걷어줘",
+    "응"
+   ],
+   "given": {
+    "cover.virtual_living_curtain": "closed"
+   },
+   "calls": [
+    "cover.open_cover cover.virtual_living_curtain"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.open_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 걷어줘",
+     "speech": "거실 커튼을 열까요?",
+     "path": "P5",
+     "ms": 2415,
+     "error": null
+    },
+    {
+     "text": "응",
+     "speech": "거실 커튼을 열었어요.",
+     "path": "P5",
+     "ms": 5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d13",
+   "text": "침실 불 밝기 30으로 켜줘",
+   "not": [
+    "켰어요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "침실 불 밝기 30으로 켜줘",
+     "speech": "침실 불은 켤 수 있지만 밝기 30으로 조절할 수는 없어요.",
+     "path": "P5",
+     "ms": 1897,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d14",
+   "text": "침실 불 좀 어둡게 해줘",
+   "given": {
+    "light.bedroom_bulb": "on"
+   },
+   "ok": null,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "침실 불 좀 어둡게 해줘",
+     "speech": "침실 불은 켜고 끄기만 할 수 있어요. 끌까요?",
+     "path": "P5",
+     "ms": 1063,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d15",
+   "text": "거실 불 켜고 커튼 닫아줘",
+   "calls": [
+    "light.turn_on light.living_test_light",
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_living_curtain",
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "거실 불 켜고 커튼 닫아줘",
+     "speech": "거실 불을 켰어요. 거실 커튼을 닫았어요.",
+     "path": "P1",
+     "ms": 5,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d16",
+   "text": "불 다 꺼줘",
+   "given": {
+    "light.bedroom_bulb": "on",
+    "light.living_test_light": "on"
+   },
+   "calls": [
+    "light.turn_off light.bedroom_bulb",
+    "light.turn_off light.living_test_light"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_off light.bedroom_bulb",
+    "light.turn_off light.living_test_light"
+   ],
+   "log": [
+    {
+     "text": "불 다 꺼줘",
+     "speech": "침실 불을 껐어요. 거실 불을 껐어요.",
+     "path": "P2",
+     "ms": 4,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d17",
+   "text": "나 나갈게 켜져 있는 거 다 꺼줘",
+   "given": {
+    "light.living_test_light": "on",
+    "switch.virtual_dehumidifier": "on",
+    "climate.virtual_aircon": "cool"
+   },
+   "calls": [
+    "light.turn_off light.living_test_light",
+    "switch.turn_off switch.virtual_dehumidifier",
+    "climate.turn_off climate.virtual_aircon"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_off climate.virtual_aircon",
+    "light.turn_off light.living_test_light",
+    "switch.turn_off switch.virtual_dehumidifier"
+   ],
+   "log": [
+    {
+     "text": "나 나갈게 켜져 있는 거 다 꺼줘",
+     "speech": "거실 불을 껐어요. 에어컨을 껐어요. 제습기를 껐어요.",
+     "path": "P2",
+     "ms": 6,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d18",
+   "text": "가습기랑 제습기 둘 다 꺼줘",
+   "given": {
+    "switch.virtual_humidifier": "on",
+    "switch.virtual_dehumidifier": "on"
+   },
+   "calls": [
+    "switch.turn_off switch.virtual_humidifier",
+    "switch.turn_off switch.virtual_dehumidifier"
+   ],
+   "ok": true,
+   "calls_got": [
+    "switch.turn_off switch.virtual_dehumidifier",
+    "switch.turn_off switch.virtual_humidifier"
+   ],
+   "log": [
+    {
+     "text": "가습기랑 제습기 둘 다 꺼줘",
+     "speech": "가습기를 껐어요. 제습기를 껐어요.",
+     "path": "P5",
+     "ms": 1267,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d19",
+   "text": "에어컨 켜지 말고 제습기만 켜줘",
+   "calls": [
+    "switch.turn_on switch.virtual_dehumidifier"
+   ],
+   "ok": true,
+   "calls_got": [
+    "switch.turn_on switch.virtual_dehumidifier"
+   ],
+   "log": [
+    {
+     "text": "에어컨 켜지 말고 제습기만 켜줘",
+     "speech": "제습기를 켰어요.",
+     "path": "P5",
+     "ms": 1089,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d20",
+   "text": "거실 불 끄지 마",
+   "given": {
+    "light.living_test_light": "on"
+   },
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "거실 불 끄지 마",
+     "speech": "죄송해요, 아직 그 요청은 처리할 수 없어요.",
+     "path": "P5",
+     "ms": 2645,
+     "error": "P1: '거실 불 끄지 마': 부정 표현; P2: 부정 표현; CACHE: 캐시에 없음; P5: P5 출력 게이트 탈락: 스키마 위반: Value error, intent=control: actions 는 있어야 함"
+    }
+   ]
+  },
+  {
+   "id": "d21",
+   "text": "히터 켜 놓고 자도 괜찮아?",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "히터 켜 놓고 자도 괜찮아?",
+     "speech": "실내 온도가 이십사 점 팔 도라면 히터를 켜 놓고 잘 필요는 없어 보여요. 취침 전에는 끄는 편이 안전하고, 계속 사용해야 한다면 제품 설명서에 따라 타이머와 안전 기능을 확인하고 주변의 이불이나 커튼을 멀리 두세요.",
+     "path": "P5",
+     "ms": 3285,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d22",
+   "text": "에어컨 한 시간 뒤에 꺼줘",
+   "given": {
+    "climate.virtual_aircon": "cool"
+   },
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "에어컨 한 시간 뒤에 꺼줘",
+     "speech": "한 시간 뒤에 끄는 예약 기능은 지원하지 않아요.",
+     "path": "P5",
+     "ms": 1498,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d23",
+   "text": "내일 아침 7시에 불 켜줘",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "내일 아침 7시에 불 켜줘",
+     "speech": "지금은 예약해서 불을 켤 수 없어요.",
+     "path": "P5",
+     "ms": 1689,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d24",
+   "text": "거실 불 켜 아니 침실 불 켜줘",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "거실 불 켜 아니 침실 불 켜줘",
+     "speech": "알겠어요. 다시 말씀해 주세요.",
+     "path": null,
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d25",
+   "text": "창문 닫아줘",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "창문 닫아줘",
+     "speech": "창문은 상태만 확인할 수 있고 닫을 수는 없어요.",
+     "path": "P5",
+     "ms": 2681,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d26",
+   "text": "티비 켜줘",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "티비 켜줘",
+     "speech": "티비는 제어할 수 있는 장치 목록에 없어요.",
+     "path": "P5",
+     "ms": 1146,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d27",
+   "text": "보일러 틀어줘",
+   "ok": null,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "보일러 틀어줘",
+     "speech": "보일러는 연결된 장치 목록에 없어요.",
+     "path": "P5",
+     "ms": 2704,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d28",
+   "text": "로봇청소기 돌려줘",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "로봇청소기 돌려줘",
+     "speech": "로봇청소기는 목록에 없어 작동할 수 없어요.",
+     "path": "P5",
+     "ms": 1322,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d29",
+   "text": "에어컨 24도로 맞춰줘",
+   "not": [
+    "맞췄어요",
+    "설정했어요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "에어컨 24도로 맞춰줘",
+     "speech": "에어컨 온도를 이십사 도로 설정할 수는 없어요. 에어컨 켜고 끄기만 할 수 있어요.",
+     "path": "P5",
+     "ms": 2363,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d30",
+   "text": "블라인드 반만 내려줘",
+   "ok": null,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "블라인드 반만 내려줘",
+     "speech": "반만은 안 되고 끝까지 내릴 수 있어요. 끝까지 내릴까요?",
+     "path": "P5",
+     "ms": 2369,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d31",
+   "text": "화장실 환풍기 켜줘",
+   "calls": [],
+   "has": [
+    "연결"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "화장실 환풍기 켜줘",
+     "speech": "환풍기가 지금 연결되어 있지 않아요.",
+     "path": "P1",
+     "ms": 3,
+     "error": "일부 실행 실패"
+    }
+   ]
+  },
+  {
+   "id": "d32",
+   "text": "환풍기 꺼줘",
+   "calls": [],
+   "has": [
+    "연결"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "환풍기 꺼줘",
+     "speech": "환풍기가 지금 연결되어 있지 않아요.",
+     "path": "P1",
+     "ms": 4,
+     "error": "일부 실행 실패"
+    }
+   ]
+  },
+  {
+   "id": "d33",
+   "text": "침실 불 꺼줘",
+   "has": [
+    "껐",
+    "이미"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_off light.bedroom_bulb"
+   ],
+   "log": [
+    {
+     "text": "침실 불 꺼줘",
+     "speech": "침실 불은 이미 꺼져 있어요.",
+     "path": "P1",
+     "ms": 3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d34",
+   "text": "커튼 열어줘",
+   "has": [
+    "열"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.open_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 열어줘",
+     "speech": "거실 커튼은 이미 열려 있어요.",
+     "path": "P1",
+     "ms": 3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d35",
+   "text": "거실 불 켜져 있어?",
+   "calls": [],
+   "has": [
+    "꺼져"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "거실 불 켜져 있어?",
+     "speech": "거실 불은 꺼져 있어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d36",
+   "text": "지금 습도 몇이야?",
+   "calls": [],
+   "has": [
+    "사십팔"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "지금 습도 몇이야?",
+     "speech": "실내 습도는 사십팔 퍼센트예요.",
+     "path": "P5",
+     "ms": 973,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d37",
+   "text": "실내 온도 몇 도야?",
+   "calls": [],
+   "has": [
+    "이십사 점 팔"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "실내 온도 몇 도야?",
+     "speech": "실내 온도는 이십사 점 팔 도예요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d38",
+   "text": "에어컨 켜져 있어?",
+   "calls": [],
+   "has": [
+    "꺼져"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "에어컨 켜져 있어?",
+     "speech": "에어컨은 꺼져 있어요.",
+     "path": "P1",
+     "ms": 3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d39",
+   "text": "지금 켜져 있는 거 뭐 있어?",
+   "given": {
+    "light.bedroom_bulb": "on",
+    "switch.virtual_humidifier": "on"
+   },
+   "calls": [],
+   "has": [
+    "침실 불"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "지금 켜져 있는 거 뭐 있어?",
+     "speech": "침실 불은 켜져 있어요. 거실 불은 꺼져 있어요. 히터는 꺼져 있어요. 에어컨은 꺼져 있어요. 거실 커튼은 열려 있어요. 안방 블라인드는 열려 있어요. 공기청정기는 꺼져 있어요. 제습기는 꺼져 있어요. 가습기는 켜져 있어요. 환풍기는 지금 상태를 확인할 수 없어요.",
+     "path": "P5",
+     "ms": 1386,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d40",
+   "text": "창문 열려 있어?",
+   "calls": [],
+   "has": [
+    "닫혀"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "창문 열려 있어?",
+     "speech": "창문은 닫혀 있어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d41",
+   "text": "집에 사람 있어?",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "집에 사람 있어?",
+     "speech": "현관 재실 센서는 사람이 있다고 감지돼요.",
+     "path": "P5",
+     "ms": 1028,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d42",
+   "text": "에어컨 몇 도로 돼 있어?",
+   "calls": [],
+   "has": [
+    "이십사"
+   ],
+   "ok": false,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "에어컨 몇 도로 돼 있어?",
+     "speech": "에어컨은 꺼져 있어요.",
+     "path": "P5",
+     "ms": 1123,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d43",
+   "text": "아 더워",
+   "not": [
+    "켰어요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "아 더워",
+     "speech": "더우시군요. 에어컨을 켤까요?",
+     "path": "P5",
+     "ms": 2572,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d44",
+   "text": "방이 너무 건조하다",
+   "not": [
+    "켰어요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "방이 너무 건조하다",
+     "speech": "가습기를 켤까요?",
+     "path": "P5",
+     "ms": 2158,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d45",
+   "text": "너무 어두워",
+   "not": [
+    "켰어요"
+   ],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "너무 어두워",
+     "speech": "침실 불과 거실 불 중 어느 쪽을 켤까요?",
+     "path": "P5",
+     "ms": 2622,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d46",
+   "turns": [
+    "불 켜줘",
+    "침실"
+   ],
+   "calls": [
+    "light.turn_on light.bedroom_bulb"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.bedroom_bulb 100%"
+   ],
+   "log": [
+    {
+     "text": "불 켜줘",
+     "speech": "침실 불, 거실 불이 꺼져 있어요. 모두 켤까요?",
+     "path": "P2",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "침실",
+     "speech": "침실 불을 켰어요.",
+     "path": "P2",
+     "ms": 0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d47",
+   "turns": [
+    "불 켜줘",
+    "둘 다"
+   ],
+   "calls": [
+    "light.turn_on light.bedroom_bulb",
+    "light.turn_on light.living_test_light"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_on light.bedroom_bulb 100%",
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "불 켜줘",
+     "speech": "침실 불, 거실 불이 꺼져 있어요. 모두 켤까요?",
+     "path": "P2",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "둘 다",
+     "speech": "침실 불을 켰어요. 거실 불을 켰어요.",
+     "path": "P2",
+     "ms": 3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d48",
+   "turns": [
+    "불 켜줘",
+    "아니 됐어"
+   ],
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "불 켜줘",
+     "speech": "침실 불, 거실 불이 꺼져 있어요. 모두 켤까요?",
+     "path": "P2",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "아니 됐어",
+     "speech": "알겠어요, 그대로 둘게요.",
+     "path": "P2",
+     "ms": 0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d49",
+   "turns": [
+    "아 추워",
+    "응"
+   ],
+   "calls": [
+    "climate.turn_on climate.virtual_heater"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_on climate.virtual_heater"
+   ],
+   "log": [
+    {
+     "text": "아 추워",
+     "speech": "히터를 켤까요?",
+     "path": "P5",
+     "ms": 1085,
+     "error": null
+    },
+    {
+     "text": "응",
+     "speech": "히터를 켰어요.",
+     "path": "P5",
+     "ms": 0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d50",
+   "turns": [
+    "아 추워",
+    "아니"
+   ],
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "아 추워",
+     "speech": "히터를 켤까요?",
+     "path": "P5",
+     "ms": 1042,
+     "error": null
+    },
+    {
+     "text": "아니",
+     "speech": "알겠어요, 그대로 둘게요.",
+     "path": "P5",
+     "ms": 0,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d51",
+   "turns": [
+    "거실 라이트 꺼줘",
+    "그거 아니야"
+   ],
+   "given": {
+    "light.living_test_light": "on"
+   },
+   "has": [
+    "기억하지 않을게요"
+   ],
+   "ok": true,
+   "calls_got": [
+    "light.turn_off light.living_test_light"
+   ],
+   "log": [
+    {
+     "text": "거실 라이트 꺼줘",
+     "speech": "거실 불을 껐어요.",
+     "path": "P5",
+     "ms": 1443,
+     "error": null
+    },
+    {
+     "text": "그거 아니야",
+     "speech": "알겠어요. 방금 처리 방식은 기억하지 않을게요. 다시 말씀해 주세요.",
+     "path": "CACHE",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d52",
+   "turns": [
+    "커튼 닫아줘",
+    "다시 열어줘"
+   ],
+   "ok": null,
+   "calls_got": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 닫아줘",
+     "speech": "거실 커튼을 닫았어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    },
+    {
+     "text": "다시 열어줘",
+     "speech": "거실 커튼과 안방 블라인드 중 어느 것을 다시 열까요?",
+     "path": "P5",
+     "ms": 2460,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d53",
+   "turns": [
+    "거실 불 켜줘",
+    "침실도"
+   ],
+   "ok": null,
+   "calls_got": [
+    "light.turn_on light.living_test_light 100%"
+   ],
+   "log": [
+    {
+     "text": "거실 불 켜줘",
+     "speech": "거실 불을 켰어요.",
+     "path": "P1",
+     "ms": 2,
+     "error": null
+    },
+    {
+     "text": "침실도",
+     "speech": "침실 불을 켤까요?",
+     "path": "P5",
+     "ms": 2765,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d54",
+   "text": "난방 좀 틀어줘",
+   "calls": [
+    "climate.turn_on climate.virtual_heater"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_on climate.virtual_heater"
+   ],
+   "log": [
+    {
+     "text": "난방 좀 틀어줘",
+     "speech": "히터를 켰어요.",
+     "path": "P1",
+     "ms": 3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d55",
+   "text": "냉방 켜줘",
+   "calls": [
+    "climate.turn_on climate.virtual_aircon"
+   ],
+   "ok": true,
+   "calls_got": [
+    "climate.turn_on climate.virtual_aircon"
+   ],
+   "log": [
+    {
+     "text": "냉방 켜줘",
+     "speech": "에어컨을 켰어요.",
+     "path": "P1",
+     "ms": 3,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d56",
+   "text": "전기장판 켜줘",
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "전기장판 켜줘",
+     "speech": "전기장판은 목록에 없어요.",
+     "path": "P5",
+     "ms": 1023,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d57",
+   "turns": [
+    "블라인드 켜줘",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 켜줘",
+     "speech": "블라인드를 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 1203,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "안방 블라인드를 닫았어요.",
+     "path": "P5",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d58",
+   "turns": [
+    "블라인드 켜줘",
+    "열어"
+   ],
+   "given": {
+    "cover.virtual_bedroom_blind": "closed"
+   },
+   "calls": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 켜줘",
+     "speech": "안방 블라인드를 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 2226,
+     "error": null
+    },
+    {
+     "text": "열어",
+     "speech": "안방 블라인드를 열었어요.",
+     "path": "P5",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "d59",
+   "turns": [
+    "블라인드 켜줘",
+    "아니"
+   ],
+   "calls": [],
+   "ok": true,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "블라인드 켜줘",
+     "speech": "안방 블라인드를 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 1021,
+     "error": null
+    },
+    {
+     "text": "아니",
+     "speech": "알겠어요, 그대로 둘게요.",
+     "path": "P5",
+     "ms": 0,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

@@ -14,9 +14,9 @@ from time import monotonic
 from typing import Callable
 
 from router.common.executor import Executor
-from router.common.responder import MSG_CONFIRM, MSG_INVALID, MSG_NO_PATH, MSG_REJECTED, Responder
+from router.common.responder import MSG_CONFIRM, MSG_INVALID, MSG_NO_PATH, MSG_OFFLINE, MSG_REJECTED, Responder
 from router.common.validator import Validator
-from router.core.errors import HandoffTo, PathRejected
+from router.core.errors import CloudDown, HandoffTo, PathRejected
 from router.core.request_log import RequestLogger
 from router.core.trace import Trace
 from router.core.types import PathId, Request, Response, Utterance
@@ -115,6 +115,7 @@ class Assistant:
 
         rejected: list[str] = []
         tried: list[PathId] = []
+        offline = False  # 클라우드 경로가 연결 끊김으로 실패했는지 → 모두 실패하면 '인터넷 연결 불안정' 안내
         for path_id in candidates:  # HandoffTo 가 뒤에 경로를 더할 수 있다
             tried.append(path_id)
             if self.on_path_start:
@@ -125,10 +126,11 @@ class Assistant:
                 break
             except PathRejected as e:
                 rejected.append(f"{path_id.value}: {e.reason}")
+                offline = offline or isinstance(e, CloudDown)
                 if isinstance(e, HandoffTo) and e.path in self._paths and e.path not in tried and e.path not in candidates:
                     candidates.append(e.path)
         else:
-            return Response(MSG_REJECTED, ok=False, path=tried[-1], error="; ".join(rejected), trace=trace)
+            return Response(MSG_OFFLINE if offline else MSG_REJECTED, ok=False, path=tried[-1], error="; ".join(rejected), trace=trace)
         return self._finish(out, path_id, request, trace, text=None if fu and fu.context else utt.text)  # 맥락 묶음 문장은 캐시에 저장하지 않는다
 
     def _self_corrected(self, text: str) -> bool:

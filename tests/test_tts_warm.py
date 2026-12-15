@@ -61,3 +61,29 @@ def test_value_sentences_match_query_reply():
     out = RouteOutput(handoff="none", intent="query", queries=[Query(entity_id=temp.entity_id)])
     want = speakable(Responder(CAT).render(out, ExecutionReport(queries=[QueryResult(Query(entity_id=temp.entity_id), state="25.22")])))
     assert got == [want] == ["실내 온도는 이십오 점 이 도예요."]
+
+
+def test_wait_ready_retries_until_ha_is_up(monkeypatch):
+    from router.common import tts_warm
+    calls = []
+
+    def fake(s, text):
+        calls.append(text)
+        if len(calls) < 3:
+            raise ConnectionRefusedError(111, "Connection refused")
+
+    monkeypatch.setattr(tts_warm, "_synthesize", fake)
+    monkeypatch.setattr(tts_warm.time, "sleep", lambda _: None)
+    assert tts_warm.wait_ready(None, "a", timeout=60, every=1) is True
+    assert calls == ["a", "a", "a"]
+
+
+def test_wait_ready_gives_up_after_timeout(monkeypatch):
+    from router.common import tts_warm
+
+    def fake(s, text):
+        raise ConnectionRefusedError(111, "Connection refused")
+
+    monkeypatch.setattr(tts_warm, "_synthesize", fake)
+    monkeypatch.setattr(tts_warm.time, "sleep", lambda _: None)
+    assert tts_warm.wait_ready(None, "a", timeout=0, every=1) is False

@@ -10,7 +10,7 @@
 1. HA 클라이언트에 `get_states`가 있으면 한 번에 읽는다(2026-12-01: P2·P5 문맥 준비 22·41ms → 약 8ms). 없거나 한 번에 읽기가 `HAError`로 실패하면 장치마다 `ha.get_state(entity_id).get("state")`를 부른다.
 2. 장치별로 `HAError`가 나거나(하나씩 읽을 때) 결과에 없거나 값이 `unavailable`/`unknown`이면 `None`으로 둔다.
 3. `{entity_id: state 또는 None}`을 돌려준다. 값이 `None`인 장치는 P2의 상태 조건("켜져 있는 것")에 맞지 않으므로 후보에서 자연히 빠진다.
-- 이력(history) 조회는 아직 없다. 독스트링에 "P3에서 추가할 자리"로 적혀 있다.
+- 이력(history) 조회는 넣지 않았다. 쓰려던 P3 경로를 운영에서 제외했기 때문이다.
 
 **`HouseContext`** — 스냅샷 데이터 구조
 1. `now`(datetime), `states: {entity_id: str|None}`, `events: [Event(time, entity_id, old, new)]`를 가진다.

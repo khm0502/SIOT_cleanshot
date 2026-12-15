@@ -18,19 +18,29 @@ from router.core.types import PathId, Utterance
 from router.nlu.normalize import compact
 
 LOCAL = [PathId.P1, PathId.P2, PathId.CACHE]
+ARRIVED = compact("왔어")  # routing.yaml weather_words 설명 참고
 
 
 class CascadeRouter:
-    def __init__(self, vision_words: list[str]):
+    def __init__(self, vision_words: list[str], weather_words: list[str] | None = None):
         self._vision = [compact(w) for w in vision_words]
+        self._weather = list(weather_words or [])
 
     @classmethod
     def from_yaml(cls, path: Path) -> "CascadeRouter":
-        return cls(yaml.safe_load(path.read_text(encoding="utf-8"))["vision_words"])
+        cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+        return cls(cfg["vision_words"], cfg.get("weather_words"))
 
     def needs_image(self, text: str) -> bool:
         t = compact(text)
-        return any(w in t for w in self._vision)
+        hits = [w for w in self._vision if w in t]
+        if hits == [ARRIVED] and self._about_weather(text):
+            return False  # "오늘 비 왔어?" → 날씨 조회 (P5). 카메라 단어가 '왔어' 하나뿐일 때만
+        return bool(hits)
+
+    def _about_weather(self, text: str) -> bool:
+        """낱말 첫머리가 날씨 표현인가 ('비가', '비왔어' 는 예, '티비' 는 아니오)."""
+        return any(tok.startswith(w) for tok in text.split() for w in self._weather)
 
     def route(self, utt: Utterance) -> list[PathId]:
         return LOCAL + [PathId.P4 if self.needs_image(utt.request.text) else PathId.P5]

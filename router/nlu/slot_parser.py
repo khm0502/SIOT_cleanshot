@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from router.nlu.lexicon import Lexicon, contains_any, find_keys
+from router.nlu.lexicon import Lexicon, contains_any, find_keys, strip_table
 
 
 class Mode(str, Enum):
@@ -59,6 +59,9 @@ def parse_slots(text: str, lex: Lexicon) -> SlotParse:
 
     if contains_any(text, lex.time_questions):
         return _fail("시간 질문")
+    if find_keys(text, lex.state_filters) and find_keys(strip_table(text, lex.state_filters), lex.actions):
+        # '환풍기 꺼져 있으면 켜줘'·'켜져 있는 불 꺼줘': 상태 조건 + 동작 → 지금 상태를 보는 P2 가 처리 (12/08 현장: P1 이 조회로만 답함)
+        return _fail("상태 조건 명령")
     if contains_any(text, lex.query_markers):
         return SlotParse(Slots(Mode.QUERY, kinds[0], area))
     if contains_any(text, lex.unsupported):

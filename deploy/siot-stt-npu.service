@@ -5,12 +5,15 @@
 [Unit]
 Description=SIOT NPU Whisper (Wyoming, :10300)
 After=network-online.target
+Wants=network-online.target
+# 부팅 직후 NPU·HA 가 늦게 떠서 실패해도 포기하지 않고 계속 다시 시도한다 (2026-12-07)
+StartLimitIntervalSec=0
 
 [Service]
 User=ubuntu
 WorkingDirectory=/home/ubuntu/SIOT_cleanshot
 ExecStart=/home/ubuntu/SIOT_cleanshot/.venv-npu/bin/python -m router.stt.npu.server --port 10300 --bundle data/npu/qat_v3
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]

@@ -13,7 +13,7 @@ from __future__ import annotations
 from router.llm.openrouter import usage_note
 from router.common.llm_gate import gate
 from router.common.validator import Validator
-from router.core.errors import CloudError, PathRejected
+from router.core.errors import CloudDown, CloudError, CloudUnreachable, PathRejected
 from router.core.trace import Trace
 from router.core.types import PathId, Utterance
 from router.paths.p4_cloud_privacy.prompt import SCHEMA, build_messages
@@ -76,6 +76,8 @@ class CloudPrivacyPath:
             try:
                 vlm = self._vlm_factory()
                 raw_out = vlm.chat_json(messages, SCHEMA)
+            except CloudUnreachable as e:
+                raise CloudDown(f"클라우드 VLM 연결 끊김: {e}") from e
             except CloudError as e:
                 raise PathRejected(f"클라우드 VLM 실패: {e}") from e
             rec.note = usage_note(vlm)

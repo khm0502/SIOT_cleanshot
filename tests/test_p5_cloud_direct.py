@@ -28,7 +28,7 @@ API_ANSWER = j(speech="지금 미세먼지가 나빠요. 거실 창문이 열려
 
 def test_topics():
     t = load_external_config()["api_topics"]
-    assert api_topics_in("오늘 미세먼지 어때? 창문 열어놔도 돼?", t) == ["air_quality"]
+    assert api_topics_in("오늘 미세먼지 어때? 창문 열어놔도 돼?", t) == ["weather", "air_quality"]  # 12/08: 창문 열기 질문은 날씨도 붙인다
     assert api_topics_in("내일 비 와?", t) == ["weather"]
     assert api_topics_in("삼성전자 주가 올랐어?", t) == []
 
@@ -60,7 +60,7 @@ def test_p5_api_mode_uses_cached_facts_and_shareable_home_state(ha, catalog, pol
     assert "PM10) 95.0㎍/㎥ 나쁨" in sent and "- 창문: 열림" in sent
     assert "- light.bedroom_bulb | 침실 불 | light.turn_off, light.turn_on" in sent  # 장치 목록 (제어용)
     assert "사람 감지" not in sent and "사람 없음" not in sent  # 재실 상태는 보내지 않음
-    assert next(s.note for s in res.trace.stages if s.name == "p5.topics") == "air_quality"
+    assert next(s.note for s in res.trace.stages if s.name == "p5.topics") == "weather,air_quality"
 
 
 def test_p5_without_api_topic_uses_same_llm_without_web(ha, catalog, policy, tmp_path):

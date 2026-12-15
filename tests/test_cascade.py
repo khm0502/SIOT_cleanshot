@@ -85,3 +85,41 @@ def test_p5_vision_handoff_reports_both_reasons_when_p4_fails(ha, catalog, polic
     assert not res.ok and res.path == PathId.P4
     assert "P5: P5 출력 handoff=vision → P4" in res.error and "P4: 클라우드 VLM 실패" in res.error
     assert _ran(res).count("P4.run") == 1
+
+
+class _RaisingLLM:
+    name = "raising"
+    last_usage = None
+
+    def __init__(self, exc):
+        self.exc = exc
+
+    def chat_json(self, messages, schema=None):
+        raise self.exc
+
+
+def test_cloud_unreachable_says_internet_unstable(ha, catalog, policy, tmp_path):
+    """12/07: 클라우드 연결이 끊긴 게 분명할 때만 '인터넷 연결이 불안정' 이라고 말한다."""
+    from router.common.responder import MSG_OFFLINE
+    from router.core.errors import CloudUnreachable
+    res = _assistant(ha, catalog, policy, tmp_path, llm=_RaisingLLM(CloudUnreachable("dns"))).handle(Request("오늘 무슨 요일이야?"))
+    assert not res.ok and res.speech == MSG_OFFLINE
+    assert "P5: 클라우드 LLM 연결 끊김" in res.error
+
+
+def test_cloud_timeout_keeps_normal_rejection(ha, catalog, policy, tmp_path):
+    """응답 대기시간 초과는 연결 끊김이 아니다 → 원래 거절 문구."""
+    from router.common.responder import MSG_OFFLINE, MSG_REJECTED
+    from router.core.errors import CloudError
+    res = _assistant(ha, catalog, policy, tmp_path, llm=_RaisingLLM(CloudError("timed out"))).handle(Request("오늘 무슨 요일이야?"))
+    assert not res.ok and res.speech == MSG_REJECTED != MSG_OFFLINE
+
+
+def test_weather_arrival_is_not_camera():
+    # 12/08 현장: '왔어' 단독이 카메라 단어라 "오늘 비 왔어?"가 사진을 찍어 VLM 으로 갔다
+    r = CascadeRouter.from_yaml(CONFIG_DIR / "routing.yaml")
+    for t in ["오늘 비 왔어?", "어제 눈 왔어?", "오늘 비가 왔어?", "비왔어?"]:
+        assert not r.needs_image(t), t
+    for t in ["현관에 택배 왔어?", "숙배 왔어", "현관 특별 왔어?", "현관에 티비 왔어?", "현관에 누가 왔어?",
+              "카메라로 비 오는지 봐줘", "현관에 비 와 있어?"]:
+        assert r.needs_image(t), t

@@ -72,4 +72,4 @@ P4 는 장치를 제어하지 않고 답 문장만 만든다 (`handoff=none`, `i
   마스킹 실패 시 전송 없이 거절, VLM 미설정 시 거절, 답변 후·거절 후 원본이 0 으로 덮였는지 확인한다.
 - `tests/test_p4_masking.py`: 모델 파일이 없으면 마스킹이 막히는지, `build_detectors()` 가 LabelDetector·FaceDetector 를 쓰는지 확인한다.
 - 루빅파이 지연(합성 현관 1024×576, n=10 중앙값, Agent.md §6.12): 운송장 113ms + 얼굴 43ms + 바코드 22ms = 마스킹 합계 208ms.
-- 미검증: 실제 카메라(HACamera), 실제 VLM 품질. SPEC §6 합격 기준(얼굴 99%, 누출 사진 1% 이하 등)은 아직 미달이고 실제 현관 사진 평가가 남아 있다.
+- 실제 카메라는 보드 CSI 카메라(QmmfCamera/LiveQmmfCamera)로 검증했다(2026-12-07). SPEC §6 합격 기준(얼굴 99%, 누출 사진 1% 이하 등)은 공개 사진 기준으로 미달이며, 실제 사진 603장으로 이어 학습한 결과는 MASKING/models/label_yolo11n_640_ft1202g.md 에 있다.

@@ -18,14 +18,16 @@ from __future__ import annotations
 
 import http.client
 import json
+import errno
 import logging
+import socket
 import ssl
 import threading
 import time
 from typing import Callable
 from urllib.parse import urlsplit
 
-from router.core.errors import CloudError
+from router.core.errors import CloudError, CloudUnreachable
 
 Post = Callable[[str, dict, dict], dict]
 log = logging.getLogger("siot.openrouter")
@@ -107,13 +109,28 @@ def warm(base_url: str = "https://openrouter.ai/api/v1") -> None:
     pool(base_url).warm()
 
 
+_NET_DOWN = {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ENETDOWN, errno.EHOSTDOWN}
+
+
+def unreachable(e: BaseException) -> bool:
+    """클라우드에 닿지 못했음이 분명한 오류인지 (2026-12-07). 응답 대기시간 초과(TimeoutError)는 끊김이 아니라 느린 것이므로 False.
+    DNS 실패(gaierror), 연결 거부·끊김(ConnectionError: 재접속까지 실패한 RemoteDisconnected 포함), 네트워크 없음(ENETUNREACH 등)."""
+    if isinstance(e, TimeoutError):
+        return False
+    if isinstance(e, (socket.gaierror, ConnectionError)):
+        return True
+    return isinstance(e, OSError) and e.errno in _NET_DOWN
+
+
 def _keepalive_post(timeout: float) -> Post:
     def post(url: str, headers: dict, body: dict) -> dict:
         parts = urlsplit(url)
         try:
             status, raw = pool(url, timeout).post(parts.path, headers, json.dumps(body).encode())
         except (OSError, http.client.HTTPException) as e:
-            raise CloudError(f"OpenRouter 연결 실패: {e}") from e
+            if unreachable(e):
+                raise CloudUnreachable(f"OpenRouter 연결 끊김: {e!r}") from e
+            raise CloudError(f"OpenRouter 연결 실패: {e!r}") from e
         if status >= 400:
             raise CloudError(f"OpenRouter HTTP {status}: {raw[:200]!r}")
         return json.loads(raw)

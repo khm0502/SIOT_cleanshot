@@ -53,7 +53,7 @@ sudo cp deploy/siot-voice-terminal.service /etc/systemd/system/ && sudo systemct
 journalctl -u siot-voice-terminal -f  # data/logs/voice_terminal.log 에도 남음
 sudo systemctl disable --now siot-voice-terminal   # 끄기
 ```
-주의: tmux 세션 `voice` 로 띄운 음성 단말이 있으면 먼저 끈다. 마이크는 두 프로세스가 동시에 열 수 없다.
+주의: 손으로(tmux 등) 띄운 음성 단말이 있으면 먼저 끈다. 마이크는 두 프로세스가 동시에 열 수 없다.
 
 ### HA 연결 (`siot_agent`)
 ```bash
@@ -69,4 +69,6 @@ bash deploy/install_siot_agent.sh       # ~/home-iot 를 바꾸므로 사람 승
 | `siot-router` | 검증됨 — 2026-11-06 systemd 등록, HA siot_agent 경유 응답 확인 |
 | `siot-stt-npu` | 검증됨 — 2026-11-06 실서비스 교체, HA 경유 58문장 CER 0.066 · p50 0.90 s |
 | `install_siot_agent.sh`, `ha_setup_agent.py` | 검증됨 — 2026-11-06 루빅파이 HA 2026.9.4 |
-| `siot-voice-terminal` | **아직 설치하지 않음.** 음성 단말은 지금 tmux 에서 실행 중이다. 유닛 파일 주석의 "실제 목소리 미검증"은 오래된 내용이고, 2026-11-10 실제 목소리 17회로 검증했다([`../voice_terminal/README.md`](../voice_terminal/README.md)). |
+| `siot-voice-terminal` | 검증됨 — 2026-11-10 실제 목소리 17회([`../voice_terminal/README.md`](../voice_terminal/README.md)). 2026-12-07 systemd 등록(재부팅 뒤 자동 실행 안 되던 문제), 마이크·스피커를 카드 이름(`CARD=Array`)으로 연다. |
+
+세 유닛 모두 2026-12-07 부터 `Restart=always`, `StartLimitIntervalSec=0` 이다(부팅 직후 NPU·HA·마이크가 늦게 준비돼도 계속 다시 시도). Router 는 `cam-server`·`docker` 뒤에 뜨고, 응답 음성 미리 합성은 HA·piper 가 뜰 때까지 최대 5분 기다린다.

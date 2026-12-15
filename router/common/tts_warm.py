@@ -5,7 +5,7 @@
 문장: 등록 장치 × 허용 동작의 제어 결과("거실 불을 켰어요."), 연결 끊김·실패, 켜짐/꺼짐 같은 상태 조회, 고정 문구(민감 주제 거부 등). 2026-11-20 기준 87개. Responder 를 그대로 불러 실제 응답과 글자가 같다.
 숫자가 들어가는 조회("실내 온도는 23.5도예요."), 여러 장치를 묶은 문장, 클라우드가 만든 문장은 미리 만들 수 없다.
 합성은 음성 파이프라인과 같은 경로(assist_pipeline/run, tts 단계만, 기본 파이프라인)로 요청하고 음성 URL 을 끝까지 받아야 HA 가 실제로 합성·저장한다.
-Router 시작 때 백그라운드 스레드로 한 번 돈다(router/server/__main__.py). 이미 저장된 문장은 0.1초 안에 끝난다. 실패해도 Router 동작에는 영향 없음.
+Router 시작 때 백그라운드 스레드로 한 번 돈다(router/server/__main__.py). 재부팅 직후엔 HA·piper 가 뜰 때까지 최대 5분 기다린다(wait_ready, 2026-12-07). 이미 저장된 문장은 0.1초 안에 끝난다. 실패해도 Router 동작에는 영향 없음.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import urllib.request
 
 from router.common.executor import UNAVAILABLE, ActionResult, ExecutionReport, QueryResult
 from router.common.policy import Policy
-from router.common.responder import MSG_ERROR, MSG_INVALID, MSG_NO_PATH, MSG_REJECTED, Responder, _STATE_TEXT, _VALUE_TEXT
+from router.common.responder import MSG_ERROR, MSG_INVALID, MSG_NO_PATH, MSG_OFFLINE, MSG_REJECTED, Responder, _STATE_TEXT, _VALUE_TEXT
 from router.common.speakable import speakable
 from router.config import Settings
 from router.core.catalog import Catalog
@@ -35,7 +35,7 @@ def fixed() -> list[str]:
     from router.dialog.followup import MSG_CANCELLED
     from router.external.factory import load_external_config
     from router.paths.p2_local_context.planner import _NONE_TEXT
-    return [MSG_REJECTED, MSG_INVALID, MSG_NO_PATH, MSG_ERROR, MSG_RETRY, "완료했어요.", SENSITIVE_REPLY, HELP_REPLY,
+    return [MSG_REJECTED, MSG_OFFLINE, MSG_INVALID, MSG_NO_PATH, MSG_ERROR, MSG_RETRY, "완료했어요.", SENSITIVE_REPLY, HELP_REPLY,
             load_external_config().get("unsupported_reply") or "그 정보는 지금 확인할 수 없어요.",
             MSG_FORGOT, MSG_CANCELLED, MSG_CONFIRM, *_NONE_TEXT.values()]  # 2026-12-01 추가: 로그에서 자주 나온 P2·캐시·되묻기 문구
 
@@ -118,8 +118,29 @@ def warm(s: Settings, texts: list[str]) -> dict:
     return res
 
 
+def wait_ready(s: Settings, text: str, timeout: float = 300.0, every: float = 5.0) -> bool:
+    """HA·piper 가 뜰 때까지 기다린다 (2026-12-07). 재부팅하면 Router 가 HA·piper 컨테이너보다 먼저 떠서
+    미리 합성이 전부 ConnectionRefused 로 실패했다(118건). 첫 문장 합성이 될 때까지 every 초마다 다시 해 본다."""
+    end = time.monotonic() + timeout
+    while True:
+        try:
+            _synthesize(s, text)
+            return True
+        except Exception as e:
+            if time.monotonic() + every > end:
+                log.warning("HA·TTS 가 %.0f초 안에 준비되지 않음 — 그냥 진행: %r", timeout, e)
+                return False
+            time.sleep(every)
+
+
+def _warm_when_ready(s: Settings, texts: list[str]) -> dict:
+    if texts:
+        wait_ready(s, texts[0])
+    return warm(s, texts)
+
+
 def start_background(catalog: Catalog, policy: Policy, s: Settings) -> threading.Thread:
-    th = threading.Thread(target=warm, args=(s, sentences(catalog, policy)), name="tts-warm", daemon=True)
+    th = threading.Thread(target=_warm_when_ready, args=(s, sentences(catalog, policy)), name="tts-warm", daemon=True)
     th.start()
     return th
 

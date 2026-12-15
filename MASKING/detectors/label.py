@@ -12,7 +12,7 @@ except ImportError:
 
 MODEL = Path(__file__).resolve().parents[1] / "models" / "label_yolo11n_640_synth.onnx"
 SIZE = 1024
-PAD = 0.15
+PAD = 0.085  # 2026-12-08 현장: 가림이 너무 넓어 박스 크기를 90%로 (가로·세로 1.30배 → 1.17배). 전에는 0.15
 CONF = 0.25
 IOU = 0.5
 THREADS = 4

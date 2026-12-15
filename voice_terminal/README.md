@@ -11,7 +11,7 @@
 ### 1. 마이크 입력 (`Terminal.mic`)
 - `arecord -q -D plughw:0,0 -f S16_LE -r 16000 -c 2 -t raw` 를 하위 프로세스로 띄운다(상수 `RATE=16000`, `CH=2`).
 - 표준출력에서 정확히 `CHUNK*CH*2` 바이트(1280 샘플 × 2채널 × 2바이트 = 5120바이트, 80 ms)씩 읽어 `(1280, 2)` 모양의 int16 배열로 바꾼 뒤 `asyncio.Queue(maxsize=400)` 에 넣는다. 큐가 가득 차면 가장 오래된 조각을 버린다(약 32초 분량).
-- XVF3800 은 2채널로 열리는데, 어느 채널이 명령을 잘 받는지 아직 모르기 때문에 두 채널 모두 웨이크워드를 검사하고, 감지된 채널의 소리를 그대로 파이프라인에 보낸다(모듈 docstring).
+- XVF3800 은 2채널로 열리는데, 어느 채널이 명령을 더 잘 받는지 따로 비교하지 않았으므로 두 채널 모두 웨이크워드를 검사하고, 감지된 채널의 소리를 그대로 파이프라인에 보낸다(모듈 docstring).
 - 마이크 작업이 끝나면(장치 끊김 등) 로그를 남기고 `os._exit(1)` 로 종료한다. systemd 로 띄우면 재시작된다.
 
 ### 2. 웨이크워드 감지 (`load_kws`, `Terminal.wait_wake`)
@@ -37,7 +37,7 @@ Agent.md §6.1 에 따르면 분류기는 임베딩 16프레임 위의 작은 DN
 2. `{"type": "assist_pipeline/run", "start_stage": "stt", "end_stage": "tts", "input": {"sample_rate": 16000}}` 을 보낸다. `--pipeline` 이 있으면 `pipeline`, 이어 듣기이면 `conversation_id` 를 넣는다.
 3. `run-start` 이벤트의 `runner_data.stt_binary_handler_id`(1바이트 번호)를 받는다.
 4. `send()` 작업이 큐에서 80 ms 조각을 꺼내 **감지된 채널만** 골라 `bytes([handler]) + PCM` 형태의 바이너리 프레임으로 보낸다. 끝낼 때는 `bytes([handler])` 한 바이트만 보내 스트림 끝을 알린다. `MAX_LISTEN=12.0` 초가 지나면 HA VAD 가 말 끝을 못 잡아도 끊는다.
-5. 말 끝은 HA 파이프라인의 VAD(기본 무음 0.7초)가 판정한다. Agent.md 는 0.3초로 줄이기로 결정했지만, 이 프로그램은 자체 0.3초 판정을 아직 넣지 않았다(docstring).
+5. 말 끝은 HA 파이프라인의 VAD(무음 0.7초)가 판정한다. 대기 시간은 STT 서버가 무음 0.3초에서 받아쓰기를 미리 시작해 줄인다(router/stt/npu 의 미리 받아쓰기).
 6. 받는 이벤트:
    - `stt-vad-end`, `stt-end`: 소리 보내기를 멈춘다. `stt-end` 에서 받아쓴 문장을 로그에 남기고 느린 경로 감시를 시작한다.
    - `intent-end`: `intent_output` 에서 `conversation_id`, `continue_conversation`, 응답 문장(`response.speech.plain.speech`)을 꺼낸다.
@@ -78,11 +78,10 @@ Agent.md §6.1 에 따르면 분류기는 임베딩 16프레임 위의 작은 DN
 .venv-kws/bin/python -m voice_terminal [--thr 0.95] [--device plughw:0,0] [--out plughw:0,0] [--pipeline <HA 파이프라인 id>]
 ```
 
-- 현재는 tmux 세션(`voice`)에서 띄워 쓰고 있다.
-- systemd 유닛 [`../deploy/siot-voice-terminal.service`](../deploy/siot-voice-terminal.service) 가 있지만 아직 설치하지 않았다. 설치 방법은 그 파일 머리 주석에 있다. 마이크는 두 프로세스가 동시에 열 수 없으므로 tmux 로 띄운 것을 먼저 꺼야 한다.
+- systemd 유닛 [`../deploy/siot-voice-terminal.service`](../deploy/siot-voice-terminal.service) 로 설치되어 부팅 때 자동 실행된다. 설치 방법은 그 파일 머리 주석에 있다. 마이크는 두 프로세스가 동시에 열 수 없으므로 직접 띄울 때는 서비스를 먼저 멈춘다.
 - Router(`siot-router`)와 HA 가 먼저 떠 있어야 한다.
 
 ## 검증 상태
 
 - **실제 목소리로 검증됨 (2026-11-10)**: 17회 대화에서 웨이크워드 17/17 감지(점수 0.953–1.000), STT 정확 16/17. 되묻기 흐름도 확인했다: "불 꺼줘" → "모두 끌까요?" → (웨이크워드 없이) "꺼줘" → 실행.
-- 아직 하지 않은 것: 자체 말 끝 0.3초 판정, 두 채널 중 어느 쪽이 나은지 비교, TV·대화 소음 오탐 측정과 임계값(0.95 vs 0.99) 결정(Agent.md §6.1), systemd 설치.
+- 임계값은 0.95 로 운영한다. 두 채널 비교와 TV·대화 소음 오탐 측정은 범위 밖으로 두었다.

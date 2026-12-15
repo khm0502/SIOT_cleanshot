@@ -1,0 +1,380 @@
+{
+ "summary": {
+  "total": 12,
+  "pass": 1,
+  "fail": [
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6",
+   "q7",
+   "q8",
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ],
+  "review": []
+ },
+ "rows": [
+  {
+   "id": "q1",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": true,
+   "calls_got": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드를 열까요, 닫을까요?",
+     "path": "P5",
+     "ms": 1867,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "안방 블라인드를 닫았어요.",
+     "path": "P5",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "P5",
+     "ms": 2318,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 4,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 2,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "turns": [
+    "블라인드 좀 켜봐",
+    "닫아줘"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_bedroom_blind"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_bedroom_blind"
+   ],
+   "log": [
+    {
+     "text": "블라인드 좀 켜봐",
+     "speech": "안방 블라인드는 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 2,
+     "error": null
+    },
+    {
+     "text": "닫아줘",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "r1",
+   "turns": [
+    "커튼 켜줘",
+    "닫아"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": false,
+   "calls_got": [],
+   "log": [
+    {
+     "text": "커튼 켜줘",
+     "speech": "커튼을 열까요?",
+     "path": "P5",
+     "ms": 3171,
+     "error": null
+    },
+    {
+     "text": "닫아",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "turns": [
+    "커튼 켜줘",
+    "닫아"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 켜줘",
+     "speech": "거실 커튼은 이미 열려 있어요.",
+     "path": "P5",
+     "ms": 2466,
+     "error": null
+    },
+    {
+     "text": "닫아",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 2,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "turns": [
+    "커튼 켜줘",
+    "닫아"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 켜줘",
+     "speech": "거실 커튼은 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 2,
+     "error": null
+    },
+    {
+     "text": "닫아",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "turns": [
+    "커튼 켜줘",
+    "닫아"
+   ],
+   "calls": [
+    "cover.close_cover cover.virtual_living_curtain"
+   ],
+   "ok": false,
+   "calls_got": [
+    "cover.open_cover cover.virtual_living_curtain"
+   ],
+   "log": [
+    {
+     "text": "커튼 켜줘",
+     "speech": "거실 커튼은 이미 열려 있어요.",
+     "path": "CACHE",
+     "ms": 3,
+     "error": null
+    },
+    {
+     "text": "닫아",
+     "speech": "거실 커튼, 안방 블라인드가 열려 있어요. 모두 닫을까요?",
+     "path": "P2",
+     "ms": 1,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

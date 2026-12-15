@@ -106,7 +106,7 @@ function updateBar() {
   const doneN = items.filter(x => x.done).length;
   document.getElementById('name').textContent = cur.file.replace('images/', '');
   document.getElementById('pos').textContent = `${idx + 1} / ${items.length}`;
-  document.getElementById('state').innerHTML = cur.done ? '<span class="done">확인 완료</span>' : '<span class="todo">아직 안 봄</span>';
+  document.getElementById('state').innerHTML = cur.done ? '<span class="done">확인 완료</span>' : '<span class="todo">미확인</span>';
   document.getElementById('counts').textContent = `운송장 ${cur.label.length} · 택배 ${cur.parcel.length} · 전체 확인 ${doneN}/${items.length}`;
   const m = document.getElementById('mode');
   if (adding) { m.textContent = `${adding.k === 'label' ? '운송장' : '택배 상자'} 찍는 중: ${adding.pts.length}/4`; m.style.background = adding.k === 'label' ? '#7a1f1f' : '#1f3f7a'; }

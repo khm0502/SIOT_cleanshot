@@ -42,7 +42,6 @@ Rubik Pi(QCS6490) 한 대에서 도는 한국어 음성 비서입니다.
 | [eval/](eval/README.md) | 측정·평가 스크립트 (STT, 웨이크워드, 지연, P3 SLM, P4 마스킹, 라우팅) |
 | [tests/](tests/README.md) | 단위 테스트 (가짜 HA·가짜 모델, 실제 키 없이 실행) |
 | [deploy/](deploy/README.md) | systemd 서비스 파일, HA 설치·설정 스크립트 |
-| [docs/](docs/README.md) | 전체 순서도(Visio), `RouteOutput` JSON 스키마 |
 | [MASKING/](MASKING/README.md) | P4용 개인정보(운송장·얼굴·글자) 검출기의 학습·평가 (팀원 작업 폴더) |
 
 `data/`(녹음, 로그, NPU 모델 묶음, 캐시)와 `models/`(GGUF 등 큰 모델 파일)는 git에 올리지 않습니다.

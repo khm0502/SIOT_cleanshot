@@ -36,10 +36,10 @@ P1 규칙 경로든 P5 클라우드 LLM이든, 모든 경로의 결과는 `Route
 | `action.py` | `ServiceData`, `Action`, `Query` | 위 2·3번. `ServiceData.to_ha()`는 `model_dump(exclude_none=True)`로 값이 있는 키만 HA 서비스 데이터로 낸다. `Query.attribute`가 `None`이면 state를, 아니면 그 attribute를 읽는다는 뜻이다. 새 장치 종류를 붙이면 `ServiceData`에 필드를 추가한다. |
 | `route_output.py` | `RouteOutput` | 위 4번. 각 필드에 `description`을 달아 JSON Schema에도 설명이 들어간다. |
 | `__init__.py` | 공개 이름 모음, `json_schema()` | `RouteOutput.model_json_schema()`를 돌려준다. |
-| `__main__.py` | JSON Schema 출력 | `python -m router.schemas > docs/schemas/route_output.schema.json`. |
+| `__main__.py` | JSON Schema 출력 | `python -m router.schemas` 로 JSON Schema 를 표준출력에 낸다. |
 
 참고: LLM 디코딩을 강제할 때는 이 스키마를 그대로 쓰지 않고 [common/llm_schema.py](../common/README.md)가 만든 변형을 쓴다(llama.cpp 문법 변환이 `HA_ID` 정규식의 `\.`과 `speech` 최대 길이를 처리하지 못하기 때문).
 
 ## 검증 상태
 - 전 파일: 검증됨 — `tests/test_schemas.py`(`test_valid`, `test_invalid`, `test_service_data_to_ha_drops_none`, `test_json_schema_is_closed`), `tests/test_schemas_queries.py`(answer·clarify가 queries를 가질 수 있음).
-- `__main__.py`: `docs/schemas/route_output.schema.json` 생성에 사용.
+- `__main__.py`: JSON Schema 출력에 사용.

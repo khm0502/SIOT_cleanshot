@@ -90,9 +90,7 @@ curl -L -o models/face_detection_yunet_2023mar.onnx https://media.githubusercont
 
 ## 4. 전체 흐름
 
-전체 경로 플로우차트: [`docs/flowchart/siot_flow.vsdx`](docs/flowchart/siot_flow.vsdx)
-- 미리보기: [`docs/flowchart/siot_flow.svg`](docs/flowchart/siot_flow.svg)
-- 생성기: [`docs/flowchart/gen_flowchart.py`](docs/flowchart/gen_flowchart.py). 노드나 경로를 바꿀 때는 생성기를 고쳐서 다시 만든다.
+요청 하나가 처리되는 코드 흐름은 [README.md](README.md)에 정리했다.
 
 ```mermaid
 flowchart TD
@@ -421,9 +419,7 @@ flowchart TD
 모든 경로(DIRECT/CONTEXT/LLM/CLOUD)는 같은 구조를 만든다.
 - 정의: [`router/schemas/`](router/schemas/) (pydantic — base · action · route_output)
 - 테스트: [`tests/test_schemas.py`](tests/test_schemas.py)
-- 모델 프롬프트와 structured output 설정에는 JSON Schema 파일 [`docs/schemas/route_output.schema.json`](docs/schemas/route_output.schema.json)을 쓴다.
-- 스키마를 바꾸면 아래 명령으로 JSON Schema를 다시 만든다.
-  `python -m router.schemas > docs/schemas/route_output.schema.json`
+- JSON Schema가 필요하면 `python -m router.schemas` 로 출력한다(structured output 설정은 코드에서 같은 정의로 만든다).
 
 ```json
 {
@@ -622,7 +618,6 @@ SIOT_cleanshot/
 ├── Agent.md
 ├── config/                    devices.yaml(장치) · lexicon_ko.yaml(어휘) · policy.yaml(허용 동작·위험 서비스)
 ├── eval/scenarios.yaml        경로별 대표 시나리오 = 이상적 라우터의 정답 + P1 테스트 입력
-├── docs/                      flowchart/ (.vsdx·.svg·생성기), schemas/ (RouteOutput JSON Schema)
 ├── router/
 │   ├── app.py                 Assistant: 정규화 → 라우팅 → [경로] → 검증 → 실행 → 응답
 │   ├── bootstrap.py           부품 조립 — 경로 추가·라우터 교체는 여기서만

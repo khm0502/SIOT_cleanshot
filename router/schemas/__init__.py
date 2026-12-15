@@ -1,7 +1,7 @@
 """공통 출력 스키마 패키지 — `from router.schemas import RouteOutput, Action, ...`
 
 상태: 검증됨 — tests/test_schemas.py
-JSON Schema 내보내기: python -m router.schemas > docs/schemas/route_output.schema.json
+JSON Schema 내보내기: python -m router.schemas
 """
 from router.schemas.action import Action, Query, ServiceData
 from router.schemas.base import Handoff, HvacMode, Intent

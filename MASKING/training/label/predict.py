@@ -1,4 +1,4 @@
-# 학습한 운송장 검출기(best.pt)로 정답 COCO json에 있는 사진을 검출해 evaluation/evaluate.py 입력 형식({file_name: [{"bbox","kind","score"}]})으로 저장한다. 채운 회색 부분까지 포함한 1024x1024 사진을 그대로 넣는다(학습과 같은 조건). 상태: 작업중
+# 학습한 운송장 검출기(best.pt)로 정답 COCO json에 있는 사진을 검출해 evaluation/evaluate.py 입력 형식({file_name: [{"bbox","kind","score"}]})으로 저장한다.
 import argparse
 import json
 from pathlib import Path

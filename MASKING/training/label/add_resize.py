@@ -1,4 +1,4 @@
-# 640 입력 onnx 앞에 Resize(1024→640, 선형)를 붙여 1x3x1024x1024를 받게 만들고, 출력 좌표 배율(1024/640)을 메타데이터 coord_scale에 적는다. detectors/label.py는 이 값을 읽어 박스를 1024 좌표로 되돌린다. 상태: 작업중
+# 640 입력 onnx 앞에 Resize(1024→640, 선형)를 붙여 1x3x1024x1024를 받게 만들고, 출력 좌표 배율(1024/640)을 메타데이터 coord_scale에 적는다.
 import sys
 
 import numpy as np

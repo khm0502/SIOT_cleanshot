@@ -1,4 +1,4 @@
-# 640 학습 목록(data/train_640/lists/<이름>)을 코랩에서 그대로 쓸 수 있게 한 압축 파일로 묶는다. 압축 안: ds/train.txt·val.txt(./로 시작하는 상대 경로), ds/data.yaml(path: /content/ds), 사진·라벨, 시작 가중치 init.pt. 사진은 이미 jpg라 압축하지 않고 담는다(ZIP_STORED). 결과: colab/<이름>.zip. 상태: 작업중
+# 640 학습 목록(data/train_640/lists/<이름>)을 코랩에서 그대로 쓸 수 있게 한 압축 파일로 묶는다.
 import argparse
 import zipfile
 from pathlib import Path

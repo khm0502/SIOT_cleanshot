@@ -1,4 +1,4 @@
-# 루빅파이 3 CPU에서 "D1 운송장 + YuNet(긴 변을 줄여 검사)" 조합 지연을 잰다. bench_board.py와 같은 폴더·사진(frames.npz 25장×3회)·4스레드. 상태: 작업중
+# 루빅파이 3 CPU에서 "D1 운송장 + YuNet(긴 변을 줄여 검사)" 조합 지연을 잰다.
 import json, statistics, sys, time
 from pathlib import Path
 import numpy as np

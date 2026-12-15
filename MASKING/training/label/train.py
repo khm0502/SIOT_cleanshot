@@ -1,4 +1,4 @@
-# D1 운송장 검출기 학습. data/train_1024/label(YOLO 형식, 1024x1024)로 ultralytics YOLO nano를 학습하고, 결과는 training/label/runs/<이름>/에 남는다(best.pt, results.csv, 학습 곡선). 루빅파이 지연·크기 기준(SPEC §6) 때문에 nano부터 시작. 학습용이라 추론 모듈(detectors/)에서는 이 파일을 import하지 않는다. 상태: 작업중
+# 운송장 검출기 학습.
 import argparse
 from pathlib import Path
 

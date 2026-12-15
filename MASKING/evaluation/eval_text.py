@@ -1,4 +1,4 @@
-# 글자 영역 검출기(detectors/text.py)를 우리 현관 7장과 공개 운송장 22장에 돌려 사진별 검출 박스 수와 가린 면적을 저장하고 전후 사진을 만든다. 글자 정답이 없어 정확도는 재지 않는다(참고용). 결과: results/eval/text_<입력 크기>/. 상태: 작업중
+# 글자 영역 검출기(detectors/text.py)를 우리 현관 7장과 공개 운송장 22장에 돌려 사진별 검출 박스 수와 가린 면적을 저장하고 전후 사진을 만든다.
 import argparse
 import json
 import sys

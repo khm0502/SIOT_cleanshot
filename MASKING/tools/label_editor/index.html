@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운송장 정답 고치기</title>
+<style>
+  :root { --bg:#1d1f23; --panel:#2a2d33; --text:#e8e8e8; --dim:#a0a4ab; --label:#ff3b3b; --parcel:#3b8bff; --sel:#ffd400; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Malgun Gothic",sans-serif; overflow:hidden; }
+  #bar { position:fixed; top:0; left:0; right:0; height:48px; background:var(--panel); display:flex; align-items:center; gap:14px; padding:0 14px; font-size:15px; z-index:2; }
+  #bar b { font-size:17px; }
+  #bar button { background:#3c4048; color:var(--text); border:1px solid #555; border-radius:6px; padding:6px 10px; font-size:14px; cursor:pointer; }
+  #bar button:hover { background:#4a4f58; }
+  #bar input { width:64px; background:#1d1f23; color:var(--text); border:1px solid #555; border-radius:6px; padding:5px; font-size:14px; }
+  .done { color:#5bd66b; font-weight:bold; }
+  .todo { color:#ffb347; font-weight:bold; }
+  #mode { padding:4px 8px; border-radius:6px; }
+  #help { position:fixed; right:10px; bottom:10px; background:rgba(42,45,51,.92); padding:10px 14px; border-radius:8px; font-size:13px; line-height:1.7; z-index:2; }
+  #help kbd { background:#444; border-radius:4px; padding:0 5px; font-family:inherit; }
+  #toast { position:fixed; left:50%; top:60px; transform:translateX(-50%); background:#333; padding:6px 14px; border-radius:6px; font-size:14px; opacity:0; transition:opacity .3s; z-index:3; }
+  canvas { position:fixed; top:48px; left:0; display:block; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <b id="name">불러오는 중…</b>
+  <span id="pos"></span>
+  <span id="state"></span>
+  <span id="counts"></span>
+  <span id="mode"></span>
+  <span style="flex:1"></span>
+  <span>이동 <input id="jump" type="number" min="1"></span>
+  <button id="prevBtn">◀ 이전</button>
+  <button id="nextBtn">다음 ▶</button>
+  <button id="nextTodo">안 본 사진으로</button>
+  <button id="toggleP">택배 상자 보이기/숨기기 (T)</button>
+  <button id="exportBtn">전체 저장</button>
+</div>
+<canvas id="cv"></canvas>
+<div id="help">
+  <b>마우스</b>: 점 끌기 = 모서리 옮기기 · 상자 안 끌기 = 통째로 옮기기 · 휠 = 확대/축소 · 오른쪽 버튼 끌기 = 화면 이동<br>
+  <kbd>1</kbd> 운송장 새로 찍기 (모서리 4번 클릭) · <kbd>2</kbd> 택배 상자 새로 찍기 · <kbd>Esc</kbd> 찍기 취소<br>
+  <kbd>Delete</kbd> 고른 상자 지우기 · <kbd>Ctrl+Z</kbd> 되돌리기 · <kbd>F</kbd> 화면 맞추기<br>
+  <kbd>D</kbd>/<kbd>→</kbd> 다음 사진(이 사진 확인 완료로 저장) · <kbd>A</kbd>/<kbd>←</kbd> 이전 사진 · <kbd>T</kbd> 택배 상자 보이기/숨기기<br>
+  <span style="color:var(--label)">■ 운송장</span> &nbsp; <span style="color:var(--parcel)">■ 택배 상자</span> &nbsp; <span style="color:var(--sel)">■ 고른 상자</span> · 바뀔 때마다 자동 저장
+</div>
+<div id="toast"></div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let items = [], idx = 0, img = new Image(), cur = null;
+let s = 1, ox = 0, oy = 0;               // 화면 = 사진좌표 * s + o
+let sel = null;                          // {k:'label'|'parcel', i}
+let drag = null;                         // {type:'pt'|'poly'|'pan', ...}
+let adding = null;                       // {k, pts:[]}
+let showP = true, undo = [], dirty = false, saveTimer = null, mouse = [0, 0];
+
+function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(e._t); e._t = setTimeout(() => e.style.opacity = 0, 1200); }
+function resize() { cv.width = Math.max(200, innerWidth); cv.height = Math.max(200, innerHeight - 48); fit(); }
+function fit() { if (!cur) return; const [W, H] = cur.size; s = Math.max(0.05, Math.min(cv.width / W, cv.height / H) * 0.96); ox = (cv.width - W * s) / 2; oy = (cv.height - H * s) / 2; draw(); }
+const toS = (p) => [p[0] * s + ox, p[1] * s + oy];
+const toI = (x, y) => [(x - ox) / s, (y - oy) / s];
+
+function inside(pt, q) { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if (((yi > pt[1]) != (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c; } return c; }
+function kinds() { return showP ? ['label', 'parcel'] : ['label']; }
+
+function draw() {
+  ctx.fillStyle = '#1d1f23'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!cur || !img.complete) return;
+  const [W, H] = cur.size;
+  ctx.imageSmoothingEnabled = s < 2;
+  ctx.drawImage(img, ox, oy, W * s, H * s);
+  for (const k of ['parcel', 'label']) {
+    if (k === 'parcel' && !showP) continue;
+    cur[k].forEach((q, i) => {
+      const isSel = sel && sel.k === k && sel.i === i;
+      const col = isSel ? '#ffd400' : (k === 'label' ? '#ff3b3b' : '#3b8bff');
+      ctx.lineWidth = isSel ? 3 : 2; ctx.strokeStyle = col;
+      ctx.beginPath(); q.forEach((p, j) => { const [x, y] = toS(p); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.stroke();
+      if (isSel) { ctx.fillStyle = 'rgba(255,212,0,0.10)'; ctx.fill(); }
+      q.forEach(p => { const [x, y] = toS(p); ctx.fillStyle = col; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(x - 5, y - 5, 10, 10); });
+    });
+  }
+  if (adding) {
+    ctx.strokeStyle = adding.k === 'label' ? '#ff3b3b' : '#3b8bff'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); adding.pts.forEach((p, j) => { const [x, y] = toS(p); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.lineTo(mouse[0], mouse[1]); ctx.stroke(); ctx.setLineDash([]);
+    adding.pts.forEach(p => { const [x, y] = toS(p); ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y - 4, 8, 8); });
+  }
+  // 커서 위치 확대경
+  if (!drag || drag.type === 'pt') {
+    const R = 70, Z = 4, [ix, iy] = toI(mouse[0], mouse[1]);
+    if (ix >= 0 && iy >= 0 && ix <= W && iy <= H) {
+      const mx = mouse[0] + 90 + 2 * R > cv.width ? mouse[0] - 90 - 2 * R : mouse[0] + 90, my = Math.max(0, Math.min(cv.height - 2 * R, mouse[1] - R));
+      ctx.save(); ctx.beginPath(); ctx.rect(mx, my, 2 * R, 2 * R); ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, ix - R / Z, iy - R / Z, 2 * R / Z, 2 * R / Z, mx, my, 2 * R, 2 * R);
+      for (const k of kinds()) cur[k].forEach(q => { ctx.strokeStyle = k === 'label' ? '#ff3b3b' : '#3b8bff'; ctx.lineWidth = 2; ctx.beginPath(); q.forEach((p, j) => { const x = mx + R + (p[0] - ix) * Z, y = my + R + (p[1] - iy) * Z; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.stroke(); });
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mx + R, my); ctx.lineTo(mx + R, my + 2 * R); ctx.moveTo(mx, my + R); ctx.lineTo(mx + 2 * R, my + R); ctx.stroke();
+      ctx.restore(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(mx, my, 2 * R, 2 * R);
+    }
+  }
+  updateBar();
+}
+
+function updateBar() {
+  const doneN = items.filter(x => x.done).length;
+  document.getElementById('name').textContent = cur.file.replace('images/', '');
+  document.getElementById('pos').textContent = `${idx + 1} / ${items.length}`;
+  document.getElementById('state').innerHTML = cur.done ? '<span class="done">확인 완료</span>' : '<span class="todo">아직 안 봄</span>';
+  document.getElementById('counts').textContent = `운송장 ${cur.label.length} · 택배 ${cur.parcel.length} · 전체 확인 ${doneN}/${items.length}`;
+  const m = document.getElementById('mode');
+  if (adding) { m.textContent = `${adding.k === 'label' ? '운송장' : '택배 상자'} 찍는 중: ${adding.pts.length}/4`; m.style.background = adding.k === 'label' ? '#7a1f1f' : '#1f3f7a'; }
+  else { m.textContent = ''; m.style.background = 'none'; }
+}
+
+function snapshot() { undo.push(JSON.stringify({ label: cur.label, parcel: cur.parcel })); if (undo.length > 100) undo.shift(); }
+function changed() { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); }
+async function save(done) {
+  if (!cur) return;
+  if (done !== undefined) cur.done = done || cur.done;
+  if (!dirty && done === undefined) return;
+  dirty = false;
+  await fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: cur.file, label: cur.label, parcel: cur.parcel, done: cur.done }) });
+}
+
+async function go(i, markDone) {
+  if (cur) { dirty = true; await save(markDone ? true : undefined); }
+  idx = Math.max(0, Math.min(items.length - 1, i)); cur = items[idx]; sel = null; adding = null; undo = [];
+  try { localStorage.setItem('label_editor_idx', idx); } catch (e) {}
+  img = new Image(); img.onload = () => { fit(); }; img.src = '/img/' + encodeURIComponent(cur.file.replace('images/', ''));
+  updateBar();
+}
+
+function hitPoint(x, y) {
+  for (const k of kinds()) for (let i = cur[k].length - 1; i >= 0; i--) cur[k][i].forEach((p, j) => { });
+  let best = null, bd = 10;
+  for (const k of kinds()) cur[k].forEach((q, i) => q.forEach((p, j) => { const [sx, sy] = toS(p), d = Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = { k, i, j }; } }));
+  return best;
+}
+function hitPoly(x, y) {
+  const pt = toI(x, y);
+  if (sel && cur[sel.k][sel.i] && inside(pt, cur[sel.k][sel.i])) return sel;
+  for (const k of kinds()) for (let i = cur[k].length - 1; i >= 0; i--) if (inside(pt, cur[k][i])) return { k, i };
+  return null;
+}
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => {
+  const x = e.offsetX, y = e.offsetY;
+  if (e.button === 2 || e.button === 1) { drag = { type: 'pan', x, y, ox, oy }; return; }
+  if (adding) {
+    adding.pts.push(toI(x, y));
+    if (adding.pts.length === 4) { snapshot(); cur[adding.k].push(adding.pts.map(p => [Math.round(p[0]), Math.round(p[1])])); sel = { k: adding.k, i: cur[adding.k].length - 1 }; adding = null; changed(); toast('추가했어요'); }
+    draw(); return;
+  }
+  const hp = hitPoint(x, y);
+  if (hp) { snapshot(); sel = { k: hp.k, i: hp.i }; drag = { type: 'pt', ...hp }; draw(); return; }
+  const hq = hitPoly(x, y);
+  if (hq) { snapshot(); sel = hq; drag = { type: 'poly', ...hq, start: toI(x, y), orig: cur[hq.k][hq.i].map(p => [...p]) }; draw(); return; }
+  sel = null; draw();
+});
+cv.addEventListener('mousemove', e => {
+  mouse = [e.offsetX, e.offsetY];
+  if (drag) {
+    if (drag.type === 'pan') { ox = drag.ox + e.offsetX - drag.x; oy = drag.oy + e.offsetY - drag.y; }
+    else if (drag.type === 'pt') { const [W, H] = cur.size, [ix, iy] = toI(e.offsetX, e.offsetY); cur[drag.k][drag.i][drag.j] = [Math.max(0, Math.min(W, ix)), Math.max(0, Math.min(H, iy))]; }
+    else if (drag.type === 'poly') { const [ix, iy] = toI(e.offsetX, e.offsetY), dx = ix - drag.start[0], dy = iy - drag.start[1]; cur[drag.k][drag.i] = drag.orig.map(p => [p[0] + dx, p[1] + dy]); }
+  }
+  draw();
+});
+window.addEventListener('mouseup', () => {
+  if (drag && (drag.type === 'pt' || drag.type === 'poly')) { cur[drag.k][drag.i] = cur[drag.k][drag.i].map(p => [Math.round(p[0]), Math.round(p[1])]); changed(); }
+  drag = null; draw();
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); const f = e.deltaY < 0 ? 1.2 : 1 / 1.2, [ix, iy] = toI(e.offsetX, e.offsetY);
+  s = Math.max(0.1, Math.min(20, s * f)); ox = e.offsetX - ix * s; oy = e.offsetY - iy * s; draw();
+}, { passive: false });
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') { go(parseInt(e.target.value) - 1); e.target.blur(); } return; }
+  const k = ({KeyD:'d',KeyA:'a',KeyF:'f',KeyT:'t',KeyZ:'z',Digit1:'1',Digit2:'2',Numpad1:'1',Numpad2:'2'})[e.code] || e.key.toLowerCase();
+  if (k === 'd' || e.key === 'ArrowRight') go(idx + 1, true);
+  else if (k === 'a' || e.key === 'ArrowLeft') go(idx - 1);
+  else if (k === '1') { adding = { k: 'label', pts: [] }; sel = null; draw(); }
+  else if (k === '2') { adding = { k: 'parcel', pts: [] }; sel = null; showP = true; draw(); }
+  else if (e.key === 'Escape') { adding = null; sel = null; draw(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { snapshot(); cur[sel.k].splice(sel.i, 1); sel = null; changed(); draw(); toast('지웠어요'); }
+  else if (k === 'z' && (e.ctrlKey || e.metaKey)) { const u = undo.pop(); if (u) { const o = JSON.parse(u); cur.label = o.label; cur.parcel = o.parcel; sel = null; changed(); draw(); toast('되돌렸어요'); } }
+  else if (k === 'f') fit();
+  else if (k === 't') { showP = !showP; sel = null; draw(); }
+  else return;
+  e.preventDefault();
+});
+document.getElementById('prevBtn').onclick = () => go(idx - 1);
+document.getElementById('nextBtn').onclick = () => go(idx + 1, true);
+document.getElementById('toggleP').onclick = () => { showP = !showP; sel = null; draw(); };
+document.getElementById('nextTodo').onclick = () => { const n = items.findIndex((x, i) => i > idx && !x.done); const m = n >= 0 ? n : items.findIndex(x => !x.done); if (m >= 0) go(m); else toast('모두 확인했어요'); };
+document.getElementById('exportBtn').onclick = async () => { await save(); const r = await (await fetch('/api/export', { method: 'POST' })).json(); toast(`전체 ${r.n}장 저장했어요`); };
+window.addEventListener('resize', resize);
+window.addEventListener('beforeunload', () => { if (dirty && cur) navigator.sendBeacon('/api/save', new Blob([JSON.stringify({ file: cur.file, label: cur.label, parcel: cur.parcel, done: cur.done })], { type: 'application/json' })); });
+
+(async () => {
+  items = await (await fetch('/api/list')).json();
+  resize();
+  let start = 0; try { start = parseInt(localStorage.getItem('label_editor_idx') || '0') || 0; } catch (e) {}
+  go(start);
+})();
+</script>
+</body>
+</html>

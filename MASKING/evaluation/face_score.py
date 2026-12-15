@@ -1,4 +1,4 @@
-# WIDER FACE val 얼굴 채점 함수 모음(eval_face_wider.py가 쓴다). 정답 읽기(invalid 얼굴은 ambiguous로 표시), 점수 기준·박스 확장 조합 하나의 크기별 가림·놓침 개수, 얼굴과 안 겹친 박스 수, 누출 사진 수 계산, 여러 조합을 프로세스 여러 개로 동시에 채점하기(결과는 하나씩 할 때와 같다). 상태: 검증됨(병렬·순차 결과 일치 확인)
+# WIDER FACE val 얼굴 채점 함수 모음(eval_face_wider.py가 쓴다).
 import json
 from pathlib import Path
 

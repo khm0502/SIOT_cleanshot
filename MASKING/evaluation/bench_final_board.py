@@ -1,4 +1,4 @@
-# 루빅파이 3 CPU에서 최종 후보 구성의 합계 지연을 한 번에 잰다. ① 운송장 따로 + YuNet(1024·768·512), ② 운송장·얼굴 한 모델(3차), 각각에 D3 글자(YOLO 글자 / PP-OCRv5 480)를 붙인 경우. 같은 사진(frames.npz 25장×3회)·4스레드. 상태: 작업중
+# 루빅파이 3 CPU에서 최종 후보 구성의 합계 지연을 한 번에 잰다.
 import json, statistics, sys, time
 from pathlib import Path
 import numpy as np

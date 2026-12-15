@@ -41,7 +41,9 @@ P4(CLOUD_PRIVACY) 경로는 현관 카메라 사진을 클라우드 VLM 에 보�
 | `detectors/` | 검출기 5개(위 표) | onnxruntime / OpenCV |
 | `models/*.onnx`, `models/*.md` | 모델 8개와 모델 카드(용도·학습 데이터·라이선스·수치) | onnx 는 git 제외, `.md` 카드만 git 에 있음. `models/pt/` 는 우리가 학습한 5개의 원본 가중치 |
 | `training/label/` | 운송장 학습(`train.py`, ultralytics YOLO nano), 예측(`predict.py`), onnx 앞에 Resize 붙이기(`add_resize.py`), 합성 데이터(`synth/`: 가짜 한국 운송장을 복도 장면·실제 사진에 붙이고 밝기·흐림·잡음·JPEG 로 흔듦) | 학습은 PC/코랩 |
-| `training/prepare/` | 코랩용 압축(`make_colab_zip.py`) | 결과보고에 나오는 `wider_to_yolo.py`, `make_640.py` 는 이 폴더에 없다(코드에서 확인하지 못함) |
+| `training/prepare/` | 학습 데이터 변환(`convert_coco.py`, `convert_wider.py`, `wider_to_yolo.py`), 640 축소(`make_640.py`, `letterbox.py`), 운송장 세트 구성(`build_label_set.py`), 코랩용 압축(`make_colab_zip.py`) | |
+| `training/parcel/` | 실제 택배 사진 기반 운송장·택배 검출기(YOLO11n-OBB) 학습: 사진 정리(`prep_real.py`), 정답 정리·보정(`draw_ann.py`, `refine_labels.py`, `label_tiles.py`), 운송장 잘라 펴기(`crop_labels.py`), 합성 데이터(`synth_parcel.py`), 데이터셋 구성(`build_dataset.py`), 코랩 학습 노트북(`train_parcel_obb.ipynb`) | 사진·정답 파일은 git 제외 |
+| `tools/label_editor/` | 운송장·택배 네 꼭짓점 정답을 고치는 로컬 웹 화면(`server.py` + `index.html`, 127.0.0.1 에서만 열림) | |
 | `colab/` | 코랩 학습 노트북 3개(`train_face_all`, `train_face_rep`, `train_text`) | |
 | `evaluation/` | SPEC §5·§6 지표 계산(`metrics.py`: 정답·검출을 1024 마스크로 그려 덮음률·누출 계산), 세트별 평가(`eval_sets.py`, `eval_face_wider.py`, `eval_text*.py`, `eval_new_privacy.py`), 지연(`latency.py`, `bench_*_board.py`), 누출 사진(`leak_gallery.py`, `leak_lists.py`) | |
 | `data/` | `README.md`(데이터 현황·출처·라이선스), `annotation_guide.md`(라벨링 기준), `manifests/`(평가 22장 목록, 검수 결과 목록) | 원본·변환 사진은 git 제외 |

@@ -1,4 +1,4 @@
-# SPEC §6 지표를 검출기별로 모은다. 공개 운송장 22장(정답 있음)에서 운송장 크기별 덮음률·사진 누출률, 우리 현관 7장(사람 없음)에서 얼굴 검출기의 잘못 가린 면적, WIDER val 요약(results/face_eval)에서 얼굴 크기별 덮음률·사진 누출률을 읽어 results/spec_metrics.json으로 저장한다. 상태: 작업중
+# 검출기별 지표(덮음률, 사진 누출률, 잘못 가린 면적)를 모아 results/spec_metrics.json으로 저장한다.
 import json
 import sys
 from pathlib import Path

@@ -1,4 +1,4 @@
-# 정답(COCO json, 클래스 이름 label·face·text·parcel)과 검출 결과(json: {file_name: [{"bbox":[x,y,w,h],"kind":..,"score":..}]})로 SPEC §6 지표를 계산한다. 1024 축소 좌표 기준이고, 사진에 content_width/height가 있으면 채운 부분을 뺀 실제 사진 영역만 본다. 사진별 원자료(per_image.csv), 누출 목록(leaks.txt), 요약(summary.json)을 남긴다. 상태: 미검증
+# 정답(COCO json, 클래스 이름 label·face·text·parcel)과 검출 결과(json: {file_name: [{"bbox":[x,y,w,h],"kind":..,"score":..}]})로 지표를 계산한다.
 import argparse
 import csv
 import json

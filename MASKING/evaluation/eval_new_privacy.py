@@ -1,4 +1,4 @@
-# 새로 학습한 운송장+얼굴 통합 모델(best.pt)을 한 번에 평가한다. ① onnx 변환(640, opset 17) ② 1024→640 Resize 붙이기(models/<이름>.onnx) ③ WIDER val 얼굴 크기별 평가(점수 0.05~0.3, 여유 폭 1.4~2.2배) ④ 운송장·실제 사진 평가(eval_sets privacy) ⑤ YuNet·이전 통합 모델과 비교표를 출력하고 results/compare_<이름>.json에 저장. 사용: python evaluation/eval_new_privacy.py colab/best.pt privacy_yolo11n_640_all. 상태: 작업중
+# 새로 학습한 운송장+얼굴 통합 모델(best.pt)을 한 번에 평가한다.
 import json
 import shutil
 import subprocess

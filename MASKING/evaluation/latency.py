@@ -1,4 +1,4 @@
-# 검출기 지연 측정(SPEC §6). "모듈:클래스"로 검출기를 불러 사진 폴더의 jpg마다 detect()를 반복 호출하고 p50·p95·최대(ms)를 낸다. 루빅파이에서 1024px 사진으로 돌려야 합격 기준과 비교할 수 있다. 상태: 미검증
+# 검출기 지연 측정. "모듈:클래스"로 검출기를 불러 사진 폴더의 jpg마다 detect()를 반복 호출하고 p50·p95·최대(ms)를 낸다.
 import argparse
 import importlib
 import json

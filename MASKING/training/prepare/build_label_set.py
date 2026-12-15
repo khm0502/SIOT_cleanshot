@@ -1,4 +1,4 @@
-# 1024x1024로 변환한 Roboflow 운송장 데이터에서 검수 목록(keep 파일)에 있는 사진만 골라 학습용 데이터를 만든다. 운송장 전체 박스(waybill, shipping-label)만 클래스 label(0)로 남기고 조각 박스(바코드·주소 등)는 버린다. 원래 train/valid/test를 유지하고 COCO(annotations.json)와 YOLO(labels/*.txt, data.yaml)를 함께 쓴다. 상태: 작업중
+# 1024x1024로 변환한 Roboflow 운송장 데이터에서 검수 목록(keep 파일)에 있는 사진만 골라 학습용 데이터를 만든다.
 import argparse
 import json
 import shutil

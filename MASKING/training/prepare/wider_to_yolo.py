@@ -1,4 +1,4 @@
-# 1024x1024로 변환한 WIDER FACE(COCO json)의 얼굴 박스를 YOLO 형식(클래스 1 = face)으로 images/ 옆 labels/에 쓰고, 운송장(클래스 0)+얼굴 통합 학습용 data.yaml, train 목록(운송장 실제+합성 전부 + WIDER train 중 행사 종류별로 고르게 뽑은 N장), val 목록(운송장 valid 전부 + WIDER val 앞 N장)을 만든다. 너비·높이 1px 이하 박스는 뺀다. 상태: 작업중
+# WIDER FACE 얼굴 박스를 YOLO 형식으로 바꾸고, 운송장+얼굴 통합 학습용 data.yaml과 train/val 목록을 만든다.
 import argparse
 import json
 import random

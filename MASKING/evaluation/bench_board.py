@@ -1,4 +1,4 @@
-# 루빅파이 3 CPU 지연 측정. 보드 ~/masking_bench에 detectors/, models의 onnx, frames.npz(공개 운송장 평가 25장을 1024로 줄여 BGR로 저장)를 두고 실행한다. 검출기 단독과 조합별로 25장×3회를 재 p50·p95(ms)를 출력한다. 실행: PYTHONPATH=.:<opencv 4.14 .pydeps>:<onnxruntime 폴더> python3 bench_board.py. 상태: 작업중
+# 루빅파이 3 CPU 지연 측정. 보드 ~/masking_bench에 detectors/, models의 onnx, frames.npz(공개 운송장 평가 25장을 1024로 줄여 BGR로 저장)를 두고 실행한다.
 import json, statistics, sys, time
 from pathlib import Path
 import numpy as np

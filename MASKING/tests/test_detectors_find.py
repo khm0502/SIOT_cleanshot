@@ -1,4 +1,4 @@
-# 검출기가 공개 사진에서 실제로 찾는지(운송장 사진 → 운송장·글자, 얼굴 사진 → 얼굴), 추론 모듈이 학습 라이브러리(torch·ultralytics·paddle·tensorflow)를 불러오지 않는지 확인한다. 공개 사진이 없는 환경에서는 찾기 시험을 건너뛴다. 실행: python MASKING/tests/test_detectors_find.py. 상태: 작업중
+# 검출기가 공개 사진에서 실제로 찾는지(운송장 사진 → 운송장·글자, 얼굴 사진 → 얼굴), 추론 모듈이 학습 라이브러리(torch·ultralytics·paddle·tensorflow)를 불러오지 않는지 확인한다.
 import subprocess
 import sys
 

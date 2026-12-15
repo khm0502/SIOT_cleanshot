@@ -1,4 +1,4 @@
-# 루빅파이 3 CPU에서 D3 글자 검출기 v4·v5를 입력 480·640으로 재고, 통합 모델과 합친 지연도 잰다. bench_board.py와 같은 폴더(~/masking_bench)·같은 사진(frames.npz 25장×3회)·4스레드. 상태: 작업중
+# 루빅파이 3 CPU에서 D3 글자 검출기 v4·v5를 입력 480·640으로 재고, 통합 모델과 합친 지연도 잰다.
 import json, statistics, sys, time
 from pathlib import Path
 import numpy as np

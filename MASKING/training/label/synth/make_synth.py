@@ -1,4 +1,4 @@
-# 합성 학습 데이터를 만든다. 복도 장면 N장 + 실제 train 사진에 가짜 운송장을 붙인 M장을 밝기·흐림·잡음·JPEG로 흔든 뒤 1024x1024(오른쪽·아래 회색 채움)로 data/train_1024/label_synth/train/{images,labels}에 YOLO 형식으로 저장하고, 실제 train+합성 train / 실제 valid를 쓰는 data.yaml을 만든다. 같은 seed면 같은 결과. 상태: 작업중
+# 합성 학습 데이터를 만든다. 복도 장면 N장 + 실제 train 사진에 가짜 운송장을 붙인 M장을 밝기·흐림·잡음·JPEG로 흔든 뒤 1024x1024(오른쪽·아래 회색 채움)로 data/train_1024/label_synth/train/{images,labels}에 YOLO 형식으로 저장하고, 실제 train+합성 train / 실제 valid를 쓰는 data.yaml을 만든다.
 import argparse
 import io
 import json

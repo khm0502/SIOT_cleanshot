@@ -1,4 +1,4 @@
-# D2 얼굴 검출기(SPEC §7 규격). OpenCV YuNet(face_detection_yunet_2023mar.onnx, opencv_zoo, MIT)으로 BGR 사진(긴 변 1024 이하)을 원래 크기 그대로 검사하고, 찾은 박스를 중심 기준 SCALE배로 키워 사진 안으로 잘라 돌려준다. 모델이 없거나 입력이 잘못되면 예외를 던진다. 상태: 미검증
+# D2 얼굴 검출기. OpenCV YuNet(face_detection_yunet_2023mar.onnx, opencv_zoo, MIT)으로 BGR 사진(긴 변 1024 이하)을 원래 크기 그대로 검사하고, 찾은 박스를 중심 기준 SCALE배로 키워 사진 안으로 잘라 돌려준다.
 from pathlib import Path
 
 import cv2

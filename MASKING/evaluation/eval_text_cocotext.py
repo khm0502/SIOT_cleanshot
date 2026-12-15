@@ -1,4 +1,4 @@
-# D3 글자 검출기(detectors/text.py)를 COCO-Text v1.4에서 손글씨가 있는 사진(train+val 2,175장, COCO 2014 원본 크기 그대로, 긴 변 640)으로 평가한다. 정답 영역은 손글씨 글자(legible=일반, illegible=ambiguous). 인쇄체·기타 글자는 정답에서 빼되, 그 위에 그린 박스는 "잘못 가림"으로 세지 않는다. 입력 크기(side)·여유 폭(pad) 조합마다 크기별 덮음·누출 개수, 누출 사진 수, 글자와 안 겹친 박스 수, 사진당 가린 면적을 낸다. 결과: results/eval/text_cocotext/summary.json. 상태: 작업중
+# D3 글자 검출기(detectors/text.py)를 COCO-Text v1.4에서 손글씨가 있는 사진(train+val 2,175장, COCO 2014 원본 크기 그대로, 긴 변 640)으로 평가한다.
 import argparse
 import json
 import sys

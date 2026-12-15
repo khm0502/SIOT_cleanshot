@@ -1,4 +1,4 @@
-# WIDER FACE 정답(wider_face_{train,val}_bbx_gt.txt)과 사진을 1024x1024로 변환해 COCO 형식(annotations.json, 클래스 face 하나)으로 저장한다. 흐림·표정·조명·invalid·가림·자세 값은 attributes에 그대로 남긴다. 상태: 작업중
+# WIDER FACE 정답(wider_face_{train,val}_bbx_gt.txt)과 사진을 1024x1024로 변환해 COCO 형식(annotations.json, 클래스 face 하나)으로 저장한다.
 import argparse
 import json
 from pathlib import Path

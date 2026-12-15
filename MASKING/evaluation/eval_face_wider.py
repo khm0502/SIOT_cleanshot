@@ -1,4 +1,4 @@
-# 얼굴 검출기를 WIDER FACE val(1024 변환본)에서 평가한다. 검출기 종류(yunet / privacy)별로 원래 박스를 한 번 모아 raw json으로 저장하고, 점수 기준·박스 확장 조합마다 크기별(24px 미만 / 24~48 / 48 이상) 가림·놓침 개수, 얼굴과 전혀 안 겹친 박스 수, 누출 사진 수를 표로 낸다(채점은 face_score.py). invalid 표시 얼굴은 빼고 센다. 상태: 작업중
+# 얼굴 검출기를 WIDER FACE val(1024 변환본)에서 평가한다.
 import argparse
 import json
 import sys

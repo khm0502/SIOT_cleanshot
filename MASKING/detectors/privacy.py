@@ -1,4 +1,4 @@
-# 운송장+얼굴 통합 검출기(SPEC §7 규격). YOLO11n 하나(클래스 0 label, 1 face)를 onnxruntime으로 돌린다. 입력은 BGR 사진(긴 변 1024 이하)이고 1024x1024 왼쪽 위에 놓아 회색(114)으로 채운 뒤 모델 안에서 640으로 줄인다. 클래스마다 점수 기준과 여유 폭(박스를 사방으로 넓히는 비율)을 따로 둔다. 모델이 없거나 입력이 잘못되면 예외를 던진다. 상태: 미검증
+# 운송장+얼굴 통합 검출기. YOLO11n 하나(클래스 0 label, 1 face)를 onnxruntime으로 돌린다.
 from pathlib import Path
 
 import numpy as np

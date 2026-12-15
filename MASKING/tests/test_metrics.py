@@ -1,4 +1,4 @@
-# evaluation/metrics.py 단위 테스트: 덮음률·누출 판정·크기 구간·택배 가시성·과잉 가림·ambiguous 제외. 실행: python -m pytest MASKING/tests 또는 python MASKING/tests/test_metrics.py. 상태: 검증됨
+# evaluation/metrics.py 단위 테스트: 덮음률·누출 판정·크기 구간·택배 가시성·과잉 가림·ambiguous 제외. 실행: python -m pytest MASKING/tests 또는 python MASKING/tests/test_metrics.py.
 import sys
 from pathlib import Path
 

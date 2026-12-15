@@ -1,4 +1,4 @@
-# 1024x1024 학습 목록(data.yaml의 train/val txt)을 640x640 사본으로 만든다. 1024 회색 채움 사진을 그대로 0.625배 줄이므로 YOLO 라벨(0~1 비율 좌표)은 바뀌지 않아 그대로 복사한다. 학습 때 1024 사진을 매번 읽고 줄이는 시간을 없애려는 용도이며, 평가는 계속 1024 원본으로 한다. 사본은 data/train_640/ 아래 data/ 기준 같은 경로에 둔다. 상태: 작업중
+# 1024x1024 학습 목록(data.yaml의 train/val txt)을 640x640 사본으로 만든다.
 import argparse
 import shutil
 from concurrent.futures import ThreadPoolExecutor

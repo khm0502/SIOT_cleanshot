@@ -1,4 +1,4 @@
-# D3 글자 영역 검출기, YOLO 판(SPEC §7 규격). COCO-Text로 글자만(클래스 1개) 학습한 YOLO11n을 D1 운송장 검출기와 같은 방식(1024 회색 채움, onnx 안에서 640으로 축소, coord_scale로 좌표 복원)으로 돌린다. 글자 박스는 가로로 길고 세로로 얇아서, 여유 폭은 박스 높이 기준(높이×PAD)으로 사방에 똑같이 붙인다. 글자를 읽지 않는다. 모델이 없거나 입력이 잘못되면 예외를 던진다. 상태: 작업중
+# D3 글자 영역 검출기, YOLO 판. COCO-Text로 글자만(클래스 1개) 학습한 YOLO11n을 D1 운송장 검출기와 같은 방식(1024 회색 채움, onnx 안에서 640으로 축소, coord_scale로 좌표 복원)으로 돌린다.
 from pathlib import Path
 
 import numpy as np

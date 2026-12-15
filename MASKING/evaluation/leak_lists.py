@@ -1,4 +1,4 @@
-# 누출 사진 목록과 전후 사진을 만든다(SPEC §5). (1) WIDER val: results/face_eval/<종류>_raw.json과 검출기 기본 설정(점수·확장)으로 누출 사진 이름을 results/leaks/wider_<종류>.txt에 저장 (2) 공개 운송장 22장: 운송장 검출기·통합 검출기의 누출 사진 전후 사진을 results/leaks/public22_<모델>/에 저장. 상태: 작업중
+# 누출 사진 목록과 가리기 전후 사진을 만든다(WIDER val, 공개 운송장 22장).
 import json
 import sys
 from pathlib import Path

@@ -1,4 +1,4 @@
-# D3 글자 영역 검출기(SPEC §7 규격, 보조 안전망). PaddleOCR PP-OCRv4 모바일 검출 모델(DBNet, RapidOCR onnx 변환본, Apache-2.0)로 BGR 사진(긴 변 1024 이하)을 긴 변 SIDE로 줄여(32의 배수) 글자 확률 지도를 만들고, 기준 이상 연결 영역(글자 픽셀 평균 점수 BOX 이상)의 외곽 사각형을 원래 좌표로 되돌려 글자 높이×PAD만큼 넓혀 돌려준다(DBNet은 글자 영역을 줄여 내놓으므로). 글자를 읽지 않는다. 상태: 미검증
+# D3 글자 영역 검출기(보조 안전망). PP-OCRv4 모바일 검출 모델(onnx)로 글자 영역을 찾아 조금 넓혀 돌려준다.
 from pathlib import Path
 
 import cv2

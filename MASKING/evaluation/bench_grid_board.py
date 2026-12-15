@@ -1,4 +1,4 @@
-# 루빅파이 3 CPU에서 "운송장·얼굴 찾는 방법 7가지 × 글자 찾는 방법 5가지" 35개 조합의 사진 1장 처리 시간을 모두 같은 조건(frames.npz 25장×3회, 4스레드)으로 잰다. 검출기 단독 시간도 함께 잰다. 결과는 JSON 한 줄씩. 상태: 작업중
+# 루빅파이 3 CPU에서 "운송장·얼굴 찾는 방법 7가지 × 글자 찾는 방법 5가지" 35개 조합의 사진 1장 처리 시간을 모두 같은 조건(frames.npz 25장×3회, 4스레드)으로 잰다.
 import json, statistics, sys, time
 from pathlib import Path
 import numpy as np

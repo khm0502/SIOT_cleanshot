@@ -1,4 +1,4 @@
-# 검출기 테스트 공통 도구(test_detectors*.py가 쓴다): 검출기 5종을 만드는 함수, 한 번 만든 검출기 재사용, 공개 데이터 사진 하나 꺼내기, 박스 규격(kind·정수·사진 안) 확인. 상태: 작업중
+# 검출기 테스트에서 같이 쓰는 함수들(검출기 만들기, 사진 꺼내기, 박스 형식 확인).
 import json
 import sys
 from pathlib import Path

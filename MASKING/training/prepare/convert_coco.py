@@ -1,4 +1,4 @@
-# Roboflow COCO 내보내기(<폴더>/{train,valid,test}/_annotations.coco.json)를 1024x1024로 변환한다. 박스(bbox)·다각형(segmentation)·면적을 같은 비율로 바꾸고, 클래스 이름은 원본 그대로 둔다. 상태: 작업중
+# Roboflow COCO 내보내기(<폴더>/{train,valid,test}/_annotations.coco.json)를 1024x1024로 변환한다.
 import argparse
 import json
 from pathlib import Path

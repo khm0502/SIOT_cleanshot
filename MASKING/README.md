@@ -24,12 +24,12 @@ P4(CLOUD_PRIVACY) 경로는 현관 카메라 사진을 클라우드 VLM 에 보�
 | [`detectors/face.py`](detectors/face.py) `FaceDetector` (D2 얼굴) | OpenCV `FaceDetectorYN`(YuNet `face_detection_yunet_2023mar.onnx`, opencv_zoo, MIT, `CONF=0.3`, `NMS=0.3`). 기본은 사진을 **원래 크기 그대로** 검사한다(`side` 를 주면 긴 변을 그 값으로 줄여 빠르게 검사하고 좌표를 되돌림). 찾은 박스를 중심 기준 `SCALE=2.2` 배로 키워 사진 안으로 자른다. 모델 파일을 바이트로 읽어 넘긴다(윈도우 한글 경로 문제) |
 | [`detectors/privacy.py`](detectors/privacy.py) `PrivacyDetector` (D1+D2 통합) | YOLO11n 하나(클래스 0 `label`, 1 `face`, 출력 `[1,6,8400]`)를 label.py 와 같은 방식(1024 회색 채움, 모델 안에서 640 축소)으로 돌린다. 클래스마다 점수 기준(`label 0.25`, `face 0.1`)과 여유 폭(`label 15%`, `face 60%`)을 따로 둔다. 모델은 `privacy_yolo11n_640{,_all,_rep}.onnx`(통합 모델 A/B/C) |
 | [`detectors/text.py`](detectors/text.py) `TextDetector` (D3 글자, PP-OCRv4) | PaddleOCR PP-OCRv4 모바일 검출 모델(DBNet, RapidOCR onnx 변환본, Apache-2.0). ① 긴 변을 `SIDE=640` 으로 줄이고 가로·세로를 32의 배수로 맞춘다. ② ImageNet 평균·표준편차로 정규화해 글자 확률 지도를 얻는다. ③ 확률 > `BIN=0.3` 을 이진화해 8-연결 영역으로 나누고, 짧은 변 < `MIN_SIDE=4` 이거나 영역 평균 점수 < `BOX=0.6` 이면 버린다. ④ 외곽 사각형을 원래 좌표로 되돌리고 **글자 높이 × `PAD=1.0`** 만큼 사방으로 넓힌다(DBNet 은 글자 영역을 줄여 내놓기 때문). 글자를 읽지는 않는다 |
-| [`detectors/text_yolo.py`](detectors/text_yolo.py) `TextYoloDetector` (D3 글자, 우리 학습) | COCO-Text 로 글자 한 클래스만 학습한 YOLO11n(`text_yolo11n_640.onnx`). `LabelDetector` 를 상속해 같은 방식으로 돌리고(`CONF=0.1`, 자체 여유 폭 0), 글자 박스가 가로로 길고 얇아서 **박스 높이 × `PAD=0.5`** 를 사방에 똑같이 붙인다. 상태: 작업중 |
+| [`detectors/text_yolo.py`](detectors/text_yolo.py) `TextYoloDetector` (D3 글자, 우리 학습) | COCO-Text 로 글자 한 클래스만 학습한 YOLO11n(`text_yolo11n_640.onnx`). `LabelDetector` 를 상속해 같은 방식으로 돌리고(`CONF=0.1`, 자체 여유 폭 0), 글자 박스가 가로로 길고 얇아서 **박스 높이 × `PAD=0.5`** 를 사방에 똑같이 붙인다. 현관 사진을 많이 가려 운영에는 넣지 않았다 |
 
 ### Router 가 실제로 쓰는 구성
-[`../router/paths/p4_cloud_privacy/factory.py`](../router/paths/p4_cloud_privacy/factory.py) `build_detectors()` 는 2026-11-07 부터 결과보고의 **구성 ①** 을 쓴다.
-1. `LabelDetector(MASKING/models/label_yolo11n_640_synth.onnx)` — 한국 운송장 7개 중 6개.
-2. `FaceDetector(MASKING/models/face_detection_yunet_2023mar.onnx)` — 원래 크기, 박스 2.2배.
+[`../router/paths/p4_cloud_privacy/factory.py`](../router/paths/p4_cloud_privacy/factory.py) `build_detectors()` 는 결과보고의 **구성 ①** 을 바탕으로, 운송장 모델만 실제 사진 학습본으로 바꿔 쓴다(2026-12-02).
+1. `LabelDetector(MASKING/models/label_yolo11n_640_ft1202g.onnx)` — 실제 택배 사진 603장으로 이어 학습. 가림 여유 폭 가로·세로 1.17배(12/08).
+2. `FaceDetector(MASKING/models/face_detection_yunet_2023mar.onnx)` — 원래 크기, 박스 2.0배(12/08).
 3. `router/privacy/detectors.py` 의 `CodeDetector` — 기존 QR·바코드 라벨 검출기(안전망, 비용 거의 없음).
 
 글자 검출기는 넣지 않았다. factory docstring 에 따르면 현관 사진의 29 % 까지 가려 택배가 안 보이고, 큰 글씨도 82 % 만 덮었기 때문이다. 모델 파일이 없으면 `_Missing` 이 검출 단계에서 예외를 던져 P4 가 거절된다. (결과보고 §6 의 "factory.py 연결 못 함"은 그 뒤 연결되어 지금은 맞지 않는다.)
@@ -62,6 +62,5 @@ python evaluation/eval_sets.py label            # MASKING/ 에서. 그 밖의 �
 ## 검증 상태
 
 - 결과보고(2026-11-07, 공개 사진 기준 출발점 수치): **SPEC §6 합격 기준은 어떤 구성으로도 맞추지 못했다.** 가까운 얼굴 98 % 덮음 95.5 %(목표 99 %), 큰 글씨 81.6 %, 얼굴 누출 사진 27.7 %(YuNet, 목표 1 % 이하). 처리 시간은 글자 검출기를 빼면 0.15–0.198초, 붙이면 0.27초 이상(목표 0.2초).
-- 검출기 파일 머리 주석의 상태는 "미검증"(label.py 는 공개 valid 22장만 확인), text_yolo.py 는 "작업중"이다.
-- Router 연결: `tests/test_p4_masking.py` 가 2026-11-07 루빅파이에서 확인됐다. Agent.md §9.3.1 에 따르면 새 운송장 검출기가 합성 현관 이미지의 상자 앞면을 거의 덮어 VLM 이 "택배 있음"이라고 답한 것이 9회 중 1회였다. 운송장 여유 폭과 상자 가시성 개선이 남아 있다.
+- Router 연결: `tests/test_p4_masking.py` 가 2026-11-07 루빅파이에서 확인됐다. Agent.md §9.3.1 에 따르면 새 운송장 검출기가 합성 현관 이미지의 상자 앞면을 거의 덮어 VLM 이 "택배 있음"이라고 답한 것이 9회 중 1회였다. 이후 실제 사진 학습(ft1202g)으로 새 실제 사진에서 상자가 보이는 비율이 0.62에서 0.78로 올랐고, 12/08에 가림 여유 폭도 줄였다.
 - 이 보고는 공개 사진 기준이다. 실제 사진 603장으로 이어 학습한 결과는 [models/label_yolo11n_640_ft1202g.md](models/label_yolo11n_640_ft1202g.md)에 있다.

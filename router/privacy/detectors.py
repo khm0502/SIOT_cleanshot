@@ -1,6 +1,6 @@
 """개인정보 영역 검출기 — 얼굴(YuNet), 송장 라벨(QR·1D 바코드를 품은 스티커 전체).
 
-상태: 기준선(임시) — 합성 이미지에서만 동작 확인. 실데이터 미검증. 실데이터 학습 검출기로 교체 예정 (MASKING/SPEC.md)
+상태: 검증됨 — CodeDetector 는 운영 P4 의 바코드·QR 안전망으로 쓴다. FaceDetector 는 초기 기준선이며, 운영 얼굴·운송장 검출은 MASKING/detectors 를 쓴다 (factory.py)
 FaceDetector: OpenCV YuNet (models/face_detection_yunet_2023mar.onnx, OpenCV Zoo, MIT). 검출 영역을 1.4배로 키운다.
 CodeDetector: QR 은 ArUco 기반 검출기를 쓴다 (OpenCV 5.0 기본 QRCodeDetector.detectMulti 는 실패, 2026-11-06 확인).
               코드를 찾으면 그 코드를 품은 라벨 전체를 가린다 → router/privacy/label_region.py

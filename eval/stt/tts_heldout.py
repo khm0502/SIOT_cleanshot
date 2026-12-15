@@ -1,6 +1,6 @@
 """학습에 안 쓴 평가 문장을 다른 TTS(piper ko_KR-kss)로 읽혀 STT 두 개를 비교한다 — 낯선 단어 개선이 다른 목소리에서도 되는지.
 
-상태: 작업중 — 2026-12-02 작성 (qat-v3 확인용)
+상태: 검증됨 — 2026-12-02 qat-v3 확인에 사용
 문장: eval/corner·eval/safety·eval/stt 의 YAML 에 있는 모든 문장(STT v3 학습 문장 생성에서 뺀 목록과 같다).
   합성은 Qwen3-TTS(학습)와 다른 piper 라서 학습 목소리에 맞춘 효과가 아닌지 볼 수 있다. 실제 사람 목소리는 아니다.
 실행: python -m eval.stt.tts_heldout --ports 10300,10302 --labels v2,v3

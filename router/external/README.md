@@ -73,4 +73,4 @@ ExternalInfoStore([WeatherProvider, AirQualityProvider], data/external_cache.jso
 ## 검증 상태
 - `tests/test_p5_external.py`: KST 시각·등급·WMO 표현, 날씨 제공자가 남은 시간·내일만 보는지, 미세먼지 등급,
   캐시가 30분 뒤엔 재사용되고 61분 뒤엔 다시 받는지, 받기 실패 시 오래된 값을 버리고 `None` 인지 확인한다.
-- 실제 Open-Meteo 호출·파싱과 `refresh` 실행으로 캐시 파일 갱신 확인(2026-11-06). Agent.md §6.13 에 따르면 루빅파이 crontab 에 매시 5분 등록되어 있다(로그 `data/logs/external_refresh.log`). `refresh.py` 독스트링에는 "타이머 등록은 아직"이라고 되어 있어 문서끼리 다르다.
+- 실제 Open-Meteo 호출·파싱과 `refresh` 실행으로 캐시 파일 갱신 확인(2026-11-06). Agent.md §6.13 에 따르면 루빅파이 crontab 에 매시 5분 등록되어 있다(로그 `data/logs/external_refresh.log`).

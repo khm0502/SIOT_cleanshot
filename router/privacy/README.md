@@ -66,5 +66,5 @@ P4 경로([router/paths/p4_cloud_privacy](../paths/p4_cloud_privacy/README.md))�
 ## 검증 상태
 - 검증됨: `fill`, `masker`, `boxes`, `retention` — `tests/test_p4_privacy.py`(노이즈가 블록 단위·매번 다름·크기 맞음, 실제 사진의 얼굴이 가려진 뒤 다시 검출되지 않음, 라벨은 가려지고 택배 상자는 보임, 박스 확장),
   `tests/test_p4_cloud_privacy.py`(보낸 이미지에서 얼굴·코드 재검출 없음, 답변 후·거절 후 원본 0 덮어쓰기).
-- 기준선(임시): `detectors.py`, `label_region.py` — 합성 이미지에서만 동작 확인, 실제 송장 사진에는 맞지 않을 가능성이 높다([MASKING/SPEC.md](../../MASKING/SPEC.md)).
+- 안전망: `detectors.py` 의 `CodeDetector` 와 `label_region.py` 는 운영 P4 에서 바코드·QR 라벨 안전망으로 쓴다. 운송장·얼굴 검출은 [MASKING/](../../MASKING/) 검출기가 맡는다.
 - 루빅파이 지연(Agent.md §6.12): 바코드·QR 라벨 검출 22ms(합성 현관 1024×576, n=10 중앙값).
